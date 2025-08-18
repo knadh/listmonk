@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"regexp"
 	txttpl "text/template"
 	"time"
 
@@ -13,10 +14,18 @@ import (
 const (
 	BaseTpl                    = "base"
 	ContentTpl                 = "content"
+	ContentTag                 = `{{ template "content" . }}`
 	TemplateTypeCampaign       = "campaign"
 	TemplateTypeCampaignVisual = "campaign_visual"
 	TemplateTypeTx             = "tx"
 )
+
+var contentTag = regexp.MustCompile(`{{\s*template\s+"content"\s*\.\s*}}`)
+
+// HasContentTag reports whether a campaign template contains the content placeholder.
+func HasContentTag(s string) bool {
+	return contentTag.MatchString(s)
+}
 
 // tplRenderer exposes only execution and hides other unrelated methods.
 type tplRenderer struct {
@@ -50,6 +59,13 @@ type Template struct {
 // Compile compiles a template body and subject (only for tx templates) and
 // caches the templat references to be executed later.
 func (t *Template) Compile(f template.FuncMap) error {
+	// Validate MJML campaign templates and their content placeholder.
+	if t.Type == TemplateTypeCampaign && IsMJML(t.Body) {
+		if err := validateMJMLTemplate(t.Body); err != nil {
+			return err
+		}
+	}
+
 	tpl, err := template.New(BaseTpl).Funcs(f).Parse(t.Body)
 	if err != nil {
 		return fmt.Errorf("error compiling transactional template: %v", err)

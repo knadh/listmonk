@@ -656,6 +656,14 @@ class ContentConverter {
     let out = body ?? '';
     let bodySource = null;
 
+    // MJML wraps the HTML conversion in a full formed doc even without a selected template.
+    if (to === 'mjml') {
+      // Use the @TrackLink shorthand as HTML parsing breaks the quotes in {{ TrackLink "url" }}.
+      out = out.replace(/{{\s*TrackLink\s+"([^"]+)"(?:\s+\.)?\s*}}/g, '$1@TrackLink');
+      const html = this.convert(out, from, 'html').body;
+      return { body: html ? `<mjml>\n<mj-body>\n<mj-section>\n<mj-column>\n<mj-text>\n${html}\n</mj-text>\n</mj-column>\n</mj-section>\n</mj-body>\n</mjml>` : '', bodySource };
+    }
+
     let isHTML = false;
     if (from === 'richtext' || from === 'html' || from === 'visual') {
       // Normalize the source HTML.

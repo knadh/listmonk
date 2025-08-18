@@ -32,9 +32,11 @@ UPDATE templates SET is_default=true WHERE id=(SELECT id FROM tpl) AND id NOT IN
 
 -- name: delete-template
 -- Delete a template as long as there's more than one. On deletion, set all campaigns
--- with that template to the default template instead.
+-- with that template to the default template instead. MJML campaigns can't use the default
+-- template, so templates used by them can't be deleted.
 WITH tpl AS (
-    DELETE FROM templates WHERE id = $1 AND (SELECT COUNT(id) FROM templates) > 1 AND is_default = false RETURNING id
+    DELETE FROM templates WHERE id = $1 AND (SELECT COUNT(id) FROM templates) > 1 AND is_default = false
+        AND NOT EXISTS (SELECT 1 FROM campaigns WHERE content_type = 'mjml' AND $1 IN (template_id, archive_template_id)) RETURNING id
 ),
 def AS (
     SELECT id FROM templates WHERE is_default = true AND (type='campaign' OR type='campaign_visual') LIMIT 1

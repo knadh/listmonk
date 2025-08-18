@@ -59,6 +59,7 @@ editor.tableDelete
 editor.contentType.richtext
 editor.contentType.html
 editor.contentType.markdown
+editor.contentType.mjml
 editor.contentType.plain
 editor.contentType.visual
 lists.confirmDelete

@@ -2836,7 +2836,7 @@ components:
           type: string
         content_type:
           type: string
-          enum: [richtext, html, markdown, plain]
+          enum: [richtext, html, markdown, plain, visual, mjml]
         tags:
           type: array
           items:
@@ -2895,7 +2895,7 @@ components:
           type: string
         content_type:
           type: string
-          enum: [richtext, html, markdown, plain]
+          enum: [richtext, html, markdown, plain, visual, mjml]
         tags:
           type: array
           items:

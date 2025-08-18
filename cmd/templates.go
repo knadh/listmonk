@@ -3,20 +3,15 @@ package main
 import (
 	"html/template"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v5"
+	"gopkg.in/volatiletech/null.v6"
 )
 
-const (
-	// tplTag is the template tag that should be present in a template
-	// as the placeholder for campaign bodies.
-	tplTag = `{{ template "content" . }}`
-
-	dummyTpl = `
+const dummyTpl = `
 		<p>Hi there</p>
 		<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis et elit ac elit sollicitudin condimentum non a magna. Sed tempor mauris in facilisis vehicula. Aenean nisl urna, accumsan ac tincidunt vitae, interdum cursus massa. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam varius turpis et turpis lacinia placerat. Aenean id ligula a orci lacinia blandit at eu felis. Phasellus vel lobortis lacus. Suspendisse leo elit, luctus sed erat ut, venenatis fermentum ipsum. Donec bibendum neque quis.</p>
 
@@ -24,11 +19,8 @@ const (
 		<p>Nam luctus dui non placerat mattis. Morbi non accumsan orci, vel interdum urna. Duis faucibus id nunc ut euismod. Curabitur et eros id erat feugiat fringilla in eget neque. Aliquam accumsan cursus eros sed faucibus.</p>
 
 		<p>Here is a link to <a href="https://listmonk.app" target="_blank">listmonk</a>.</p>`
-)
 
 var (
-	regexpTplTag = regexp.MustCompile(`{{(\s+)?template\s+?"content"(\s+)?\.(\s+)?}}`)
-
 	// templatesQueryDefaults is the allow list of filter query params.
 	templatesQueryDefaults = map[string]string{
 		"type":     "",
@@ -161,9 +153,9 @@ func (a *App) PreviewTemplateBody(c *echo.Context) error {
 		tpl.Type = models.TemplateTypeCampaign
 	}
 
-	if tpl.Type == models.TemplateTypeCampaign && !regexpTplTag.MatchString(tpl.Body) {
+	if tpl.Type == models.TemplateTypeCampaign && !models.HasContentTag(tpl.Body) {
 		return echo.NewHTTPError(http.StatusBadRequest,
-			a.i18n.Ts("templates.placeholderHelp", "placeholder", tplTag))
+			a.i18n.Ts("templates.placeholderHelp", "placeholder", models.ContentTag))
 	}
 
 	// Render the template.
@@ -226,6 +218,15 @@ func (a *App) UpdateTemplate(c *echo.Context) error {
 	if err := c.Bind(&o); err != nil {
 		return err
 	}
+
+	// Template types once created, can't be changed.
+	id := getID(c)
+	cur, err := a.core.GetTemplate(id, false)
+	if err != nil {
+		return err
+	}
+	o.Type = cur.Type
+
 	if err := a.validateTemplate(o); err != nil {
 		return err
 	}
@@ -245,8 +246,12 @@ func (a *App) UpdateTemplate(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	}
 
+	// Changing format could break existing MJML or plain text campaigns.
+	if models.IsMJML(cur.Body) != models.IsMJML(o.Body) {
+		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("templates.cantChangeFormat"))
+	}
+
 	// Update the template in the DB.
-	id := getID(c)
 	out, err := a.core.UpdateTemplate(id, o.Name, o.Subject, []byte(o.Body), o.BodySource)
 	if err != nil {
 		return err
@@ -264,8 +269,17 @@ func (a *App) UpdateTemplate(c *echo.Context) error {
 
 // TemplateSetDefault handles template modification.
 func (a *App) TemplateSetDefault(c *echo.Context) error {
-	// Update the template in the DB.
+	// Plain text campaigns also use the default template.
 	id := getID(c)
+	tpl, err := a.core.GetTemplate(id, false)
+	if err != nil {
+		return err
+	}
+	if models.IsMJML(tpl.Body) {
+		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("templates.cantDefaultMJML"))
+	}
+
+	// Update the template in the DB.
 	if err := a.core.SetDefaultTemplate(id); err != nil {
 		return err
 	}
@@ -295,9 +309,9 @@ func (a *App) validateTemplate(o models.Template) error {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("campaigns.fieldInvalidName"))
 	}
 
-	if o.Type == models.TemplateTypeCampaign && !regexpTplTag.MatchString(o.Body) {
+	if o.Type == models.TemplateTypeCampaign && !models.HasContentTag(o.Body) {
 		return echo.NewHTTPError(http.StatusBadRequest,
-			a.i18n.Ts("templates.placeholderHelp", "placeholder", tplTag))
+			a.i18n.Ts("templates.placeholderHelp", "placeholder", models.ContentTag))
 	}
 
 	if o.Type == models.TemplateTypeTx && strings.TrimSpace(o.Subject) == "" {
@@ -317,6 +331,8 @@ func (a *App) previewTemplate(tpl models.Template) ([]byte, error) {
 			Name:         a.i18n.T("templates.dummyName"),
 			Subject:      a.i18n.T("templates.dummySubject"),
 			FromEmail:    "dummy-campaign@listmonk.app",
+			ContentType:  models.CampaignContentTypeHTML,
+			TemplateID:   null.IntFrom(tpl.ID),
 			TemplateBody: tpl.Body,
 			Body:         dummyTpl,
 		}

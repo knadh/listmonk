@@ -10,6 +10,16 @@ listmonk supports [Go template](https://pkg.go.dev/text/template) expressions th
 ## Campaign templates
 Campaign templates are used in e-mail campaigns. These templates are created and managed on the UI under `Campaigns -> Templates`, and are selected when creating new campaigns.
 
+### MJML campaigns
+
+Campaigns in the **MJML** format are compiled to HTML with [MJML](https://mjml.io). The campaign body can be a fully formed mjml document beginning with `<mjml>`, in which case, it cannot have a base template (`template_id` should be `NULL` in the API or `None` on the UI).
+
+An MJML template is a `Campaign / HTML` template with a complete `<mjml>` document and the `{{ template "content" . }}` placeholder directly inside `<mj-body>`. With this template, write the campaign body as MJML sections.
+
+Rich text, Markdown and HTML campaigns can also use MJML templates for the email or archive. listmonk inserts the HTML content into a single `<mj-text>` block. MJML templates cannot be used for plain text campaigns or as the default template.
+
+MJML is compiled once before the template expressions are evaluated for each subscriber. Use expressions inside text and attributes, and wrap control statements between components in `<mj-raw>`, for example, `<mj-raw>{{ if .Subscriber.Attribs.vip }}</mj-raw>` and `<mj-raw>{{ end }}</mj-raw>`.
+
 ## Transactional templates
 Transactional templates are used for sending arbitrary transactional messages using the transactional API. These templates are created and managed on the UI under `Campaigns -> Templates`.
 

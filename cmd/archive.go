@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/gorilla/feeds"
@@ -263,12 +264,19 @@ func (a *App) compileArchiveCampaigns(camps []models.Campaign, opts ...models.Ca
 	)
 	for _, c := range camps {
 		camp := c
+		if camp.ContentType == models.CampaignContentTypeMJML {
+			camp.TemplateID = camp.ArchiveTemplateID
+		}
 
 		// Resolve data-embed images to media URLs as cid: cannot resolve on a web page.
 		a.manager.ApplyArchiveImages(&camp)
 
 		if err := camp.CompileTemplate(a.manager.TemplateFuncs(&camp, opts...)); err != nil {
 			a.log.Printf("error compiling template: %v", err)
+			if slices.Contains(opts, models.CampPreview) {
+				return nil, echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("templates.errorCompiling", "error", err.Error()))
+			}
+
 			return nil, echo.NewHTTPError(http.StatusInternalServerError, a.i18n.T("public.errorFetchingCampaign"))
 		}
 

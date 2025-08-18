@@ -16,7 +16,7 @@ NESTED = re.compile(r'\{((?:globals|campaigns|subscribers|settings|users|lists|m
 DYNAMIC = {
     'globals.terms.': 'enabled disabled blocklisted subscribed unsubscribed confirmed unconfirmed cancelled draft finished paused running scheduled public private'.split(),
     'bounces.': 'hard soft complaint'.split(),
-    'editor.contentType.': 'richtext html markdown plain visual'.split(),
+    'editor.contentType.': 'richtext html markdown mjml plain visual'.split(),
     'editor.': 'rowAbove rowBelow rowDelete colLeft colRight colDelete tableDelete'.split(),
 }
 

@@ -25,9 +25,9 @@ test.describe('Templates', () => {
   test('shows the seeded default templates', async ({ page }) => {
     await page.goto(TEMPLATES);
 
-    await expect(tplRow(page)).toHaveCount(4);
+    await expect(tplRow(page)).toHaveCount(5);
     for (const name of ['Default campaign template', 'Default archive template',
-      'Sample transactional template', 'Sample visual template']) {
+      'Sample transactional template', 'Sample visual template', 'Sample MJML template']) {
       await expect(tplRow(page, name)).toBeVisible();
     }
   });
@@ -88,6 +88,11 @@ test.describe('Templates', () => {
     expect(cloned).toContain('Hi there');
     expect(cloned).toContain('Unsubscribe');
 
+    const mjml = await (await page.request.get(`/api/templates/${ids['Sample MJML template']}/preview`)).text();
+    expect(mjml).toContain('Hi there');
+    expect(mjml).toContain('Unsubscribe');
+    expect(mjml).not.toContain('<mj-');
+
     // The cloned transactional template renders its sample content.
     const tx = await (await page.request.get(`/api/templates/${ids['cloned tx']}/preview`)).text();
     expect(tx).toContain('Order number');
@@ -118,6 +123,37 @@ test.describe('Templates', () => {
       await expect(row).toHaveCount(0);
     }
 
-    await expect(tplRow(page)).toHaveCount(4);
+    await expect(tplRow(page)).toHaveCount(5);
+  });
+
+  test('previews and creates an MJML template and rejects invalid placeholder edits', async ({ page }) => {
+    const name = 'MJML newsletter';
+    const placeholder = '{{ template "content" . }}';
+    const header = '<mj-section><mj-column><mj-text>Newsletter header</mj-text></mj-column></mj-section>';
+    const body = `<mjml><mj-body>${header}${placeholder}</mj-body></mjml>`;
+    await page.goto(`${TEMPLATES}/new`);
+    await page.locator('input[name=name]').fill(name);
+    const editor = page.locator('code-editor .cm-content');
+    await editor.fill(body);
+    await page.getByTestId('btn-preview').click();
+    const preview = page.frameLocator('.preview-modal iframe').locator('body');
+    await expect(preview).toContainText(/Newsletter header[\s\S]*Hi there/);
+    await expect(preview.locator('mjml, mj-section')).toHaveCount(0);
+    await page.locator('.preview-modal').getByRole('button', { name: 'Close' }).click();
+    await page.getByTestId('btn-save').click();
+    await expect(tplRow(page, name)).toBeVisible();
+
+    const id = (await templateIDs(page))[name];
+    await page.goto(`${TEMPLATES}/${id}`);
+    await expect(page.locator('code-editor')).toHaveJSProperty('value', body);
+    for (const invalid of [placeholder.repeat(2), `<mj-raw>${placeholder}</mj-raw>`]) {
+      await editor.fill(body.replace(placeholder, invalid));
+      const update = page.waitForResponse(`**/api/templates/${id}`);
+      await page.getByTestId('btn-save').click();
+      expect((await update).status()).toBe(400);
+      await expect(page.locator('output[data-variant="danger"]').last()).toContainText('MJML');
+    }
+    await page.reload();
+    await expect(page.locator('code-editor')).toHaveJSProperty('value', body);
   });
 });
