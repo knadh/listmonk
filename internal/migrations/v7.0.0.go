@@ -189,5 +189,23 @@ CREATE UNIQUE INDEX IF NOT EXISTS mat_list_charts_idx ON mat_list_charts (list_i
 		return err
 	}
 
+	// Add MJML to content_type enum if not exists.
+	if _, err := db.Exec(`ALTER TYPE content_type ADD VALUE IF NOT EXISTS 'mjml';`); err != nil {
+		return err
+	}
+
+	// Insert sample MJML template.
+	tpl, err := fs.Get("/static/email-templates/sample-mjml.tpl")
+	if err != nil {
+		return err
+	}
+	if _, err := db.Exec(`
+		INSERT INTO templates (name, type, subject, body)
+		SELECT $1, $2::template_type, $3, $4
+		WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = $1 AND type = $2::template_type);`,
+		"Sample MJML template", "campaign", "", tpl.ReadBytes()); err != nil {
+		return err
+	}
+
 	return nil
 }

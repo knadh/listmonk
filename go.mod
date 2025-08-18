@@ -31,6 +31,7 @@ require (
 	github.com/lib/pq v1.12.3
 	github.com/paulbellamy/ratecounter v0.2.0
 	github.com/pquerna/otp v1.5.0
+	github.com/preslavrachev/gomjml v0.12.0
 	github.com/rhnvrm/simples3 v0.11.1
 	github.com/spf13/pflag v1.0.10
 	github.com/yuin/goldmark v1.8.6

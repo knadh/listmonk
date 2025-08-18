@@ -82,6 +82,7 @@
     "editor.constrain": "Constrain proportions",
     "editor.contentType.html": "Raw HTML",
     "editor.contentType.markdown": "Markdown",
+    "editor.contentType.mjml": "MJML",
     "editor.contentType.plain": "Plain text",
     "editor.contentType.richtext": "Rich text",
     "editor.contentType.visual": "Visual",

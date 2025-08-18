@@ -10,7 +10,7 @@
 			<template x-if="contentReady && form.content_type === 'richtext'">
 				{{ template "richtext-editor" dict "Root" $root "Body" $c.Body "Attachments" true "Disabled" (not (or (eq $c.Status "draft") (eq $c.Status "scheduled") (eq $c.Status "paused"))) }}
 			</template>
-			<template x-if="contentReady && form.content_type === 'html'">
+			<template x-if="contentReady && (form.content_type === 'html' || form.content_type === 'mjml')">
 				<code-editor lang="html" @input.self="form.body = $event.target.value"><textarea>{{ $c.Body }}</textarea></code-editor>
 			</template>
 			<template x-if="contentReady && form.content_type === 'markdown'">
