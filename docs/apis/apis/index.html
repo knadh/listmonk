@@ -1652,7 +1652,7 @@
 <p>If you come across API calls that are yet to be documented, please consider contributing to docs.</p>
 </div>
 <h2 id="auth">Auth<a class="headerlink" href="#auth" title="Permanent link">&para;</a></h2>
-<p>HTTP API requests support BasicAuth and a Authorization <code>token</code> headers. API users and tokens with the required permissions can be created and managed on the admin UI (Admin -&gt; Users).</p>
+<p>HTTP API requests support BasicAuth and <code>Authorization: token</code> headers. API users and tokens with the required permissions can be created and managed on the admin UI (Admin -&gt; Users).</p>
 <h5 id="basicauth-example">BasicAuth example<a class="headerlink" href="#basicauth-example" title="Permanent link">&para;</a></h5>
 <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-u<span class="w"> </span><span class="s2">"api_user:token"</span><span class="w"> </span>http://localhost:9000/api/lists
 </code></pre></div>
@@ -1701,7 +1701,7 @@
 </tr>
 <tr>
 <td>403</td>
-<td>Session expired or invalidate. Must relogin</td>
+<td>Session expired or invalid. Must relogin</td>
 </tr>
 <tr>
 <td>404</td>

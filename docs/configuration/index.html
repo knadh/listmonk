@@ -2049,7 +2049,7 @@
 <td>HTML subscription pages</td>
 </tr>
 <tr>
-<td><code>GET,</code></td>
+<td><code>GET</code></td>
 <td><code>/link/*</code></td>
 <td>Tracked link redirection</td>
 </tr>
@@ -2113,7 +2113,7 @@ links too. Each email's links share a signed expiry time, which is preserved whe
 opening preference pages or hosted messages. Changing the TTL affects new emails
 only. With signing enabled, links without a signed expiry are rejected.</p>
 <h4 id="secret-key">Secret key<a class="headerlink" href="#secret-key" title="Permanent link">&para;</a></h4>
-<p>listmonk generates and stores a secret key in the settings table (<code>internal.secret_key</code>) when it's first setup. This secret is used to sign links.</p>
+<p>listmonk generates and stores a secret key in the settings table (<code>internal.secret_key</code>) when it's first set up. This secret is used to sign links.</p>
 <p>To rotate the key, run the following SQL and restart listmonk. This invalidates all previously sent signed links.
 <div class="highlight"><pre><span></span><code><span class="k">UPDATE</span><span class="w"> </span><span class="n">settings</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TO_JSONB</span><span class="p">(</span><span class="n">ENCODE</span><span class="p">(</span><span class="n">GEN_RANDOM_BYTES</span><span class="p">(</span><span class="mi">32</span><span class="p">),</span><span class="w"> </span><span class="s1">'hex'</span><span class="p">))</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'internal.secret_key'</span><span class="p">;</span>
 </code></pre></div></p>
@@ -2135,7 +2135,7 @@ only. With signing enabled, links without a signed expiry are rejected.</p>
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This volume is managed by <code>docker</code> itself, and you can see find the host path with <code>docker volume inspect listmonk_listmonk-uploads</code>.</p>
+<p>This volume is managed by <code>docker</code> itself, and you can find the host path with <code>docker volume inspect listmonk_listmonk-uploads</code>.</p>
 </div>
 <h4 id="using-bind-mounts">Using bind mounts<a class="headerlink" href="#using-bind-mounts" title="Permanent link">&para;</a></h4>
 <p><div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">app</span><span class="p">:</span>
@@ -2179,7 +2179,7 @@ with any Timezone listed <a href="https://en.wikipedia.org/wiki/List_of_tz_datab
 <h2 id="smtp-ports">SMTP ports<a class="headerlink" href="#smtp-ports" title="Permanent link">&para;</a></h2>
 <p>Some server hosts block outgoing SMTP ports (25, 465). You may have to contact your host to unblock them before being able to send e-mails. Eg: <a href="https://docs.hetzner.com/cloud/servers/faq/#why-can-i-not-send-any-mails-from-my-server">Hetzner</a>.</p>
 <h2 id="helo-hostname">HELO hostname<a class="headerlink" href="#helo-hostname" title="Permanent link">&para;</a></h2>
-<p>By default, listmonk will auto-generate a hostname and advertise that to the SMTP server. Certain hosts such as Google Workspace SMTP and relay require it to be set to an valid hostname (FQDN).</p>
+<p>By default, listmonk will auto-generate a hostname and advertise that to the SMTP server. Certain hosts such as Google Workspace SMTP and relay require it to be set to a valid hostname (FQDN).</p>
 <h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h2>
 <h3 id="batch-size">Batch size<a class="headerlink" href="#batch-size" title="Permanent link">&para;</a></h3>
 <p>The batch size parameter is useful when working with very large lists with millions of subscribers for maximising throughput. It is the number of subscribers that are fetched from the database sequentially in a single cycle (~5 seconds) when a campaign is running. Increasing the batch size uses more memory, but reduces the round trip to the database.</p>

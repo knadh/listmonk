@@ -1678,7 +1678,7 @@
 <span class="n">subscribers</span><span class="p">.</span><span class="n">email</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%@domain.com'</span>
 </code></pre></div>
 <h4 id="find-a-subscriber-by-name">Find a subscriber by name<a class="headerlink" href="#find-a-subscriber-by-name" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span class="c1">-- Find all subscribers whose name start with John.</span>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Find all subscribers whose name starts with John.</span>
 <span class="n">subscribers</span><span class="p">.</span><span class="n">email</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'John%'</span>
 </code></pre></div>
 <h4 id="multiple-conditions">Multiple conditions<a class="headerlink" href="#multiple-conditions" title="Permanent link">&para;</a></h4>
@@ -1708,7 +1708,7 @@
 <span class="w">    </span><span class="n">subscribers</span><span class="p">.</span><span class="n">attribs</span><span class="o">-&gt;</span><span class="s1">'stack'</span><span class="o">-&gt;</span><span class="s1">'languages'</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'python'</span><span class="w"> </span><span class="k">AND</span>
 <span class="w">    </span><span class="n">subscribers</span><span class="p">.</span><span class="n">attribs</span><span class="o">-&gt;</span><span class="s1">'stack'</span><span class="o">-&gt;&gt;</span><span class="s1">'preferred_language'</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'go'</span>
 </code></pre></div>
-<p>To learn how to write SQL expressions to do advancd querying on JSON attributes, refer to the Postgres <a href="https://www.postgresql.org/docs/11/functions-json.html">JSONB documentation</a>.</p>
+<p>To learn how to write SQL expressions to do advanced querying on JSON attributes, refer to the Postgres <a href="https://www.postgresql.org/docs/11/functions-json.html">JSONB documentation</a>.</p>
 
 
 
