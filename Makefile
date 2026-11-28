@@ -16,6 +16,15 @@ FRONTEND_DIST = $(FRONTEND)/dist
 FRONTEND_NODE_MODULES = $(FRONTEND)/node_modules
 FRONTEND_DEPS_STAMP = $(FRONTEND_NODE_MODULES)/.installed
 
+# Visual email editor.
+EMAIL_BUILDER = $(FRONTEND)/assets/js/email-builder
+EMAIL_BUILDER_BUNDLE = $(EMAIL_BUILDER)/dist/email-builder.umd.js
+EMAIL_BUILDER_DEPS_STAMP = $(EMAIL_BUILDER)/node_modules/.installed
+EMAIL_BUILDER_DEPS = $(EMAIL_BUILDER_DEPS_STAMP) \
+	$(EMAIL_BUILDER)/package.json $(EMAIL_BUILDER)/bun.lock \
+	$(EMAIL_BUILDER)/vite.config.ts $(EMAIL_BUILDER)/tsconfig.json \
+	$(shell find $(EMAIL_BUILDER)/src -type f)
+
 # Feather icons SVG sprite generated from icons.txt.
 FRONTEND_ICONS_LIST = $(FRONTEND)/icons.txt
 FRONTEND_ICONS = $(FRONTEND)/assets/static/icons.svg
@@ -25,7 +34,7 @@ FRONTEND_DEPS = \
 	$(FRONTEND)/package.json \
 	$(FRONTEND)/bun.lock \
 	$(FRONTEND)/build.mjs \
-	$(shell find $(FRONTEND)/assets -type f)
+	$(shell find $(FRONTEND)/assets -path $(EMAIL_BUILDER) -prune -o -type f -print)
 
 BIN := listmonk
 STATIC := config.toml.sample \
@@ -79,12 +88,29 @@ $(FRONTEND_ICONS): $(FRONTEND_ICONS_LIST) scripts/build-icons.py
 build-icons: $(FRONTEND_ICONS)
 
 # Build the SSR admin frontend (Bun) into static/admin/dist.
-$(FRONTEND_DIST): $(FRONTEND_ICONS) $(FRONTEND_DEPS)
+$(FRONTEND_DIST): $(EMAIL_BUILDER_BUNDLE) $(FRONTEND_ICONS) $(FRONTEND_DEPS)
 	cd $(FRONTEND) && bun run build
 	touch -c $(FRONTEND_DIST)
 
 .PHONY: build-frontend
 build-frontend: $(FRONTEND_DIST)
+
+# Install and build the visual editor only when its inputs change.
+$(EMAIL_BUILDER_DEPS_STAMP): $(EMAIL_BUILDER)/package.json $(EMAIL_BUILDER)/bun.lock
+	cd $(EMAIL_BUILDER) && bun install --frozen-lockfile
+	touch $@
+
+$(EMAIL_BUILDER_BUNDLE): $(EMAIL_BUILDER_DEPS)
+	cd $(EMAIL_BUILDER) && bun --bun run build
+
+.PHONY: build-email-builder
+build-email-builder: $(EMAIL_BUILDER_BUNDLE)
+
+.PHONY: clean
+clean:
+	rm -f "$(BIN)" "$(FRONTEND_ICONS)" static/public/static/altcha.umd.js
+	rm -rf "$(EMAIL_BUILDER)/dist" dist
+	if [ -d "$(FRONTEND_DIST)" ]; then find "$(FRONTEND_DIST)" -mindepth 1 -delete; fi
 
 # Run Go tests.
 .PHONY: test
