@@ -46,6 +46,32 @@ curl -u 'api_username:access_token' -X POST 'http://localhost:9000/webhooks/boun
 
 ```
 
+### Recording bounces from an external mail server (Postal)
+
+If listmonk sends through an external mail server such as a self-hosted
+[Postal](https://postalserver.io) server, some bounces happen *after* the
+server has accepted the message from listmonk — for instance when a relay
+or the destination MX rejects it later. Those bounces never appear in
+listmonk's SMTP session, and unless the bounce message finds its way back
+to the bounce mailbox, listmonk records the message as delivered and the
+subscriber is never blocklisted.
+
+Postal can push delivery events to a webhook. Forward its `MessageBounced`
+events to the bounce webhook above with a small translator:
+
+- `email`: the recipient of the original message.
+- `type`: `hard` for a 5.x.x DSN status, `soft` for 4.x.x.
+- `source`: e.g. `postal`.
+- `meta`: the SMTP diagnostic, if available.
+
+Note that Postal's `MessageBounced` payload references the bounce message
+but does not include the SMTP diagnostic itself; a translator can read the
+diagnostic from the bounce message in Postal's message store. A complete
+worked example of this reconciliation — together with the mirror problem
+of corporate scanners inflating open/click counts — is available as a
+standalone reference implementation:
+[atribucion-correo](https://github.com/jeturing/atribucion-correo).
+
 ## External webhooks
 listmonk supports receiving bounce webhook events from the following SMTP providers.
 
