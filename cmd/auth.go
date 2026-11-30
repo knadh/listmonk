@@ -457,6 +457,7 @@ func (a *App) renderLoginPage(c *echo.Context, loginErr error) error {
 		Name:     "nonce",
 		Value:    nonce,
 		HttpOnly: true,
+		Secure:   strings.HasPrefix(a.urlCfg.RootURL, "https://"),
 		Path:     "/",
 		SameSite: http.SameSiteLaxMode,
 	})
