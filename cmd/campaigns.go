@@ -987,7 +987,8 @@ func (a *App) makeOptinCampaignMessage(o campReq) (campReq, error) {
 	for _, l := range lists {
 		listIDs.Add("l", l.UUID)
 	}
-	optinURLAttr := template.HTMLAttr(fmt.Sprintf(`href="{{ OptinURL . %q }}"`, listIDs.Encode()))
+	// Raw string (backticks) as quotes inside href break HTML parsing / get escaped to &quot; by editors.
+	optinURLAttr := template.HTMLAttr(fmt.Sprintf("href=\"{{ OptinURL . `%s` }}\"", listIDs.Encode()))
 
 	// Prepare sample opt-in message for the campaign.
 	var b bytes.Buffer
