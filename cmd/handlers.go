@@ -244,6 +244,9 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 
 		g.POST("/api/tx", pm(a.SendTxMessage, auth.PermTxSend))
 
+		g.POST("/api/mcp", a.HandleMCP, a.mcpTransport)
+		g.GET("/api/mcp", func(c *echo.Context) error { return echo.ErrMethodNotAllowed }, a.mcpTransport) // No SSE stream.
+
 		g.GET("/api/profile", a.GetUserProfile)
 		g.PUT("/api/profile", a.UpdateUserProfile)
 		g.POST("/api/profile/email", a.RequestEmailChange)

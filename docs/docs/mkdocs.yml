@@ -66,6 +66,7 @@ nav:
     - "Templates": apis/templates.md
     - "Transactional": apis/transactional.md
     - "Bounces": apis/bounces.md
+    - "MCP": apis/mcp.md
   - "Maintenance":
     - "Performance": maintenance/performance.md
   - "Contributions":
