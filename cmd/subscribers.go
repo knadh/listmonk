@@ -495,7 +495,7 @@ func (a *App) ExportSubscribers(c *echo.Context) error {
 	}
 
 	// Get the batched export iterator.
-	exp, err := a.core.ExportSubscribers(searchStr, query, subIDs, listIDs, subStatus, c.QueryParam("status"), a.cfg.DBBatchSize)
+	exp, err := a.core.ExportSubscribers(c.Request().Context(), searchStr, query, subIDs, listIDs, subStatus, c.QueryParam("status"), a.cfg.DBBatchSize)
 	if err != nil {
 		return err
 	}
@@ -510,9 +510,10 @@ func (a *App) ExportSubscribers(c *echo.Context) error {
 	hdr.Set(echo.HeaderContentDisposition, "attachment; filename="+"subscribers.csv")
 	hdr.Set("Content-Transfer-Encoding", "binary")
 	hdr.Set("Cache-Control", "no-cache")
-	wr.Write([]string{"uuid", "email", "name", "attributes", "status", models.FieldCreatedAt, "updated_at"})
+	if err := wr.Write([]string{"uuid", "email", "name", "attributes", "status", models.FieldCreatedAt, "updated_at"}); err != nil {
+		return err
+	}
 
-loop:
 	// Iterate in batches until there are no more subscribers to export.
 	for {
 		out, err := exp()
@@ -527,15 +528,19 @@ loop:
 			if err = wr.Write([]string{r.UUID, r.Email, r.Name, r.Attribs, r.Status,
 				r.CreatedAt.Time.String(), r.UpdatedAt.Time.String()}); err != nil {
 				a.log.Printf("error streaming CSV export: %v", err)
-				break loop
+				return err
 			}
 		}
 
 		// Flush CSV to stream after each batch.
 		wr.Flush()
+		if err := wr.Error(); err != nil {
+			return err
+		}
 	}
 
-	return nil
+	wr.Flush()
+	return wr.Error()
 }
 
 // CreateSubscriber handles the creation of a new subscriber.
