@@ -1,6 +1,7 @@
 package manager
 
 import (
+	"bytes"
 	"html"
 	"net/url"
 	"regexp"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/knadh/listmonk/internal/urlsign"
 	"github.com/knadh/listmonk/models"
+	xhtml "golang.org/x/net/html"
 )
 
 func TestSignedMessageLinks(t *testing.T) {
@@ -32,10 +34,22 @@ func TestSignedMessageLinks(t *testing.T) {
 <a href="{{ MessageURL }}">message</a>
 <a href="{{ OptinURL }}l=aaaa&l=bbbb">legacy optin</a>
 <a href="{{ OptinURL }}l=aaaa&amp;l=bbbb">escaped legacy optin</a>
-<a href="{{ OptinURL . "l=aaaa&l=bbbb" }}">optin</a>
+<a href="{{ OptinURL . ` + "`l=aaaa&l=bbbb`" + ` }}">optin</a>
 <a href="{{ UnsubscribeURL }}?manage=true">legacy manage</a>
 <a href="{{ OptinURL }}">campaign optin</a>`,
 	}
+
+	// Rich text editors parse and serialize HTML before saving it.
+	doc, err := xhtml.Parse(strings.NewReader(c.Body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var edited bytes.Buffer
+	if err := xhtml.Render(&edited, doc); err != nil {
+		t.Fatal(err)
+	}
+
+	c.Body = edited.String()
 	c.AltBody.String = "{{ UnsubscribeURL }}"
 	c.AltBody.Valid = true
 	if err := c.CompileTemplate(m.TemplateFuncs(c)); err != nil {
