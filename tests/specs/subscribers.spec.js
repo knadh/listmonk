@@ -202,7 +202,7 @@ test.describe('Subscribers: create, edit & delete', () => {
     ]);
 
     // The listing shows the new subscriber on the Default list.
-    await page.goto(SUBSCRIBERS);
+    await page.waitForURL(`**${SUBSCRIBERS}`);
     const row = subRow(page, 'created@example.com');
     await expect(row).toBeVisible();
     await expect(row).toContainText('Default list');
@@ -227,7 +227,7 @@ test.describe('Subscribers: create, edit & delete', () => {
     ]);
 
     // The listing badge shows the Opt-in list subscription as confirmed.
-    await page.goto(SUBSCRIBERS);
+    await page.waitForURL(`**${SUBSCRIBERS}`);
     const row = subRow(page, 'confirmed@example.com');
     await expect(row).toContainText('Opt-in list');
     await expect(row.getByRole('link', { name: 'View Opt-in list: Confirmed', exact: true })).toBeVisible();

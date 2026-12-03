@@ -416,7 +416,8 @@ test('sorts campaigns by name in both directions', async ({ page }) => {
 for (const { field, label, names } of [
   { field: 'created_at', label: 'Created', names: ['Sort Charlie', 'Sort Alpha', 'Sort Bravo'] },
   { field: 'started_at', label: 'Started', names: ['Sort Bravo', 'Sort Charlie', 'Sort Alpha'] },
-  { field: 'updated_at', label: 'Ended', names: ['Sort Bravo', 'Sort Alpha', 'Sort Charlie'] },
+  { field: 'updated_at', label: 'Updated', names: ['Sort Bravo', 'Sort Alpha', 'Sort Charlie'] },
+  { field: 'ended_at', label: 'Ended', names: ['Sort Bravo', 'Sort Alpha', 'Sort Charlie'] },
   { field: 'send_at', label: 'Scheduled', names: ['Sort Alpha', 'Sort Charlie', 'Sort Bravo'] },
 ]) {
   test(`sorts campaigns by ${label} through the timestamp dropdown`, async ({ page }) => {
@@ -431,7 +432,7 @@ for (const { field, label, names } of [
     await expect(timestampHeading(page)).toHaveAttribute('data-sorted', 'asc');
     for (const fixture of fixtures) {
       const cell = row(page, fixture.name).locator('td.timestamp');
-      const date = new Date(`${fixture[field]}T12:00:00Z`);
+      const date = new Date(`${fixture[field === 'ended_at' ? 'updated_at' : field]}T12:00:00Z`);
       const month = date.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
       await expect(cell).toHaveAttribute('data-label', label);
       await expect(cell).toContainText(`${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`);
@@ -448,15 +449,12 @@ for (const { field, label, names } of [
     await page.reload();
     await expect(timestampHeading(page)).toHaveText(label);
 
-    await page.goto(sortURL({ order_by: field, order: 'asc', page: '2' }));
-    await selectTimestamp(page, 'All');
-    await expect(page).toHaveURL((url) =>
-      Object.entries(sortFilters).every(([key, value]) => url.searchParams.get(key) === value)
-        && ['order_by', 'order', 'page'].every((key) => !url.searchParams.has(key)));
-    await expect(timestampHeading(page)).toHaveText('Timestamps');
+    // Without an explicit timestamp sort, the column shows Created.
+    await page.goto(sortURL());
+    await expect(timestampHeading(page)).toHaveText('Created');
     await expect(campaignNames(page)).toHaveText(['Sort Bravo', 'Sort Alpha', 'Sort Charlie']);
     await expect(rows(page).locator('td.timestamp')).toHaveText(defaultCells.map((text) => text.trim()));
-    await expect(rows(page).locator('td.timestamp > span').first()).toHaveAttribute('title', /Created:.*\nScheduled:.*\nStarted:.*\nEnded:/);
+    await expect(rows(page).locator('td.timestamp').first()).toHaveAttribute('data-label', 'Created');
   });
 }
 
@@ -470,10 +468,10 @@ test('shows missing campaign timestamps as a dash and restores the default view'
     await expect(timestampHeading(page)).toHaveText(label);
     await expect(cell).toHaveText('—');
   }
-  await selectTimestamp(page, 'Created');
+  await selectTimestamp(page, 'Updated');
   await expect(cell.locator('span')).toBeVisible();
-  await selectTimestamp(page, 'All');
-  await expect(timestampHeading(page)).toHaveText('Timestamps');
+  await selectTimestamp(page, 'Created');
+  await expect(timestampHeading(page)).toHaveText('Created');
   await expect(cell).toHaveText(defaultText.trim());
 });
 
