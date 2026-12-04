@@ -30,6 +30,7 @@ function setupAlpine() {
     listAutocomplete,
     listTagNode,
     normalizeTags: u.normalizeTags,
+    niceDate: u.niceDate,
 
     theme: localStorage.getItem('theme') || 'auto',
 

@@ -127,7 +127,7 @@ export function formatNumber(value) {
 }
 
 // Client-side equivalent of the server's NiceDate ("Mon, 02 Jan 2006").
-export function niceDate(iso) {
+export function niceDate(iso, withTime = false, omitYear = false) {
   if (!iso) {
     return '';
   }
@@ -137,7 +137,14 @@ export function niceDate(iso) {
   }
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `${days[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  let out = `${days[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]}`;
+  if (!omitYear) {
+    out += ` ${d.getFullYear()}`;
+  }
+  if (withTime) {
+    out += `, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  return out;
 }
 
 export function parseQueryIDs(ids) {

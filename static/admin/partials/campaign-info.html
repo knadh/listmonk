@@ -10,7 +10,7 @@
 				<div class="text-small text-light">{{ $c.FromEmail }}</div>
 				<div class="text-small text-light mt-2">
 					{{ if eq $c.Status "scheduled" }}
-						{{ .L.T "globals.terms.scheduled" }} {{ NiceDate $c.SendAt }}
+						{{ .L.T "globals.terms.scheduled" }} <time datetime="{{ $c.SendAt.Time.Format "2006-01-02T15:04:05Z07:00" }}" x-text="niceDate($el.dateTime, true)" :title="new Date($el.dateTime).toString()">{{ NiceDate $c.SendAt }}</time>
 					{{ else if eq $c.Status "finished" }}
 						{{ .L.T "globals.terms.sent" }} {{ NiceDate $c.StartedAt }}
 					{{ else }}

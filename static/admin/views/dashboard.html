@@ -98,7 +98,7 @@
 											</a>
 										</td>
 										<td width="20%"class="text-light">
-											{{- if and (eq .Status "scheduled") .SendAt.Valid }}{{ NiceDate .SendAt }}{{ else }}{{ NiceDate .CreatedAt }}{{ end -}}
+											{{- if and (eq .Status "scheduled") .SendAt.Valid }}<time datetime="{{ .SendAt.Time.Format "2006-01-02T15:04:05Z07:00" }}" x-text="niceDate($el.dateTime, true)" :title="new Date($el.dateTime).toString()">{{ NiceDate .SendAt }}</time>{{ else }}{{ NiceDate .CreatedAt }}{{ end -}}
 										</td>
 										<td class="actions align-right">
 										{{- if $d.Can "campaigns:get_analytics" }}
