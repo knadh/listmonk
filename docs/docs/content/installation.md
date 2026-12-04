@@ -148,7 +148,7 @@ $ helm upgrade \
 <br />
 <a href="https://docs.controlplane.com/template-catalog/templates/listmonk?utm_source=listmonk&utm_medium=homepage&utm_campaign=upstream-listmonk"><img loading="lazy" src="https://listmonk.app/static/images/host-controlplane.svg" alt="Deploy on Control Plane" style="max-width: 150px;" /></a>
 <br />
-<a href="https://noderings.com/deploy/listmonk"><img loading="lazy" src="https://noderings.com/badges/deploy-on-noderings.svg" alt="Deploy on NodeRings" style="max-width: 150px;" /></a>
+<a href="https://noderings.com/deploy/listmonk"><img loading="lazy" src="https://listmonk.app/static/images/host-noderings.svg" alt="Deploy on NodeRings" style="max-width: 150px;" /></a>
 <br />
 <a href="https://selfhost.dev/deploy/listmonk/?utm_source=listmonk&utm_medium=site&utm_campaign=oss_partnerships"><img loading="lazy" src="https://listmonk.app/static/images/host-selfhost.svg" alt="Deploy on Selfhost.dev" style="max-width: 150px;" /></a>
 
