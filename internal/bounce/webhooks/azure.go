@@ -204,11 +204,12 @@ func mapAzureStatus(status, details string) (string, bool) {
 	case "failed":
 		// Infer severity from SMTP-enhanced status if available.
 		if m := reSMTPStatus.FindStringSubmatch(d); len(m) > 1 {
-			if strings.HasPrefix(m[1], "5.") {
-				return models.BounceTypeHard, true
-			}
-			if strings.HasPrefix(m[1], "4.") {
+			switch {
+			// 5.6.x indicates content/media failures, not an invalid recipient.
+			case strings.HasPrefix(m[1], "4."), strings.HasPrefix(m[1], "5.6."):
 				return models.BounceTypeSoft, true
+			case strings.HasPrefix(m[1], "5."):
+				return models.BounceTypeHard, true
 			}
 		}
 
