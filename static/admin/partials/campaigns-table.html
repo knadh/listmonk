@@ -168,15 +168,20 @@
 						</div>
 					</td>
 					<td class="timestamp" data-label="{{ $dateLabel }}">
+						{{- $dates := dict "created_at" .CreatedAt "started_at" .StartedAt "updated_at" .UpdatedAt "send_at" .SendAt -}}
+						{{- if $hasEnded }}{{ $_ := set $dates "ended_at" .UpdatedAt }}{{ end -}}
+						{{- $timestamps := list -}}
+						{{- range $dateFields -}}
+							{{- $label := $root.L.T .Label -}}
+							{{- with ExactDate (index $dates .Field) -}}
+								{{- $timestamps = append $timestamps (printf "%s: %s" $label .) -}}
+							{{- end -}}
+						{{- end -}}
 						{{- $date := .CreatedAt -}}
 						{{- if eq $dateField "started_at" }}{{ $date = .StartedAt }}{{ end -}}
 						{{- if or (eq $dateField "updated_at") (eq $dateField "ended_at") }}{{ $date = .UpdatedAt }}{{ end -}}
 						{{- if eq $dateField "send_at" }}{{ $date = .SendAt }}{{ end -}}
-						{{- if and $date.Valid (or (ne $dateField "ended_at") $hasEnded) }}
-							<span tabindex="0" title="{{ ExactDate $date }}" @click="$el.focus()" data-tooltip-placement="bottom">{{ NiceDate $date true }}</span>
-						{{- else }}
-							—
-						{{- end }}
+						<span tabindex="0" title="{{ join "\n" $timestamps }}" @click="$el.focus()" data-tooltip-placement="bottom">{{ if and $date.Valid (or (ne $dateField "ended_at") $hasEnded) }}{{ NiceDate $date true }}{{ else }}—{{ end }}</span>
 					</td>
 					<td class="actions align-right">
 						<ot-dropdown>
