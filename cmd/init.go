@@ -1179,6 +1179,11 @@ func staticServer(fs stuffbin.FileSystem) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", cacheControl)
 
+		// Allow the ALTCHA to load in forms embedded on any site.
+		if r.URL.Path == "/public/static/altcha.umd.js" {
+			w.Header().Set(echo.HeaderAccessControlAllowOrigin, "*")
+		}
+
 		// Is there a .gz version?
 		f, err := fs.Get(r.URL.Path + ".gz")
 		if err != nil {

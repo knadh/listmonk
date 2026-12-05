@@ -836,6 +836,9 @@ func (a *App) WipeSubscriberData(c *echo.Context) error {
 
 // AltchaChallenge generates a challenge for Altcha captcha.
 func (a *App) AltchaChallenge(c *echo.Context) error {
+	// Allow the ALTCHA to exec in forms embedded on any site.
+	c.Response().Header().Set(echo.HeaderAccessControlAllowOrigin, "*")
+
 	// Check if Altcha is enabled.
 	if !a.captcha.IsEnabled() || a.captcha.GetProvider() != captcha.ProviderAltcha {
 		return echo.NewHTTPError(http.StatusNotFound, "captcha not enabled")
