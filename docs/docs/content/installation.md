@@ -138,6 +138,8 @@ $ helm upgrade \
 <br />
 <a href="https://pethost.dev/templates/listmonk/"><img loading="lazy" src="https://listmonk.app/static/images/host-pethost.svg" alt="Deploy on Pethost" style="max-width: 150px;" /></a>
 <br />
+<a href="https://weeny.cloud/deploy/listmonk"><img loading="lazy" src="/static/images/host-weeny-cloud.svg" alt="Deploy on Weeny.Cloud" style="max-width: 150px;" /></a>
+<br />
 <a href="https://podway.io/start?app=listmonk&ref=docs-listmonk"><img loading="lazy" src="https://listmonk.app/static/images/host-podway.svg" alt="Deploy on podway" style="max-width: 150px;" /></a>
 <br />
 <a href="https://www.simafri.com/en/guides/self-host-listmonk/"><img loading="lazy" src="https://listmonk.app/static/images/host-simafri.svg" alt="Self-host on Simafri" style="max-width: 150px;" /></a>
