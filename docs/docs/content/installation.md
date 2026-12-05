@@ -150,7 +150,7 @@ $ helm upgrade \
 <br />
 <a href="https://selfhost.dev/deploy/listmonk/?utm_source=listmonk&utm_medium=site&utm_campaign=oss_partnerships"><img loading="lazy" src="https://listmonk.app/static/images/host-selfhost.svg" alt="Deploy on Selfhost.dev" style="max-width: 150px;" /></a>
 
-<a href="https://appdonia.com/self-host/listmonk"><img loading="lazy" src="https://appdonia.com/images/badges/deploy-on-appdonia.svg" alt="Deploy on Appdonia" style="max-width: 150px;" /></a>
+<a href="https://appdonia.com/self-host/listmonk"><img loading="lazy" src="https://listmonk.app/static/images/host-appdonia.svg" alt="Deploy on Appdonia" style="max-width: 150px;" /></a>
 
 ## Tutorials
 * [Listmonk with Forward Email for Secure Newsletter Delivery](https://forwardemail.net/en/guides/newsletter-with-listmonk)
