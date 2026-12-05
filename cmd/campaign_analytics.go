@@ -145,7 +145,7 @@ func (a *App) viewAnalytics(c *echo.Context, resource string) error {
 			return err
 		}
 
-		return c.Render(http.StatusOK, "admin-analytics", data)
+		return renderPaginated(c, "admin-analytics", data, data.Page, len(data.Activity)+len(data.ActivityEvents))
 	}
 
 	data.CanViewCampaignCharts = resource == models.ResourceCampaigns ||

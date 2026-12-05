@@ -55,7 +55,7 @@ func (a *App) ViewBounces(c *echo.Context) error {
 		Page:      models.NewPageProps(q, total, pg.Page, pg.PerPage),
 	}
 
-	return c.Render(http.StatusOK, "admin-bounces", data)
+	return renderPaginated(c, "admin-bounces", data, data.Page, len(res))
 }
 
 // GetBounce handles retrieval of a specific bounce record by ID.

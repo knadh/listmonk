@@ -245,7 +245,7 @@ func (a *App) ViewCampaigns(c *echo.Context) error {
 		Page:      props,
 	}
 
-	return c.Render(http.StatusOK, "admin-campaigns", data)
+	return renderPaginated(c, "admin-campaigns", data, data.Page, len(camps))
 }
 
 // getViewCampaigns queries paginated campaigns for the HTML list view.

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/knadh/listmonk/internal/auth"
+	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v5"
 )
 
@@ -56,6 +57,16 @@ func can(user auth.User, perms ...string) bool {
 
 func canManageList(user auth.User, id int) bool {
 	return user.HasListPerm(auth.PermTypeManage, id) == nil
+}
+
+// renderPaginated issues an HTTP redirect to page=1 is there are no records on the given page.
+// Useful for paginated admin views where empty pages should redirect to the first page after deletions for example.
+func renderPaginated(c *echo.Context, name string, data any, page models.PageProps, numRows int) error {
+	if numRows == 0 && page.Page > 1 {
+		return c.Redirect(http.StatusSeeOther, page.FilterURL(c.Request().URL.Path))
+	}
+
+	return c.Render(http.StatusOK, name, data)
 }
 
 // renderAdminMessage renders a message page.

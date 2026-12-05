@@ -68,7 +68,7 @@ func (a *App) ViewMedia(c *echo.Context) error {
 		Page:      props,
 	}
 
-	return c.Render(http.StatusOK, "admin-media", data)
+	return renderPaginated(c, "admin-media", data, data.Page, len(res))
 }
 
 // ViewMediaFragment renders the header/footer-less media gallery for in iframes (popup dialogs).
@@ -91,7 +91,7 @@ func (a *App) ViewMediaFragment(c *echo.Context) error {
 		Page:      props,
 	}
 
-	return c.Render(http.StatusOK, "admin-media-fragment", data)
+	return renderPaginated(c, "admin-media-fragment", data, data.Page, len(res))
 }
 
 // getMedia queries paginated media items from the DB.

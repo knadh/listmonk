@@ -90,7 +90,7 @@ func (a *App) ViewLists(c *echo.Context) error {
 		CacheSlowQueries: ko.Bool("app.cache_slow_queries"),
 	}
 
-	return c.Render(http.StatusOK, "admin-lists", data)
+	return renderPaginated(c, "admin-lists", data, data.Page, len(lists))
 }
 
 // ViewNewList renders the new list page.
@@ -145,7 +145,7 @@ func (a *App) ViewList(c *echo.Context) error {
 		}
 	}
 
-	return c.Render(http.StatusOK, "admin-list", data)
+	return renderPaginated(c, "admin-list", data, data.Page, len(data.Campaigns))
 }
 
 // ViewForms renders the HTML view for the public subscription form generator.

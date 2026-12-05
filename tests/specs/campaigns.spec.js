@@ -523,6 +523,38 @@ for (const { label, all, filter, unrelated } of [
   });
 }
 
+for (const bulk of [false, true]) {
+  test(`${bulk ? 'bulk' : 'single'} deletion returns an empty last page to page one and preserves filters`, async ({ page }) => {
+    for (let i = 0; i < 4; i += 1) {
+      await create(page, { name: `Pagination ${i}`, tags: ['target', 'news'] });
+    }
+    const filters = 'query=Pagination&tag=target&tag=news&status=draft&order_by=id&order=asc&per_page=2';
+    await page.goto(`${CAMPAIGNS}?${filters}&page=2`);
+    await expect(rows(page)).toHaveCount(2);
+
+    if (bulk) {
+      await page.locator('thead input[type="checkbox"]').check();
+      await page.locator('button[popovertarget="camp-bulk-actions"]').click();
+      await page.getByRole('menuitem', { name: /^Delete/ }).click();
+      await confirm(page);
+    } else {
+      await menu(page, 'Pagination 3', 'Delete');
+      await confirm(page);
+      await expect(rows(page)).toHaveCount(1);
+      expect(new URL(page.url()).searchParams.get('page')).toBe('2');
+      await menu(page, 'Pagination 2', 'Delete');
+      await confirm(page);
+    }
+
+    await expect(page).toHaveURL((url) => !url.searchParams.has('page'));
+    expect([...new URL(page.url()).searchParams.entries()].sort())
+      .toEqual([...new URLSearchParams(filters).entries()].sort());
+    await expect(campaignNames(page)).toHaveText(['Pagination 0', 'Pagination 1']);
+    await expect(page.locator('h1')).toContainText('(2)');
+    expect((await data(await page.request.get('/api/campaigns'))).total).toBe(3);
+  });
+}
+
 test('bulk deletion handles no matches, explicit IDs and unfiltered requests', async ({ page }) => {
   const c = await create(page, { tags: ['target'] });
   const ids = async () => (await data(await page.request.get('/api/campaigns'))).results.map((r) => r.id).sort((a, b) => a - b);

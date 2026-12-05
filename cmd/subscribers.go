@@ -154,7 +154,7 @@ func (a *App) ViewSubscribers(c *echo.Context) error {
 		CurrentList: curList,
 	}
 
-	return c.Render(http.StatusOK, "admin-subscribers", data)
+	return renderPaginated(c, "admin-subscribers", data, data.Page, len(subs))
 }
 
 // ViewNewSubscriber renders the new subscriber page.
