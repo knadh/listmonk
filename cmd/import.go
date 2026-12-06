@@ -76,7 +76,7 @@ func (a *App) ImportSubscribers(c *echo.Context) error {
 	user := auth.GetUser(c)
 	opt.PermittedListIDs = user.GetPermittedListIDs(auth.PermTypeManage, nil)
 
-	// Because blocklisting is a global subscriber-level action that supercedes all lists,
+	// Because blocklisting is a global subscriber-level action that supersedes all lists,
 	// mandate the full list management permission.
 	if opt.Mode == subimporter.ModeBlocklist && !user.HasPerm(auth.PermListManageAll) {
 		return echo.NewHTTPError(http.StatusForbidden,
