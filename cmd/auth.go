@@ -317,7 +317,7 @@ func (a *App) OIDCFinish(c *echo.Context) error {
 		}
 	}
 
-	// Disallow disabld users from logging in via OIDC.
+	// Disallow disabled users from logging in via OIDC.
 	if user.Status != auth.UserStatusEnabled {
 		return a.renderLoginPage(c, echo.NewHTTPError(http.StatusForbidden, a.i18n.T("users.invalidLogin")))
 	}
@@ -438,7 +438,7 @@ func (a *App) renderLoginPage(c *echo.Context, loginErr error) error {
 		NextURI:          next,
 	}
 
-	// If there was an error in the previous state (POST reqest), set it to render in the template.
+	// If there was an error in the previous state (POST request), set it to render in the template.
 	if loginErr != nil {
 		if e, ok := loginErr.(*echo.HTTPError); ok {
 			out.Error = e.Message
@@ -447,7 +447,7 @@ func (a *App) renderLoginPage(c *echo.Context, loginErr error) error {
 		}
 	}
 
-	// Generate and set a nonce for preventing CSRF requests that will be valided in the subsequent requests.
+	// Generate and set a nonce for preventing CSRF requests that will be validated in the subsequent requests.
 	nonce, err := utils.GenerateRandomString(16)
 	if err != nil {
 		a.log.Printf("error generating OIDC nonce: %v", err)
@@ -479,7 +479,7 @@ func (a *App) renderLoginSetupPage(c *echo.Context, loginErr error) error {
 		NextURI:         next,
 	}
 
-	// If there was an error in the previous state (POST reqest), set it to render in the template.
+	// If there was an error in the previous state (POST request), set it to render in the template.
 	if loginErr != nil {
 		if e, ok := loginErr.(*echo.HTTPError); ok {
 			out.Error = e.Message

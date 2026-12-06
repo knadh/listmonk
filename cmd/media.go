@@ -363,7 +363,7 @@ func processImage(file *multipart.FileHeader) (*bytes.Reader, int, int, error) {
 		return nil, 0, 0, errors.New("invalid image dimensions")
 	}
 
-	// Skip thumbnail generation for lage images.
+	// Skip thumbnail generation for large images.
 	if cfg.Width > maxThumbnailPixels/cfg.Height {
 		return nil, cfg.Width, cfg.Height, nil
 	}
