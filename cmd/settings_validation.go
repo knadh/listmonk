@@ -363,7 +363,7 @@ func validateSettings(s models.Settings) error {
 
 		enabled := s.BounceEnabled && v.Enabled
 		if enabled || v.Type != "" {
-			enum(v.Type, p+"type", "pop")
+			enum(v.Type, p+"type", "pop", "imap")
 		}
 
 		if enabled || v.Host != "" {
@@ -376,6 +376,7 @@ func validateSettings(s models.Settings) error {
 
 		if enabled || v.AuthProtocol != "" {
 			enum(v.AuthProtocol, p+"auth_protocol", "none", "userpass")
+			check(v.AuthProtocol == "userpass", p+"auth_protocol", "must be userpass when imap")
 		}
 
 		text(v.Username, p+"username", enabled && v.AuthProtocol != "none")
