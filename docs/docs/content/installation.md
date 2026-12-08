@@ -156,6 +156,8 @@ $ helm upgrade \
 
 <a href="https://appdonia.com/self-host/listmonk"><img loading="lazy" src="https://listmonk.app/static/images/host-appdonia.svg" alt="Deploy on Appdonia" style="max-width: 150px;" /></a>
 
+<a href="https://corehost.io/p/listmonk?utm_source=github&utm_medium=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.corehost.io/public/v1/apps/listmonk/badge/price?theme=dark"><img loading="lazy" alt="listmonk on CoreHost: from US$1.50/mo" src="https://api.corehost.io/public/v1/apps/listmonk/badge/price?theme=light" style="max-width: 150px;"></picture></a>
+
 ## Tutorials
 * [Listmonk with Forward Email for Secure Newsletter Delivery](https://forwardemail.net/en/guides/newsletter-with-listmonk)
 * [Informal step-by-step on how to get started with listmonk using *Railway*](https://github.com/knadh/listmonk/issues/120#issuecomment-1421838533)
