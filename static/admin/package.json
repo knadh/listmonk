@@ -24,6 +24,7 @@
     "alpinejs": "^3.15.12",
     "altcha": "^3.4.1",
     "chart.js": "^4.4.1",
+    "dompurify": "^3.5.1",
     "squire-rte": "2.4.8"
   }
 }

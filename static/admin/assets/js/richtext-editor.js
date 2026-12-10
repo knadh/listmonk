@@ -1,5 +1,6 @@
 // <richtext-editor> is a WebComponent wrapping Squire (squire-rte).
 import Squire from 'squire-rte';
+import DOMPurify from 'dompurify';
 import { beautifyHTML } from './content.js';
 import { setupTable } from './richtext/table.js';
 import { toast } from './utils.js';
@@ -35,9 +36,7 @@ const TOGGLES = {
 };
 
 const sanitizeToDOMFragment = (html) => {
-  const tpl = document.createElement('template');
-  tpl.innerHTML = html || '';
-  return document.importNode(tpl.content, true);
+  return DOMPurify.sanitize(html || '', { RETURN_DOM_FRAGMENT: true });
 };
 
 class RichtextEditor extends HTMLElement {
