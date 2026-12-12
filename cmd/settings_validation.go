@@ -118,7 +118,7 @@ func validateSettings(s models.Settings) error {
 	check(s.AppMessageSlidingWindowRate >= 0 && s.AppMessageSlidingWindowRate <= 10000000 && (!s.AppMessageSlidingWindow || s.AppMessageSlidingWindowRate > 0),
 		"app.message_sliding_window_rate", "must be between 1 and 10000000 when enabled, otherwise 0 to 10000000")
 	if s.AppMessageSlidingWindow {
-		duration(s.AppMessageSlidingWindowDuration, "app.message_sliding_window_duration", time.Second+1, math.MaxInt64)
+		duration(s.AppMessageSlidingWindowDuration, "app.message_sliding_window_duration", time.Second, math.MaxInt64)
 	}
 
 	if s.CacheSlowQueries {
