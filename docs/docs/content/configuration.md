@@ -14,11 +14,15 @@ Supported variables:
 | ------------------------------ | -------------- |
 | `LISTMONK_app__address`        | "0.0.0.0:9000" |
 | `LISTMONK_db__host`            | db             |
-| `LISTMONK_db__port`            | 9432           |
+| `LISTMONK_db__port`            | 5432           |
 | `LISTMONK_db__user`            | listmonk       |
 | `LISTMONK_db__password`        | listmonk       |
 | `LISTMONK_db__database`        | listmonk       |
 | `LISTMONK_db__ssl_mode`        | disable        |
+| `LISTMONK_db__max_open`        | 25             |
+| `LISTMONK_db__max_idle`        | 25             |
+| `LISTMONK_db__max_lifetime`    | 300s           |
+| `LISTMONK_db__params`          | "application_name=listmonk" |
 
 
 ### Customizing system templates

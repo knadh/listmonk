@@ -54,11 +54,11 @@ sudo docker stop listmonk_app
 ```
 2. Restore your pre-upgrade db (required) _(be careful, this will wipe your existing DB)_:
 ```
-psql -h 127.0.0.1 -p 9432 -U listmonk
+psql -h 127.0.0.1 -p 5432 -U listmonk
 drop schema public cascade;
 create schema public;
 \q
-psql -h 127.0.0.1 -p 9432 -U listmonk -W listmonk < listmonk-preupgrade-db.sql
+psql -h 127.0.0.1 -p 5432 -U listmonk -W listmonk < listmonk-preupgrade-db.sql
 ```
 3. Edit the `docker-compose.yml`:
 ```
