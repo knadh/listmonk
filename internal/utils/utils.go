@@ -74,7 +74,7 @@ func SanitizeURI(u string) string {
 		return "/"
 	}
 
-	return path.Clean(p.Path)
+	return path.Clean(p.EscapedPath())
 }
 
 // NilToSlice returns an empty slice if s is nil, otherwise s unchanged.
