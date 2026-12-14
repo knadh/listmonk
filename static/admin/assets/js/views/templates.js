@@ -96,6 +96,27 @@ function templateForm(tpl, isNew) {
       this.$nextTick(() => this.$refs.previewForm.submit());
     },
 
+    init() {
+      // Listen for the media picker selections pushed from the dialog.
+      window.addEventListener('message', (e) => {
+        if (e.origin !== window.location.origin || e.source !== this.$refs.mediaFrame?.contentWindow) {
+          return;
+        }
+
+        if (e.data?.type === 'media-select') {
+          this.$root.querySelector('visual-editor')?.insertMedia(e.data.media.url);
+          this.$refs.mediaDialog.close();
+        }
+      });
+    },
+
+    onEditorMedia() {
+      this.$refs.mediaFrame.src = `${urls.admin}/campaigns/media/fragment?t=${Date.now()}`;
+      this.$refs.mediaDialog.showModal();
+    },
+
+    onMediaClose() {},
+
     onSaveShortcut() {
       this.onSubmit();
     },
