@@ -1,6 +1,6 @@
 ---
 name: Confirmed bug
-about: Report an issue that you have definititely confirmed to be a bug
+about: Report an issue that you have definitely confirmed to be a bug
 title: ''
 labels: bug
 assignees: ''
