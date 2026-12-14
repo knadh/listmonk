@@ -18,10 +18,12 @@ function profileView() {
     },
 
     newEmail: '',
+    emailPassword: '',
     emailSent: false,
 
     async changeEmail() {
-      await api('profile.email', '/profile/email', 'POST', { email: this.newEmail });
+      await api('profile.email', '/profile/email', 'POST', { email: this.newEmail, password: this.emailPassword });
+      this.emailPassword = '';
       this.emailSent = true;
     },
 

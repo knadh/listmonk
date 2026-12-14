@@ -26,7 +26,7 @@
 					<div class="hstack gap-2">
 						<input name="email" type="email" disabled value="{{ $u.Email.String }}" />
 						{{- if $u.PasswordLogin }}
-						<button type="button" class="small outline" @click="newEmail = ''; emailSent = false; $refs.emailDialog.showModal()">{{ .L.T "globals.buttons.change" }}</button>
+						<button type="button" class="small outline" @click="newEmail = ''; emailPassword = ''; emailSent = false; $refs.emailDialog.showModal()">{{ .L.T "globals.buttons.change" }}</button>
 						{{- end }}
 					</div>
 				</label>
@@ -80,6 +80,10 @@
 				<label data-field x-show="!emailSent">
 					{{ .L.T "globals.fields.email" }}
 					<input type="email" x-model="newEmail" maxlength="200" required :disabled="emailSent" autocomplete="email" />
+				</label>
+				<label data-field x-show="!emailSent">
+					{{ .L.T "globals.fields.currentPassword" }}
+					<input type="password" x-model="emailPassword" maxlength="200" required :disabled="emailSent" autocomplete="current-password" />
 				</label>
 				<p x-show="emailSent" x-cloak>{{ .L.T "users.emailChangeSent" }}</p>
 			</section>

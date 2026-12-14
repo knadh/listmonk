@@ -476,7 +476,8 @@ func (a *App) RequestEmailChange(c *echo.Context) error {
 
 	// Validate e-mail.
 	var req struct {
-		Email string `json:"email"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 	if err := c.Bind(&req); err != nil {
 		return err
@@ -484,6 +485,11 @@ func (a *App) RequestEmailChange(c *echo.Context) error {
 	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
 	if !utils.ValidateEmail(req.Email) || strings.EqualFold(req.Email, user.Email.String) {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("globals.messages.invalidFields", "name", "email"))
+	}
+
+	// Verify the password.
+	if _, err := a.core.LoginUser(user.Username, req.Password); err != nil {
+		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("globals.messages.invalidPassword"))
 	}
 
 	// Reject addresses already assigned to another account before sending mail.
