@@ -760,27 +760,23 @@ func (im *Importer) ValidateFields(s SubReq) (SubReq, error) {
 	return s, nil
 }
 
-// Check the domain against the given map of domains (block/allowlist).
+// checkInList matches the given domain itself and wildcard suffixs.
 func (im *Importer) checkInList(domain string, hasWildcards bool, mp map[string]struct{}) bool {
-	// Check the domain as-is.
 	if _, ok := mp[domain]; ok {
 		return true
 	}
+	if !hasWildcards {
+		return false
+	}
 
-	// If there are wildcards in the list and the email domain has a subdomain, check that.
-	if hasWildcards && strings.Count(domain, ".") > 1 {
-		parts := strings.Split(domain, ".")
-
-		// Replace the first part of the subdomain with * and check if that exists in the list.
-		// Eg: test.mail.example.com => *.mail.example.com
-		parts[0] = "*"
-		domain = strings.Join(parts, ".")
-
-		if _, ok := mp[domain]; ok {
+	for i, c := range domain {
+		if c != '.' {
+			continue
+		}
+		if _, ok := mp[domain[i:]]; ok {
 			return true
 		}
 	}
-
 	return false
 }
 
@@ -840,21 +836,19 @@ func countLines(r io.Reader) (int, error) {
 func makeDomainMap(domains []string) (map[string]struct{}, bool) {
 	var (
 		out          = make(map[string]struct{}, len(domains))
-		hasWildCards = false
+		hasWildcards = false
 	)
 	for _, d := range domains {
-		out[d] = struct{}{}
-
-		// Domains with *. as the subdomain prefix, strip that
-		// and add the full domain to the blocklist as well.
-		// eg: *.example.com => example.com
-		if strings.Contains(d, "*.") {
-			hasWildCards = true
-			out[strings.TrimPrefix(d, "*.")] = struct{}{}
+		// Store *.example.com as both .example.com (suffix) and example.com (exact).
+		if base, ok := strings.CutPrefix(d, "*."); ok {
+			hasWildcards = true
+			out["."+base] = struct{}{}
+			d = base
 		}
+		out[d] = struct{}{}
 	}
 
-	return out, hasWildCards
+	return out, hasWildcards
 }
 
 func (r *rowReader) ReadRow(csvReader *csv.Reader) ([]string, error) {

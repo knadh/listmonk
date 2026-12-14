@@ -162,16 +162,30 @@ func TestImportDomainRules(t *testing.T) {
 		}
 	}
 
+	// A match allows the address on the allowlist and rejects it on the blocklist.
+	match := func(rule, email string, want bool) {
+		t.Helper()
+		f([]string{rule}, nil, email, want)
+		f(nil, []string{rule}, email, !want)
+	}
+
+	match("example.com", "A@EXAMPLE.COM", true)
+	match("example.com", "a@mail.example.com", false)
+	match("example.com", "a@other.com", false)
+	match("*.example.com", "a@example.com", true)
+	match("*.example.com", "a@mail.example.com", true)
+	match("*.example.com", "a@x.y.mail.example.com", true)
+	match("*.example.com", "a@mail.notexample.com", false)
+	match("*.example.com", "a@example.com.other.org", false)
+	match("*.cs.uni.edu", "a@x.mail.cs.uni.edu", true)
+	match("*.cs.uni.edu", "a@uni.edu", false)
+	match("*.cs.uni.edu", "a@math.uni.edu", false)
+	match("*.edu", "a@uni.edu", true)
+	match("*.edu", "a@mail.cs.uni.edu", true)
+	match("*.edu", "a@uni.com", false)
+
 	f(nil, nil, "a@example.com", true)
-	f(nil, []string{"example.com"}, "A@EXAMPLE.COM", false)
-	f(nil, []string{"example.com"}, "a@mail.example.com", true)
-	f(nil, []string{"*.example.com"}, "a@example.com", false)
-	f(nil, []string{"*.example.com"}, "a@mail.example.com", false)
-	f(nil, []string{"*.example.com"}, "a@other.com", true)
-	f([]string{"example.com"}, nil, "a@example.com", true)
-	f([]string{"example.com"}, nil, "a@other.com", false)
-	f([]string{"*.example.com"}, nil, "a@example.com", true)
-	f([]string{"*.example.com"}, nil, "a@mail.example.com", true)
+	f(nil, []string{"example.com", "*.other.com"}, "a@mail.example.com", true)
 	f([]string{"example.com"}, []string{"example.com"}, "a@example.com", true) // Allowlist takes precedence.
 	f([]string{"example.com"}, []string{"other.com"}, "a@third.com", false)
 }
