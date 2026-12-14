@@ -35,9 +35,10 @@ var (
 
 // emailChange binds a verification link to an account and its current e-mail.
 type emailChange struct {
-	UserID   int
-	OldEmail string
-	Email    string
+	UserID    int
+	OldEmail  string
+	Email     string
+	SessionID string
 }
 
 // usersView is the admin page view for the users list page.
@@ -513,7 +514,7 @@ func (a *App) RequestEmailChange(c *echo.Context) error {
 
 	// Set the token.
 	key := "email-change:" + token
-	tmptokens.Set(key, 30*time.Minute, emailChange{UserID: user.ID, OldEmail: user.Email.String, Email: req.Email})
+	tmptokens.Set(key, 30*time.Minute, emailChange{UserID: user.ID, OldEmail: user.Email.String, Email: req.Email, SessionID: auth.GetSessionID(c)})
 
 	// Send the verification e-mail.
 	data := struct {
@@ -564,6 +565,11 @@ func (a *App) VerifyEmail(c *echo.Context) error {
 	// Verified. Update the user's e-mail.
 	if err := a.core.UpdateUserEmail(change.UserID, change.OldEmail, change.Email); err != nil {
 		return c.Render(http.StatusBadRequest, tplMessage, makeMsgTpl(a.i18n.T("users.verifyEmail"), "", a.i18n.T("users.invalidRequest")))
+	}
+
+	// Kill all sessions except the current one.
+	if err := a.core.DeleteUserSessions(change.UserID, change.SessionID); err != nil {
+		a.log.Printf("error destroying sessions after e-mail change for user_id=%d: %v", change.UserID, err)
 	}
 
 	return c.Render(http.StatusOK, tplMessage, makeMsgTpl(a.i18n.T("users.verifyEmail"), "", a.i18n.T("users.emailChanged")))
