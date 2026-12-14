@@ -169,7 +169,7 @@ Docker logs to `/dev/stdout` and `/dev/stderr`. The logs are collected by the do
 
 listmonk logs to `stdout`, which is usually not saved to any file. To save listmonk logs to a file use `./listmonk > listmonk.log`.
 
-Settings -> Logs in admin shows the last 1000 lines of the standard log output but gets erased when listmonk is restarted.
+Settings -> Logs in admin shows the last 5000 lines of the standard log output but gets erased when listmonk is restarted.
 
 For the [service file](https://github.com/knadh/listmonk/blob/master/listmonk%40.service), you can use `ExecStart=/bin/bash -ce "exec /usr/bin/listmonk --config /etc/listmonk/config.toml --static-dir /etc/listmonk/static >>/etc/listmonk/listmonk.log 2>&1"` to create a log file that persists after restarts. [More info](https://github.com/knadh/listmonk/issues/1462#issuecomment-1868501606).
 
