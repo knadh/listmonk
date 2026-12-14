@@ -312,7 +312,7 @@ SELECT campaign_views.campaign_id,
     ORDER BY campaign_views.id ASC LIMIT $2 OFFSET $3;
 
 -- name: export-campaign-link-clicks
-SELECT link_clicks.campaign_id,
+SELECT COALESCE(link_clicks.campaign_id, 0) AS campaign_id,
        COALESCE(campaigns.uuid::TEXT, '') AS campaign_uuid,
        COALESCE(campaigns.name, '') AS campaign_name,
        COALESCE(link_clicks.subscriber_id, 0) AS subscriber_id,
