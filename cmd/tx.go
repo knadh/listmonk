@@ -146,7 +146,8 @@ func (a *App) SendTxMessage(c *echo.Context) error {
 		}
 
 		// Render the message.
-		if err := m.Render(sub, tpl, a.manager.GenericTemplateFuncs()); err != nil {
+		tx := m
+		if err := tx.Render(sub, tpl, a.manager.GenericTemplateFuncs()); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest,
 				a.i18n.Ts("templates.errorRendering", "error", err.Error()))
 		}
@@ -155,12 +156,12 @@ func (a *App) SendTxMessage(c *echo.Context) error {
 		msg := models.Message{}
 		msg.Subscriber = sub
 		msg.To = []string{sub.Email}
-		msg.From = m.FromEmail
-		msg.Subject = m.Subject
-		msg.ContentType = m.ContentType
-		msg.Messenger = m.Messenger
-		msg.Body = m.Body
-		msg.AltBody = []byte(m.AltBody)
+		msg.From = tx.FromEmail
+		msg.Subject = tx.Subject
+		msg.ContentType = tx.ContentType
+		msg.Messenger = tx.Messenger
+		msg.Body = tx.Body
+		msg.AltBody = []byte(tx.AltBody)
 		for _, a := range m.Attachments {
 			msg.Attachments = append(msg.Attachments, models.Attachment{
 				Name:     a.Name,
