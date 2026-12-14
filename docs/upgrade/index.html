@@ -1606,11 +1606,11 @@ docker-compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w
 <div class="highlight"><pre><span></span><code>sudo docker stop listmonk_app
 </code></pre></div></li>
 <li>Restore your pre-upgrade db (required) <em>(be careful, this will wipe your existing DB)</em>:
-<div class="highlight"><pre><span></span><code>psql -h 127.0.0.1 -p 9432 -U listmonk
+<div class="highlight"><pre><span></span><code>psql -h 127.0.0.1 -p 5432 -U listmonk
 drop schema public cascade;
 create schema public;
 \q
-psql -h 127.0.0.1 -p 9432 -U listmonk -W listmonk &lt; listmonk-preupgrade-db.sql
+psql -h 127.0.0.1 -p 5432 -U listmonk -W listmonk &lt; listmonk-preupgrade-db.sql
 </code></pre></div></li>
 <li>Edit the <code>docker-compose.yml</code>:
 <div class="highlight"><pre><span></span><code>x-app-defaults: &amp;app-defaults
