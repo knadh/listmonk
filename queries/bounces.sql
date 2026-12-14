@@ -66,10 +66,13 @@ DELETE FROM bounces WHERE (CASE WHEN $2 THEN
     AND ($4 = '' OR source = $4)
     AND ($5 = '' OR type = $5::bounce_type)
 ELSE id = ANY($1) END)
-    AND ($6 OR EXISTS (
+    AND ($6 OR (EXISTS (
         SELECT 1 FROM subscriber_lists
         WHERE subscriber_id = bounces.subscriber_id AND list_id = ANY($7::INT[])
-    ));
+    ) AND NOT EXISTS (
+        SELECT 1 FROM subscriber_lists
+        WHERE subscriber_id = bounces.subscriber_id AND NOT (list_id = ANY($7::INT[]))
+    )));
 
 -- name: delete-bounces-by-subscriber
 WITH sub AS (
