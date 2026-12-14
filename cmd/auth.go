@@ -93,6 +93,22 @@ func (a *App) LoginPage(c *echo.Context) error {
 	needsUserSetup := a.needsUserSetup
 	a.Unlock()
 
+	// If another instance on the same DB has already completed the setup,
+	// don't create a new user, verify against the DB before proceeding.
+	if needsUserSetup {
+		users, err := a.core.GetUsers(auth.UserTypeUser, "", 0, 0, "", "")
+		if err != nil {
+			return err
+		}
+
+		if len(users) > 0 {
+			a.Lock()
+			a.needsUserSetup = false
+			a.Unlock()
+			needsUserSetup = false
+		}
+	}
+
 	if needsUserSetup {
 		return a.LoginSetupPage(c)
 	}
