@@ -356,10 +356,10 @@ func (a *App) UpdateUser(c *echo.Context) error {
 	// Blank out the password hash in the response.
 	user.Password = null.String{}
 
-	// If password was changed by admin, destroy all sessions for the given user.
-	if u.Password.String != "" {
+	// If password was changed or the user was disabled by admin, kill all sessions for the given user.
+	if u.Password.String != "" || user.Status != auth.UserStatusEnabled {
 		if err := a.core.DeleteUserSessions(id, ""); err != nil {
-			a.log.Printf("error destroying sessions on admin password change for user_id=%d: %v", id, err)
+			a.log.Printf("error destroying sessions on admin user update for user_id=%d: %v", id, err)
 		}
 	}
 
@@ -611,6 +611,11 @@ func (a *App) EnableTOTP(c *echo.Context) error {
 		return err
 	}
 
+	// Kill all existing sessions for the user except for the current one.
+	if err := a.core.DeleteUserSessions(u.ID, auth.GetSessionID(c)); err != nil {
+		a.log.Printf("error destroying sessions after enabling TOTP for user_id=%d: %v", u.ID, err)
+	}
+
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -645,6 +650,11 @@ func (a *App) DisableTOTP(c *echo.Context) error {
 	// Disable TOTP in the DB.
 	if err := a.core.SetTwoFA(u.ID, models.TwofaTypeNone, ""); err != nil {
 		return err
+	}
+
+	// Kill all existing sessions for the user except for the current one.
+	if err := a.core.DeleteUserSessions(u.ID, auth.GetSessionID(c)); err != nil {
+		a.log.Printf("error destroying sessions after disabling TOTP for user_id=%d: %v", u.ID, err)
 	}
 
 	return c.JSON(http.StatusOK, okResp{true})
