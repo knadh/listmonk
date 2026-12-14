@@ -15,9 +15,10 @@
 		</div>
 	</header>
 
-	<div class="card page-content content">
+	<div class="page-content content vstack gap-6">
 		<form method="post" @submit.prevent="onSubmit">
-			<section class="dialog-body">
+			<fieldset class="card">
+				<legend>{{ .L.T "globals.terms.profile" }}</legend>
 				<h4 class="mb-6">@{{ $u.Username }}</h4>
 				{{- if ne $u.Type "api" }}
 				<label data-field>
@@ -36,24 +37,37 @@
 					<input name="name" maxlength="200" x-model="form.name" />
 				</label>
 
-				{{- if $u.PasswordLogin }}
+				<footer class="hstack justify-end mt-6">
+					<button type="submit" data-variant="primary" :disabled="isLoading('profile.save')" :aria-busy="isLoading('profile.save')">{{ .L.T "globals.buttons.save" }}</button>
+				</footer>
+			</fieldset>
+		</form>
+
+		{{- if $u.PasswordLogin }}
+		<form method="post" @submit.prevent="onChangePassword($event)">
+			<fieldset class="card">
+				<legend>{{ .L.T "globals.fields.password" }}</legend>
+				<label data-field>
+					{{ .L.T "globals.fields.currentPassword" }}
+					<input type="password" name="current_password" maxlength="200" autocomplete="current-password" required x-model="form.currentPassword" />
+				</label>
 				<div class="row">
 					<label data-field class="col-6">
-						{{ .L.T "globals.fields.password" }}
-						<input type="password" name="password" minlength="8" maxlength="200" autocomplete="new-password" x-model="form.password" />
+						{{ .L.T "globals.fields.newPassword" }}
+						<input type="password" name="password" minlength="8" maxlength="200" autocomplete="new-password" required x-model="form.password" />
 					</label>
 					<label data-field class="col-6">
 						{{ .L.T "globals.fields.passwordRepeat" }}
-						<input type="password" name="password2" minlength="8" maxlength="200" autocomplete="new-password" x-model="form.password2" />
+						<input type="password" name="password2" minlength="8" maxlength="200" autocomplete="new-password" required x-model="form.password2" />
 					</label>
 				</div>
-				{{- end }}
-			</section>
 
-			<footer class="dialog-foot hstack justify-end mt-6">
-				<button type="submit" data-variant="primary" :disabled="isLoading('profile.save')" :aria-busy="isLoading('profile.save')">{{ .L.T "globals.buttons.save" }}</button>
-			</footer>
+				<footer class="hstack justify-end mt-6">
+					<button type="submit" data-variant="primary" :disabled="isLoading('profile.password')" :aria-busy="isLoading('profile.password')">{{ .L.T "globals.buttons.save" }}</button>
+				</footer>
+			</fieldset>
 		</form>
+		{{- end }}
 	</div>
 
 	{{- if $u.PasswordLogin }}
@@ -134,6 +148,10 @@
 							<div data-field>
 								<input x-ref="totpCode" x-model="totpCode" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required />
 							</div>
+							<label data-field>
+								{{ .L.T "globals.fields.currentPassword" }}
+								<input type="password" x-model="totpPassword" maxlength="200" autocomplete="current-password" required />
+							</label>
 							<div class="hstack gap-3">
 								<button type="submit" data-variant="primary">{{ .L.T "globals.buttons.enable" }}</button>
 								<button type="button" class="outline" @click="cancelTotp">{{ .L.T "globals.buttons.cancel" }}</button>

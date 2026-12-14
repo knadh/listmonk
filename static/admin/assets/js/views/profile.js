@@ -12,6 +12,7 @@ function profileView() {
   return {
     form: {
       name: user.name || '',
+      currentPassword: '',
       password: '',
       password2: '',
     },
@@ -29,26 +30,34 @@ function profileView() {
     totpQR: null,
     totpSecret: null,
     totpCode: '',
+    totpPassword: '',
 
     // TOTP disable flow.
     showDisableTotp: false,
     disablePassword: '',
 
     async onSubmit() {
-      const payload = { name: this.form.name };
+      const data = await api('profile.save', '/profile', 'PUT', { name: this.form.name });
+      u.toast(i18n.ts('globals.messages.updated', { name: data.username }));
+    },
 
-      if (this.form.password) {
-        if (this.form.password !== this.form.password2) {
-          u.toast(i18n.t('users.passwordMismatch'), 'danger');
-          return;
-        }
-        payload.password = this.form.password;
-        payload.password2 = this.form.password2;
+    async onChangePassword(e) {
+      if (this.form.password !== this.form.password2) {
+        u.toast(i18n.t('users.passwordMismatch'), 'danger');
+        return;
       }
 
-      const data = await api('profile.save', '/profile', 'PUT', payload);
+      const data = await api('profile.password', '/profile', 'PUT', {
+        name: this.form.name,
+        current_password: this.form.currentPassword,
+        password: this.form.password,
+      });
+      this.form.currentPassword = '';
       this.form.password = '';
       this.form.password2 = '';
+
+      // Reset the form to clear the browser's :user-invalid state on the emptied required fields.
+      e.target.reset();
       u.toast(i18n.ts('globals.messages.updated', { name: data.username }));
     },
 
@@ -75,6 +84,7 @@ function profileView() {
       await api('profile.totp', `/users/${user.id}/twofa`, 'PUT', {
         secret: this.totpSecret,
         code: this.totpCode,
+        password: this.totpPassword,
       });
       u.reload({ message: i18n.t('users.twoFAEnabled') });
     },
@@ -84,6 +94,7 @@ function profileView() {
       this.totpQR = null;
       this.totpSecret = null;
       this.totpCode = '';
+      this.totpPassword = '';
     },
 
     async confirmDisableTotp() {

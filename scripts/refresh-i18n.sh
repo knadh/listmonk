@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 # "Refresh" all i18n language files by merging and syncing keys with the base file.
 BASE_DIR=$(dirname "$0")"/../i18n" # Exclude the trailing slash.

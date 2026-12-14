@@ -197,6 +197,7 @@
     "globals.fields.concurrency": "Concurrència",
     "globals.fields.content": "Contingut",
     "globals.fields.createdAt": "Creat",
+    "globals.fields.currentPassword": "Current password",
     "globals.fields.customHeaders": "Capçaleres personalitzades",
     "globals.fields.data": "Dades",
     "globals.fields.dateAndTime": "Data i hora",

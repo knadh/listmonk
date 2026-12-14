@@ -425,16 +425,26 @@ func (a *App) UpdateUserProfile(c *echo.Context) error {
 	user := auth.GetUser(c)
 
 	// Incoming params.
-	u := auth.User{}
-	if err := c.Bind(&u); err != nil {
+	var req struct {
+		auth.User
+		CurrentPassword string `json:"current_password"`
+	}
+	if err := c.Bind(&req); err != nil {
 		return err
 	}
+
+	u := req.User
 	u.PasswordLogin = user.PasswordLogin
 	u.Name = strings.TrimSpace(u.Name)
 
 	if u.PasswordLogin && u.Password.String != "" {
 		if !strHasLen(u.Password.String, 8, stdInputMaxLen) {
 			return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("globals.messages.invalidFields", "name", "password"))
+		}
+
+		// Verify the current password.
+		if _, err := a.core.LoginUser(user.Username, req.CurrentPassword); err != nil {
+			return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("globals.messages.invalidPassword"))
 		}
 	}
 
@@ -559,8 +569,9 @@ func (a *App) EnableTOTP(c *echo.Context) error {
 
 	// Incoming request.
 	var req struct {
-		Secret string `json:"secret"`
-		Code   string `json:"code"`
+		Secret   string `json:"secret"`
+		Code     string `json:"code"`
+		Password string `json:"password"`
 	}
 	if err := c.Bind(&req); err != nil {
 		return err
@@ -582,6 +593,11 @@ func (a *App) EnableTOTP(c *echo.Context) error {
 	// If TOTP is already enabled, don't allow re-enabling.
 	if u.TwofaType == models.TwofaTypeTOTP {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.twoFAAlreadyEnabled"))
+	}
+
+	// Verify the password.
+	if _, err := a.core.LoginUser(u.Username, req.Password); err != nil {
+		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("globals.messages.invalidPassword"))
 	}
 
 	// Verify the TOTP code.
