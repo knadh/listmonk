@@ -82,8 +82,8 @@ func TestImportSessionLifecycle(t *testing.T) {
 		t.Fatal("concurrent session accepted")
 	}
 
-	im.Stop()
-	im.Stop() // Repeated stop requests must not block.
+	im.Stop(0)
+	im.Stop(0) // Repeated stop requests must not block.
 	if im.GetStats().Status != StatusStopping {
 		t.Fatal("stop did not change status")
 	}
@@ -111,8 +111,8 @@ func TestImportSessionLifecycle(t *testing.T) {
 	}
 
 	im.setStatus(StatusFinished)
-	im.Stop()
-	if got := im.GetStats(); got.Status != StatusNone || got.Imported != 0 || got.Total != 0 || got.Name != "" || len(im.GetLogs()) != 0 {
+	im.Stop(0)
+	if got := im.GetStats(); got.Status != StatusNone || got.Imported != 0 || got.Total != 0 || got.Name != "" || len(im.GetLogs(0)) != 0 {
 		t.Fatalf("clear did not reset stats/logs: %+v", got)
 	}
 
@@ -200,8 +200,8 @@ func TestImportCSV(t *testing.T) {
 			if im.GetStats().Total != total {
 				t.Fatalf("total=%d, want %d", im.GetStats().Total, total)
 			}
-			if log != "" && !strings.Contains(string(im.GetLogs()), log) {
-				t.Fatalf("missing %q in logs: %s", log, im.GetLogs())
+			if log != "" && !strings.Contains(string(im.GetLogs(0)), log) {
+				t.Fatalf("missing %q in logs: %s", log, im.GetLogs(0))
 			}
 		})
 	}
@@ -359,8 +359,8 @@ func TestImportSubscriberScope(t *testing.T) {
 						if !reflect.DeepEqual(got, before) {
 							t.Fatalf("denied subscriber changed: %+v -> %+v", before, got)
 						}
-						if strings.Count(string(im.GetLogs()), "outside permitted lists") != 3 {
-							t.Fatalf("denial logs: %s", im.GetLogs())
+						if strings.Count(string(im.GetLogs(0)), "outside permitted lists") != 3 {
+							t.Fatalf("denial logs: %s", im.GetLogs(0))
 						}
 					} else {
 						wantName, wantAttribs := "Original", models.JSON{"original": true}
@@ -445,7 +445,7 @@ func TestImportBlocklistWithoutMemberships(t *testing.T) {
 			im := h.run(t, SessionOpt{Mode: ModeBlocklist}, emails...)
 			importStats(t, im, StatusFinished, len(emails))
 
-			if strings.Contains(string(im.GetLogs()), "outside permitted lists") {
+			if strings.Contains(string(im.GetLogs(0)), "outside permitted lists") {
 				t.Fatal("false permission denial")
 			}
 			for _, email := range emails {
@@ -730,7 +730,7 @@ func TestImportStopAndRestart(t *testing.T) {
 	im := New(h.opt, h.db, h.i)
 	opt := SessionOpt{Mode: ModeSubscribe, ListIDs: []int{1}, SubStatus: "confirmed"}
 	s := importerSession(t, im, opt)
-	im.Stop()
+	im.Stop(0)
 	p := importerFile(t, "input.csv", []byte("email\nnew@example.com\n"))
 	if err := s.LoadCSV(p, ','); err != nil {
 		t.Fatal(err)
@@ -745,7 +745,7 @@ func TestImportStopAndRestart(t *testing.T) {
 	if count != 1 {
 		t.Fatalf("stopped import wrote subscribers: %d", count)
 	}
-	im.Stop()
+	im.Stop(0)
 	s = importerSession(t, im, opt)
 	if err := s.LoadCSV(p, ','); err != nil {
 		t.Fatal(err)
@@ -946,7 +946,7 @@ func importStats(t *testing.T, im *Importer, status string, count int) {
 	t.Helper()
 
 	if got := im.GetStats(); got.Status != status || got.Imported != count {
-		t.Fatalf("stats=%+v, want %s/%d; logs: %s", got, status, count, im.GetLogs())
+		t.Fatalf("stats=%+v, want %s/%d; logs: %s", got, status, count, im.GetLogs(0))
 	}
 }
 

@@ -50,7 +50,7 @@ func (a *App) ViewImport(c *echo.Context) error {
 		SelectedLists: selected,
 
 		// Live import stats.
-		Status: a.importer.GetStats(),
+		Status: a.getImportStats(auth.GetUser(c)),
 	}
 
 	return c.Render(http.StatusOK, "admin-import", data)
@@ -154,6 +154,7 @@ func (a *App) ImportSubscribers(c *echo.Context) error {
 
 	// Start the importer session.
 	opt.Filename = file.Filename
+	opt.UserID = user.ID
 	sess, err := a.importer.NewSession(opt)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError,
@@ -191,19 +192,45 @@ func (a *App) ImportSubscribers(c *echo.Context) error {
 
 // GetImportSubscribers returns import statistics.
 func (a *App) GetImportSubscribers(c *echo.Context) error {
-	s := a.importer.GetStats()
-	return c.JSON(http.StatusOK, okResp{s})
+	return c.JSON(http.StatusOK, okResp{a.getImportStats(auth.GetUser(c))})
 }
 
 // GetImportSubscriberStats returns import statistics.
 func (a *App) GetImportSubscriberStats(c *echo.Context) error {
-	return c.JSON(http.StatusOK, okResp{string(a.importer.GetLogs())})
+	logs := a.importer.GetLogs(importOwner(auth.GetUser(c)))
+	return c.JSON(http.StatusOK, okResp{string(logs)})
 }
 
 // StopImportSubscribers sends a stop signal to the importer.
 // If there's an ongoing import, it'll be stopped, and if an import
 // is finished, it's state is cleared.
 func (a *App) StopImportSubscribers(c *echo.Context) error {
-	a.importer.Stop()
-	return c.JSON(http.StatusOK, okResp{a.importer.GetStats()})
+	user := auth.GetUser(c)
+	if !a.importer.Stop(importOwner(user)) {
+		return echo.NewHTTPError(http.StatusForbidden,
+			a.i18n.Ts("globals.messages.permissionDenied", "name", "import"))
+	}
+
+	return c.JSON(http.StatusOK, okResp{a.getImportStats(user)})
+}
+
+// getImportStats returns the current import stats, or an empty status
+// if the import session belongs to another user.
+func (a *App) getImportStats(user auth.User) subimporter.Status {
+	s := a.importer.GetStats()
+	if !s.IsOwner(importOwner(user)) {
+		return subimporter.Status{Status: subimporter.StatusNone}
+	}
+
+	return s
+}
+
+// importOwner returns the user ID to scope import sessions to,
+// or 0 (any session) for users with full list management permission.
+func importOwner(user auth.User) int {
+	if user.HasPerm(auth.PermListManageAll) {
+		return 0
+	}
+
+	return user.ID
 }

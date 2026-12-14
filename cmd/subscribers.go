@@ -215,7 +215,7 @@ func (a *App) ViewSubscriberBounces(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	maskRestrictedSubLists(user, &out)
+	out.Lists = maskRestrictedLists(user, out.Lists)
 
 	// Get bounces from the DB.
 	bounces, _, err := a.core.QueryBounces(0, out.ID, "", "", "", "", 0, 1000, allLists, bounceListIDs)
@@ -284,7 +284,7 @@ func (a *App) getViewSubscriber(c *echo.Context) (models.Subscriber, error) {
 	if err != nil {
 		return models.Subscriber{}, err
 	}
-	maskRestrictedSubLists(user, &out)
+	out.Lists = maskRestrictedLists(user, out.Lists)
 
 	return out, nil
 }
@@ -348,7 +348,7 @@ func (a *App) getSubscribers(c *echo.Context, listID int) ([]models.Subscriber, 
 	}
 
 	for i := range res {
-		maskRestrictedSubLists(user, &res[i])
+		res[i].Lists = maskRestrictedLists(user, res[i].Lists)
 	}
 
 	return res, models.NewPageProps(q, total, pg.Page, pg.PerPage), nil
@@ -370,7 +370,7 @@ func (a *App) GetSubscriber(c *echo.Context) error {
 		return err
 	}
 
-	maskRestrictedSubLists(user, &out)
+	out.Lists = maskRestrictedLists(user, out.Lists)
 
 	return c.JSON(http.StatusOK, okResp{out})
 }
@@ -445,7 +445,7 @@ func (a *App) QuerySubscribers(c *echo.Context) error {
 	}
 
 	for i := range res {
-		maskRestrictedSubLists(user, &res[i])
+		res[i].Lists = maskRestrictedLists(user, res[i].Lists)
 	}
 
 	out := models.PageResults{
@@ -637,7 +637,7 @@ func (a *App) UpdateSubscriber(c *echo.Context) error {
 		return err
 	}
 
-	maskRestrictedSubLists(user, &out)
+	out.Lists = maskRestrictedLists(user, out.Lists)
 
 	return c.JSON(http.StatusOK, okResp{out})
 }
@@ -709,7 +709,7 @@ func (a *App) PatchSubscriber(c *echo.Context) error {
 		return err
 	}
 
-	maskRestrictedSubLists(user, &out)
+	out.Lists = maskRestrictedLists(user, out.Lists)
 
 	return c.JSON(http.StatusOK, okResp{out})
 }
@@ -1102,18 +1102,17 @@ func (a *App) exportSubscriberData(id int, subUUID string, exportables map[strin
 	return data, b, nil
 }
 
-// maskRestrictedSubLists replaces list names with "*Unknown" for lists
-// the user doesn't have read access to. This appears on the subscriber
-// details UI and prevents users without access to certain lists from seeing their names.
-func maskRestrictedSubLists(user auth.User, sub *models.Subscriber) {
+// maskRestrictedLists replaces list names with "*Unknown" in the given lists JSON
+// for lists that the user doesn't have get or manage permissions for.
+func maskRestrictedLists(user auth.User, b types.JSONText) types.JSONText {
 	if user.HasPerm(auth.PermListManageAll) || user.HasPerm(auth.PermListGetAll) {
-		return
+		return b
 	}
 
 	// Hacky JSON manipulation (for now).
-	var lists []map[string]interface{}
-	if err := json.Unmarshal(sub.Lists, &lists); err != nil || len(lists) == 0 {
-		return
+	var lists []map[string]any
+	if err := json.Unmarshal(b, &lists); err != nil || len(lists) == 0 {
+		return b
 	}
 
 	for i, l := range lists {
@@ -1126,9 +1125,11 @@ func maskRestrictedSubLists(user auth.User, sub *models.Subscriber) {
 		}
 	}
 
-	if b, err := json.Marshal(lists); err == nil {
-		sub.Lists = b
+	if out, err := json.Marshal(lists); err == nil {
+		return out
 	}
+
+	return b
 }
 
 // hasSubPerm checks whether the current user has permission to access the given list

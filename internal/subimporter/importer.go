@@ -115,6 +115,9 @@ type SessionOpt struct {
 	Delim              string `json:"delim"`
 	ListIDs            []int  `json:"lists"`
 	PermittedListIDs   []int  `json:"-"`
+
+	// ID of the user who started the import.
+	UserID int `json:"-"`
 }
 
 // Status represents statistics from an ongoing import session.
@@ -123,6 +126,7 @@ type Status struct {
 	Total    int    `json:"total"`
 	Imported int    `json:"imported"`
 	Status   string `json:"status"`
+	UserID   int    `json:"-"`
 	logBuf   *bytes.Buffer
 }
 
@@ -208,6 +212,7 @@ func (im *Importer) NewSession(opt SessionOpt) (*Session, error) {
 
 	im.status = Status{Status: StatusImporting,
 		Name:   opt.Filename,
+		UserID: opt.UserID,
 		logBuf: bytes.NewBuffer(nil)}
 
 	s := &Session{
@@ -231,15 +236,23 @@ func (im *Importer) GetStats() Status {
 		Status:   im.status.Status,
 		Total:    im.status.Total,
 		Imported: im.status.Imported,
+		UserID:   im.status.UserID,
 	}
 }
 
-// GetLogs returns the log entries of the last import session.
-func (im *Importer) GetLogs() []byte {
+// IsOwner checks whether the given user owns the import session.
+// A userID of 0 matches any session.
+func (s Status) IsOwner(userID int) bool {
+	return userID == 0 || s.UserID == 0 || s.UserID == userID
+}
+
+// GetLogs returns the log entries of the last import session
+// if it's owned by the given user (0 for any).
+func (im *Importer) GetLogs(userID int) []byte {
 	im.RLock()
 	defer im.RUnlock()
 
-	if im.status.logBuf == nil {
+	if im.status.logBuf == nil || !im.status.IsOwner(userID) {
 		return []byte{}
 	}
 
@@ -658,18 +671,22 @@ func (s *Session) LoadCSV(srcPath string, delim rune) error {
 	return nil
 }
 
-// Stop sends a signal to stop the existing import.
-func (im *Importer) Stop() {
+// Stop sends a signal to stop the existing import if it's owned by the
+// given user (0 for any). It returns false if the user doesn't own it.
+func (im *Importer) Stop(userID int) bool {
 	im.Lock()
 	defer im.Unlock()
 
+	if !im.status.IsOwner(userID) {
+		return false
+	}
 	if im.status.Status == StatusStopping {
-		return
+		return true
 	}
 	if im.status.Status != StatusImporting {
 		im.status = Status{Status: StatusNone}
 
-		return
+		return true
 	}
 
 	select {
@@ -677,6 +694,8 @@ func (im *Importer) Stop() {
 		im.status.Status = StatusStopping
 	default:
 	}
+
+	return true
 }
 
 // SanitizeEmail validates and sanitizes an e-mail string and returns the

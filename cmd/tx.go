@@ -141,7 +141,7 @@ func (a *App) SendTxMessage(c *echo.Context) error {
 					return err
 				}
 
-				maskRestrictedSubLists(user, &sub)
+				sub.Lists = maskRestrictedLists(user, sub.Lists)
 			}
 		}
 

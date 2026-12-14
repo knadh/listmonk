@@ -142,6 +142,7 @@ func (a *App) ViewCampaign(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	camp.Lists = maskRestrictedLists(auth.GetUser(c), camp.Lists)
 
 	// Enrich the attached media with their public URL + thumbnail so the frontend
 	// can render an image gallery. The stored media JSON only carries id + filename.
@@ -279,6 +280,7 @@ func (a *App) getViewCampaigns(c *echo.Context, listIDs ...int) ([]models.Campai
 	for i := range res {
 		res[i].Body = ""
 		res[i].BodySource.Valid = false
+		res[i].Lists = maskRestrictedLists(user, res[i].Lists)
 	}
 
 	return res, models.NewPageProps(q, total, pg.Page, pg.PerPage), nil
@@ -319,11 +321,12 @@ func (a *App) GetCampaigns(c *echo.Context) error {
 	}
 
 	// Remove the body from the response if requested.
-	if noBody {
-		for i := range res {
+	for i := range res {
+		if noBody {
 			res[i].Body = ""
 			res[i].BodySource.Valid = false
 		}
+		res[i].Lists = maskRestrictedLists(user, res[i].Lists)
 	}
 
 	// Paginate the response.
@@ -359,6 +362,8 @@ func (a *App) GetCampaign(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+
+	out.Lists = maskRestrictedLists(auth.GetUser(c), out.Lists)
 
 	// Blank out the body if requested.
 	noBody, _ := strconv.ParseBool(c.QueryParam("no_body"))
