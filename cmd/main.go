@@ -26,6 +26,7 @@ import (
 	"github.com/knadh/listmonk/internal/manager"
 	"github.com/knadh/listmonk/internal/media"
 	"github.com/knadh/listmonk/internal/messenger/email"
+	"github.com/knadh/listmonk/internal/sequences"
 	"github.com/knadh/listmonk/internal/subimporter"
 	"github.com/knadh/listmonk/internal/throttle"
 	"github.com/knadh/listmonk/models"
@@ -42,6 +43,7 @@ type App struct {
 	queries    *models.Queries
 	core       *core.Core
 	manager    *manager.Manager
+	sequences  *sequences.Service
 	messengers []manager.Messenger
 	emailMsgr  manager.Messenger
 	importer   *subimporter.Importer
@@ -205,6 +207,10 @@ func initApp() {
 
 func main() {
 	initApp()
+	seq, err := sequences.New(db)
+	if err != nil {
+		lo.Fatalf("initializing email sequences: %v", err)
+	}
 
 	var (
 		// Initialize static global config.
@@ -228,7 +234,7 @@ func main() {
 		msgrs = append(initSMTPMessengers(urlCfg.RootURL), initPostbackMessengers(ko)...)
 
 		// Campaign manager.
-		mgr = initCampaignManager(msgrs, queries, urlCfg, core, media, i18n, ko)
+		mgr = initCampaignManager(seq, msgrs, queries, urlCfg, core, media, i18n, ko)
 
 		// Bulk importer.
 		importer = initImporter(queries, db, core, i18n, ko)
@@ -275,6 +281,11 @@ func main() {
 	// Start the campaign manager workers. The campaign batches (fetch from DB, push out
 	// messages) get processed at the specified interval.
 	go mgr.Run()
+	seqCtx, stopSequences := context.WithCancel(context.Background())
+	defer stopSequences()
+	if !ko.Bool("passive") {
+		go seq.Run(seqCtx, lo)
+	}
 
 	// =========================================================================
 	// Initialize the App{} with all the global shared components, controllers and fields.
@@ -286,6 +297,7 @@ func main() {
 		queries:    queries,
 		core:       core,
 		manager:    mgr,
+		sequences:  seq,
 		messengers: msgrs,
 		emailMsgr:  emailMsgr,
 		importer:   importer,
@@ -339,6 +351,7 @@ func main() {
 		// Stop the HTTP server.
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
 		defer cancel()
+		stopSequences()
 		srv.Shutdown(ctx)
 
 		// Close the campaign manager.

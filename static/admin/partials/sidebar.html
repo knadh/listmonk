@@ -38,7 +38,7 @@
 		</li>
 		{{- end }}
 
-		{{- if Can $u "campaigns:get" "campaigns:manage" "campaigns:get_analytics" "media:get" "templates:get" }}
+		{{- if Can $u "sequences:manage" "campaigns:get" "campaigns:manage" "campaigns:get_analytics" "media:get" "templates:get" }}
 		<li>
 			<details {{ ExpandNav $p "campaigns" }} name="sidebar-nav">
 				<summary>{{ Icon "send" }} {{ .L.T "globals.terms.campaigns" }}</summary>
@@ -48,6 +48,9 @@
 					{{- end }}
 					{{- if Can $u "campaigns:manage" "campaigns:manage_all" }}
 					<li><a href="{{ URI "/admin/campaigns/new" }}" {{ IsNav $p "campaigns.new" }}>{{ .L.T "globals.buttons.createNew" }}</a></li>
+					{{- end }}
+					{{- if Can $u "sequences:manage" }}
+					<li><a href="{{ URI "/admin/sequences" }}" {{ IsNav $p "campaigns.sequences" }}>{{ .L.T "sequences.title" }}</a></li>
 					{{- end }}
 					{{- if Can $u "media:get" "media:manage" }}
 					<li><a href="{{ URI "/admin/campaigns/media" }}" {{ IsNav $p "campaigns.media" }}>{{ .L.T "globals.terms.media" }}</a></li>

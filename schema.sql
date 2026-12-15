@@ -1,3 +1,6 @@
+-- A full reinstall also discards sequence state tied to the old subscriber IDs.
+DROP TABLE IF EXISTS email_sequence_runs, email_sequence_enrollments, email_sequence_steps, email_sequences;
+
 DROP TYPE IF EXISTS list_type CASCADE; CREATE TYPE list_type AS ENUM ('public', 'private', 'temporary');
 DROP TYPE IF EXISTS list_optin CASCADE; CREATE TYPE list_optin AS ENUM ('single', 'double');
 DROP TYPE IF EXISTS list_status CASCADE; CREATE TYPE list_status AS ENUM ('active', 'archived');

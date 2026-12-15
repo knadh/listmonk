@@ -106,3 +106,17 @@ globals.terms.finished
 globals.terms.paused
 globals.terms.running
 globals.terms.scheduled
+
+# Email sequences.
+sequences.enabled
+sequences.paused
+sequences.pause
+sequences.resume
+sequences.minutes
+sequences.anytime
+sequences.waiting
+sequences.running
+sequences.completed
+sequences.stopped
+sequences.unavailable
+sequences.confirmDelete

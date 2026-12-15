@@ -79,6 +79,7 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.GET(path.Join(uriAdmin, "/lists/:id"), a.adminPage(hasID(a.ViewList)))
 		g.GET(path.Join(uriAdmin, "/lists/:id/edit"), a.adminPage(hasID(a.ViewList)))
 		g.GET(path.Join(uriAdmin, "/lists/forms"), a.adminPage(a.ViewForms))
+		g.GET(path.Join(uriAdmin, "/sequences"), a.adminPage(pm(a.viewSequences, "sequences:manage")))
 		g.GET(path.Join(uriAdmin, "/campaigns"), a.adminPage(pm(a.ViewCampaigns, auth.PermCampaignsGetAll, auth.PermCampaignsGet)))
 		g.GET(path.Join(uriAdmin, "/campaigns/media"), a.adminPage(pm(a.ViewMedia, auth.PermMediaGet)))
 		g.GET(path.Join(uriAdmin, "/campaigns/media/fragment"), a.adminPage(pm(a.ViewMediaFragment, auth.PermMediaGet)))
@@ -142,6 +143,7 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		)
 
 		// API endpoints.
+		a.registerSequenceAPI(g)
 		g.GET("/api/health", a.HealthCheck)
 		g.GET("/api/config", a.GetServerConfig)
 		g.GET("/api/lang/:lang", a.GetI18nLang)

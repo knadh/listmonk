@@ -1,0 +1,138 @@
+{{ define "admin-sequences" -}}
+{{ template "admin-header" . }}
+<link href="{{ URI "/admin/static/sequences.css" }}?v={{ .AssetVersion }}" rel="stylesheet" />
+<section class="sequences" x-data="sequencesView" x-cloak>
+	<header class="hstack justify-between page-header">
+		<h1 class="page-title">{{ .L.T "sequences.title" }} <span x-text="'(' + items.length + ')'"></span></h1>
+		<button type="button" data-variant="primary" x-show="!form" @click="edit(null)">{{ Icon "plus" }} {{ .L.T "sequences.new" }}</button>
+	</header>
+
+	<article class="card seq-empty" x-show="ready && !form && !selected">
+		<h3>{{ .L.T "sequences.empty" }}</h3>
+		<p class="text-light">{{ .L.T "sequences.setup" }}</p>
+	</article>
+
+	<template x-if="form">
+		<form class="vstack gap-4" @submit.prevent="save()">
+			<div class="card">
+				<div class="row">
+					<label class="col-7" data-field>{{ .L.T "globals.fields.name" }}
+						<input required maxlength="120" x-ref="name" x-model="form.name" />
+					</label>
+					<label class="col-5" data-field>{{ .L.T "sequences.timezone" }}
+						<input required list="seq-timezones" x-model="form.timezone" />
+						<datalist id="seq-timezones"><template x-for="zone in zones"><option :value="zone"></option></template></datalist>
+					</label>
+				</div>
+				<p class="text-light">{{ .L.T "sequences.setup" }} {{ .L.T "sequences.timing" }}</p>
+				<template x-for="(st, index) in form.steps" :key="index">
+					<div class="seq-step seq-editor">
+						<span class="seq-num" x-text="index+1"></span>
+						<label data-field>{{ .L.T "sequences.campaign" }}
+							<select required x-model.number="st.campaign_id">
+								<option disabled value="0">{{ .L.T "sequences.choose" }}</option>
+								<template x-for="c in campaigns" :key="c.id">
+									<option :value="c.id" :disabled="used(c,index)" x-text="c.name + ' · ' + c.list_name + (c.optin === 'double' ? ' (double opt-in)' : '')"></option>
+								</template>
+							</select>
+						</label>
+						<label data-field>{{ .L.T "sequences.delay" }}
+							<input type="number" step="1" required :min="index ? form.steps[index-1].delay_minutes : 0" x-model.number="st.delay_minutes" />
+						</label>
+						<label data-field>{{ .L.T "sequences.start" }}
+							<input type="time" :required="!!st.window_end" x-model="st.window_start" />
+						</label>
+						<label data-field>{{ .L.T "sequences.end" }}
+							<input type="time" :required="!!st.window_start" x-model="st.window_end" />
+						</label>
+						<button class="ghost" type="button" :disabled="form.steps.length === 1" aria-label="{{ .L.T "globals.buttons.delete" }}" @click="form.steps.splice(index,1)">{{ Icon "trash-2" }}</button>
+					</div>
+				</template>
+				<button type="button" class="outline mt-4" @click="add()">{{ Icon "plus" }} {{ .L.T "sequences.addStep" }}</button>
+			</div>
+			<footer class="hstack justify-end gap-3">
+				<button type="button" class="outline" @click="form=null">{{ .L.T "globals.buttons.cancel" }}</button>
+				<button data-variant="primary" type="submit" :disabled="isLoading('sequenceSave') || form.steps.some(s => !s.campaign_id)">{{ .L.T "globals.buttons.save" }}</button>
+			</footer>
+		</form>
+	</template>
+
+	<template x-if="selected && !form">
+		<div class="seq-layout">
+			<nav aria-label="{{ .L.T "sequences.title" }}">
+				<template x-for="q in items" :key="q.id">
+					<button class="seq-item" type="button" :aria-current="selected.id === q.id" @click="select(q)">
+						<strong x-text="q.name"></strong>
+						<small><span x-text="'#' + q.id"></span> · <span x-text="state(q.enabled ? 'enabled' : 'paused')"></span></small>
+					</button>
+				</template>
+			</nav>
+			<div class="vstack gap-4">
+				<article class="card">
+					<header class="hstack justify-between">
+						<h3 x-text="selected.name"></h3>
+						<div class="hstack gap-2">
+							<button type="button" class="outline small" @click="toggle()" :disabled="isLoading('sequenceSave')" x-text="state(selected.enabled ? 'pause' : 'resume')"></button>
+							<button class="outline small" type="button" :disabled="selected.waiting + selected.running > 0" @click="edit(selected)">{{ .L.T "globals.buttons.edit" }}</button>
+							<button class="ghost small" type="button" aria-label="{{ .L.T "globals.buttons.delete" }}" :disabled="selected.waiting + selected.running > 0" @click="remove()">{{ Icon "trash-2" }}</button>
+						</div>
+					</header>
+					<small class="text-light" x-text="selected.timezone"></small>
+					<template x-for="(st, n) in selected.steps" :key="n">
+						<div class="seq-step">
+							<span class="seq-num" x-text="n+1"></span>
+							<div>
+								<strong x-text="campaign(st.campaign_id)?.name || state('unavailable')"></strong>
+								<div class="text-light" x-text="campaign(st.campaign_id)?.list_name"></div>
+							</div>
+							<div class="align-right">
+								<strong x-text="'+' + st.delay_minutes + ' ' + state('minutes')"></strong>
+								<div class="text-light" x-text="st.window_start ? st.window_start + ' – ' + st.window_end : state('anytime')"></div>
+							</div>
+						</div>
+					</template>
+					<small class="text-light" x-show="selected.waiting + selected.running">{{ .L.T "sequences.locked" }}</small>
+				</article>
+				<article class="card">
+					<h3>{{ .L.T "globals.terms.subscribers" }}</h3>
+					<div class="seq-metrics">
+						<template x-for="k in ['waiting','running','completed','stopped']">
+							<div><strong x-text="selected[k]"></strong> <small x-text="state(k)"></small></div>
+						</template>
+					</div>
+					<form class="hstack gap-2" @submit.prevent="enroll()">
+						<input required x-model="recipient" aria-label="{{ .L.T "sequences.recipient" }}" placeholder="{{ .L.T "sequences.recipient" }}" />
+						<button type="submit" data-variant="primary" :disabled="isLoading('enroll')">{{ Icon "plus" }} {{ .L.T "sequences.enroll" }}</button>
+					</form>
+					<code class="text-8" x-text="'POST /api/sequences/' + selected.id + '/enroll'"></code>
+					<template x-if="selected.waiting + selected.running + selected.completed + selected.stopped > 0">
+						<div class="mt-6">
+							<form @submit.prevent="loadEnrollments()" class="hstack gap-2">
+								<input type="search" x-model="filter" @search="loadEnrollments()" placeholder="{{ .L.T "sequences.search" }}" />
+								<button type="submit" class="outline">{{ .L.T "globals.buttons.search" }}</button>
+							</form>
+							<div class="table-wrapper">
+								<table>
+									<thead><tr><th>Email</th><th>{{ .L.T "sequences.step" }}</th><th>{{ .L.T "globals.fields.status" }}</th><th>{{ .L.T "sequences.due" }}</th><th></th></tr></thead>
+									<tbody>
+										<template x-for="row in enrollments" :key="row.subscriber_id">
+											<tr>
+												<td x-text="row.email"></td><td x-text="row.position"></td>
+												<td><span x-text="state(row.state)"></span><small class="text-light" x-text="row.reason"></small></td>
+												<td x-text="row.state === 'waiting' ? date(row.due_at) : '—'"></td>
+												<td><button class="small outline" type="button" x-show="row.state === 'waiting'" @click="stop(row.subscriber_id)">{{ .L.T "sequences.stop" }}</button></td>
+											</tr>
+										</template>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</template>
+				</article>
+			</div>
+		</div>
+	</template>
+</section>
+<script type="module" src="{{ URI "/admin/static/js/views/sequences.js" }}?v={{ .AssetVersion }}" defer></script>
+{{ template "admin-footer" . -}}
+{{ end }}
