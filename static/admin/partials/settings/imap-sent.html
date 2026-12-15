@@ -1,0 +1,44 @@
+{{ define "settings-imap-sent" -}}
+<fieldset class="card" :disabled="!item.enabled">
+	<legend>IMAP</legend>
+	<label data-field>
+		<input type="checkbox" role="switch" x-model="item.imap_sent.enabled" />
+		{{ .L.T "settings.smtp.imap" }}
+		<small data-hint>{{ .L.T "settings.smtp.imapHelp" }}</small>
+	</label>
+	<template x-if="item.imap_sent.enabled">
+		<div>
+			<div class="row">
+				<label class="col-6" data-field>
+					{{ .L.T "globals.fields.host" }}
+					<input required maxlength="200" placeholder="imap.example.com" x-model="item.imap_sent.host" />
+				</label>
+				<label class="col-3" data-field>
+					{{ .L.T "globals.fields.port" }}
+					<input required type="number" min="1" max="65535" x-model.number="item.imap_sent.port" />
+				</label>
+				<label class="col-3" data-field>
+					{{ .L.T "settings.mailserver.tls" }}
+					<select x-model="item.imap_sent.tls_type">
+						<option value="TLS">SSL/TLS</option>
+						<option value="STARTTLS">STARTTLS</option>
+					</select>
+				</label>
+			</div>
+			<label data-field>
+				{{ .L.T "globals.fields.username" }}
+				<input required maxlength="200" x-model="item.imap_sent.username" />
+			</label>
+			<label data-field>
+				{{ .L.T "globals.fields.password" }}
+				<input type="password" maxlength="200" autocomplete="new-password" :class="`imap-password-${n}`" x-model="item.imap_sent.password" />
+				<small data-hint>{{ .L.T "globals.messages.passwordChange" }}</small>
+			</label>
+			<label data-field>
+				{{ .L.T "settings.smtp.imapFolder" }}
+				<input required maxlength="255" placeholder="Sent" x-model="item.imap_sent.folder" />
+			</label>
+		</div>
+	</template>
+</fieldset>
+{{- end }}

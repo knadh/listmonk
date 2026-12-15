@@ -243,6 +243,9 @@ func validateSettings(s models.Settings) error {
 	for i, v := range s.SMTP {
 		p := fmt.Sprintf("smtp[%d].", i)
 		uuid(v.UUID, p+"uuid")
+		if e := validateIMAPSent(v.IMAPSent); e != nil {
+			check(false, p+"imap_sent", e.Error())
+		}
 		text(v.Name, p+"name", v.ExcludeFromDefault)
 		text(v.Username, p+"username", v.Enabled && v.AuthProtocol != "" && v.AuthProtocol != "none")
 		text(v.Password, p+"password", false)

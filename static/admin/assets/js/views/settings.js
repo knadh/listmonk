@@ -7,6 +7,10 @@ import {
 } from '../main.js';
 import * as u from '../utils.js';
 
+function sentMailbox() {
+  return { enabled: false, host: '', port: 993, tls_type: 'TLS', username: '', password: '', folder: 'Sent' };
+}
+
 // Quick-fill templates for known SMTP providers.
 const smtpTemplates = {
   gmail: { host: 'smtp.gmail.com', port: 465, auth_protocol: 'login', tls_type: 'TLS' },
@@ -59,6 +63,7 @@ function component(settings, userRoles, listRoles) {
 
     // Serialize the email_headers map to a display string.
     for (let i = 0; i < d.smtp.length; i += 1) {
+      d.smtp[i].imap_sent = { ...sentMailbox(), ...d.smtp[i].imap_sent };
       d.smtp[i].strEmailHeaders = JSON.stringify(d.smtp[i].email_headers || [], null, 4);
       d.smtp[i].showHeaders = false;
       d.smtp[i].open = !!openState.smtp?.[i];
@@ -261,6 +266,7 @@ function component(settings, userRoles, listRoles) {
     // SMTP.
     addSMTP() {
       this.form.smtp.push({
+        imap_sent: sentMailbox(),
         name: '', enabled: true, exclude_from_default: false, host: '', hello_hostname: '', port: 587, auth_protocol: 'none',
         username: '', password: '', email_headers: [], strEmailHeaders: '[]', showHeaders: false,
         from_addresses: [], max_conns: 10, max_msg_retries: 2, msg_retry_delay: '10ms',
@@ -320,6 +326,13 @@ function component(settings, userRoles, listRoles) {
           this.form.smtp[n].password = '';
           el?.focus();
         });
+        return;
+      }
+
+      if (item.imap_sent.enabled && (isDummy(item.imap_sent.password) || hasDummy(item.imap_sent.password))) {
+        u.toast(i18n.t('settings.smtp.imapTestPassword'), 'warning');
+        item.imap_sent.password = '';
+        this.$nextTick(() => document.querySelector(`.imap-password-${n}`)?.focus());
         return;
       }
 
@@ -402,6 +415,7 @@ function component(settings, userRoles, listRoles) {
       }
 
       const nested = [
+        ...form.smtp.map((s, i) => [s.imap_sent, 'password', `IMAP #${i + 1}`]),
         [form['upload.s3'], 'aws_secret_access_key', 's3'],
         [form['bounce.sendgrid'], 'key', 'sendgrid'],
         [form['bounce.azure'], 'shared_secret', 'azure shared secret'],

@@ -71,6 +71,8 @@ func (a *App) GetSettings(c *echo.Context) error {
 // settings with masked placeholders of the same length.
 func maskSettings(s *models.Settings) {
 	for i := range s.SMTP {
+		box := &s.SMTP[i].IMAPSent
+		box.Password = strings.Repeat(pwdMask, utf8.RuneCountInString(box.Password))
 		s.SMTP[i].Password = strings.Repeat(pwdMask, utf8.RuneCountInString(s.SMTP[i].Password))
 	}
 	for i := range s.BounceBoxes {
@@ -233,11 +235,19 @@ func (a *App) prepareSettings(set *models.Settings, cur models.Settings) error {
 
 		// If there's no password coming in from the frontend, copy the existing
 		// password by matching the UUID.
-		if s.Password == "" {
-			for _, c := range cur.SMTP {
-				if s.UUID == c.UUID {
-					set.SMTP[i].Password = c.Password
-				}
+		box := &set.SMTP[i].IMAPSent
+		box.Host = strings.TrimSpace(box.Host)
+		for _, c := range cur.SMTP {
+			if s.UUID != c.UUID {
+				continue
+			}
+			if s.Password == "" {
+				set.SMTP[i].Password = c.Password
+			}
+			// Never forward a stored IMAP password to a new endpoint.
+			if s.UUID != "" && box.Password == "" && box.Host == c.IMAPSent.Host &&
+				box.Port == c.IMAPSent.Port && box.Username == c.IMAPSent.Username {
+				box.Password = c.IMAPSent.Password
 			}
 		}
 	}
@@ -523,6 +533,12 @@ func (a *App) TestSMTPSettings(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("globals.messages.missingFields", "name", "email"))
 	}
 
+	// Report a partial success separately for the manual connection test.
+	var copyErr error
+	if err := configureSentCopy(&req, ko, a.urlCfg.RootURL, func(err error) { copyErr = err }); err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+	}
+
 	// Initialize a new SMTP pool.
 	req.MaxConns = 1
 	req.IdleTimeout = time.Second * 2
@@ -532,6 +548,8 @@ func (a *App) TestSMTPSettings(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest,
 			a.i18n.Ts("globals.messages.errorCreating", "name", "SMTP", "error", err.Error()))
 	}
+
+	defer msgr.Close()
 
 	// Render the test email template body.
 	var b bytes.Buffer
@@ -549,6 +567,9 @@ func (a *App) TestSMTPSettings(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
 	}
 
+	if copyErr != nil {
+		return echo.NewHTTPError(http.StatusBadGateway, a.i18n.T("settings.smtp.imapFailed")+" "+copyErr.Error())
+	}
 	return c.JSON(http.StatusOK, okResp{a.bufLog.Lines()})
 }
 

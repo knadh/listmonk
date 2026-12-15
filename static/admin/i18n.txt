@@ -90,6 +90,7 @@ globals.terms.confirmed
 globals.terms.unconfirmed
 globals.terms.settings
 settings.confirmRestart
+settings.smtp.imapTestPassword
 settings.smtp.testEnterEmail
 
 # Profile validation and two-factor authentication.

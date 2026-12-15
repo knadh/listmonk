@@ -765,7 +765,7 @@ func initImporter(q *models.Queries, db *sqlx.DB, core *core.Core, i *i18n.I18n,
 }
 
 // initSMTPMessenger initializes the combined and individual SMTP messengers.
-func initSMTPMessengers() []manager.Messenger {
+func initSMTPMessengers(rootURL string) []manager.Messenger {
 	var (
 		servers = []email.Server{}
 		out     = []manager.Messenger{}
@@ -781,6 +781,12 @@ func initSMTPMessengers() []manager.Messenger {
 		var s email.Server
 		if err := item.UnmarshalWithConf("", &s, koanf.UnmarshalConf{Tag: "json"}); err != nil {
 			lo.Fatalf("error reading SMTP config: %v", err)
+		}
+
+		if err := configureSentCopy(&s, item, rootURL, func(err error) {
+			lo.Printf("SMTP %q (%s) accepted message but IMAP copy failed: %v", s.Name, s.Host, err)
+		}); err != nil {
+			lo.Printf("disabling IMAP copies for SMTP %q: %v", s.Name, err)
 		}
 
 		if item.Bool("exclude_from_default") {

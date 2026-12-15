@@ -378,6 +378,11 @@ func (a *App) SubscriptionPage(c *echo.Context) error {
 	return c.Render(http.StatusOK, "subscription", out)
 }
 
+// SubscriptionPreview is an inert target for preview and Sent-folder links.
+func (a *App) SubscriptionPreview(c *echo.Context) error {
+	return c.Render(http.StatusOK, tplMessage, makeMsgTpl(a.i18n.T("globals.buttons.preview"), "", a.i18n.T("public.subscriptionPreview")))
+}
+
 // SubscriptionPrefs handles unsubscribe, management, pref update requests.
 func (a *App) SubscriptionPrefs(c *echo.Context) error {
 	manage, _ := strconv.ParseBool(c.QueryParam("manage"))
@@ -702,8 +707,8 @@ func (a *App) LinkRedirect(c *echo.Context) error {
 		campUUID = c.Param("campUUID")
 	)
 
-	// If tracking is globally disabled, resolve the URL without recording a click.
-	if a.cfg.Privacy.DisableTracking {
+	// Preview links must resolve without inserting a click with a NULL campaign.
+	if a.cfg.Privacy.DisableTracking || campUUID == dummyUUID {
 		url, err := a.core.GetLinkURL(linkUUID)
 		if err != nil {
 			e := err.(*echo.HTTPError)

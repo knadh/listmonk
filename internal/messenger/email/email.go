@@ -8,6 +8,7 @@ import (
 	"net/smtp"
 	"net/textproto"
 	"strings"
+	"time"
 
 	"github.com/knadh/listmonk/internal/utils"
 	"github.com/knadh/listmonk/models"
@@ -40,7 +41,9 @@ type Server struct {
 	//lint:ignore SA5008 ,squash is needed by koanf/mapstructure config unmarshal.
 	smtppool.Opt `json:",squash"`
 
-	pool *smtppool.Pool
+	// SentCopy runs synchronously only after this server accepts the message.
+	SentCopy func(smtppool.Email) `json:"-"`
+	pool     *smtppool.Pool
 }
 
 // Emailer is the SMTP e-mail messenger.
@@ -223,7 +226,17 @@ func (e *Emailer) Push(m models.Message) error {
 		}
 	}
 
-	return srv.pool.Send(em)
+	// Set Date once so both MIME serializations share the same timestamp.
+	if srv.SentCopy != nil && em.Headers.Get("Date") == "" {
+		em.Headers.Set("Date", time.Now().Format(time.RFC1123Z))
+	}
+	if err := srv.pool.Send(em); err != nil {
+		return err
+	}
+	if srv.SentCopy != nil {
+		srv.SentCopy(em)
+	}
+	return nil
 }
 
 // Flush flushes the message queue to the server.

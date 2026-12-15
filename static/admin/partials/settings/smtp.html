@@ -1,5 +1,5 @@
 {{ define "settings-smtp" -}}
-<div class="mb-6 settings-items mail-servers" data-keywords="smtp mail server outgoing email sending host port tls authentication login relay gmail ses sendgrid mailgun postmark from headers retries">
+<div class="mb-6 settings-items mail-servers" data-keywords="imap sent smtp mail server outgoing email sending host port tls authentication login relay gmail ses sendgrid mailgun postmark from headers retries">
 	<template x-for="(item, n) in form.smtp" :key="n">
 		<details class="repeat-block" :open="item.open" @toggle="setOpen('smtp', n, $event.target.open)">
 			<summary>
@@ -183,6 +183,8 @@
 							<small data-hint>{{ .L.T "settings.smtp.excludeFromDefaultHelp" }}</small>
 						</label>
 					</fieldset>
+
+					{{ template "settings-imap-sent" . }}
 
 					<template x-if="item.email_headers.length === 0 && !item.showHeaders">
 						<p><a href="#" @click.prevent="item.showHeaders = true">{{ Icon "plus" }} {{ .L.T "settings.smtp.setCustomHeaders" }}</a></p>

@@ -11,6 +11,17 @@ type OIDCRoleMapping struct {
 	ListRoleID *int   `json:"list_role_id,omitempty" koanf:"list_role_id"`
 }
 
+// IMAPSent is the optional Sent mailbox of one SMTP server.
+type IMAPSent struct {
+	Enabled  bool   `json:"enabled"`
+	Host     string `json:"host"`
+	Port     int    `json:"port"`
+	TLSType  string `json:"tls_type"`
+	Username string `json:"username"`
+	Password string `json:"password,omitempty"`
+	Folder   string `json:"folder"`
+}
+
 // Settings represents the app settings stored in the DB.
 type Settings struct {
 	AppSiteName                   string   `json:"app.site_name"`
@@ -107,6 +118,7 @@ type Settings struct {
 	} `json:"upload.s3"`
 
 	SMTP []struct {
+		IMAPSent           IMAPSent            `json:"imap_sent,omitzero"`
 		Name               string              `json:"name"`
 		UUID               string              `json:"uuid"`
 		Enabled            bool                `json:"enabled"`
