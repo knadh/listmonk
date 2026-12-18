@@ -761,27 +761,34 @@ func (im *Importer) ValidateFields(s SubReq) (SubReq, error) {
 }
 
 // Check the domain against the given map of domains (block/allowlist).
+// A wildcard entry like *.example.com matches example.com and its subdomains
+// at any depth (mail.example.com, a.b.example.com etc.).
 func (im *Importer) checkInList(domain string, hasWildcards bool, mp map[string]struct{}) bool {
 	// Check the domain as-is.
 	if _, ok := mp[domain]; ok {
 		return true
 	}
 
-	// If there are wildcards in the list and the email domain has a subdomain, check that.
-	if hasWildcards && strings.Count(domain, ".") > 1 {
-		parts := strings.Split(domain, ".")
-
-		// Replace the first part of the subdomain with * and check if that exists in the list.
-		// Eg: test.mail.example.com => *.mail.example.com
-		parts[0] = "*"
-		domain = strings.Join(parts, ".")
-
-		if _, ok := mp[domain]; ok {
-			return true
-		}
+	if !hasWildcards {
+		return false
 	}
 
-	return false
+	// Walk up the parent domains and check if there is a wildcard entry for any of them.
+	// Eg: a.b.example.com => *.b.example.com, *.example.com, *.com
+	// The bare parent (example.com) is already in the map for every *.example.com
+	// entry (see makeDomainMap), so only the "*." forms need to be checked here.
+	for rest := domain; ; {
+		_, parent, ok := strings.Cut(rest, ".")
+		if !ok {
+			return false
+		}
+
+		if _, ok := mp["*."+parent]; ok {
+			return true
+		}
+
+		rest = parent
+	}
 }
 
 // mapCSVHeaders takes a list of headers obtained from a CSV file, a map of known headers,

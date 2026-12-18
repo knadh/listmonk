@@ -174,6 +174,33 @@ func TestImportDomainRules(t *testing.T) {
 	f([]string{"*.example.com"}, nil, "a@mail.example.com", true)
 	f([]string{"example.com"}, []string{"example.com"}, "a@example.com", true) // Allowlist takes precedence.
 	f([]string{"example.com"}, []string{"other.com"}, "a@third.com", false)
+
+	// A wildcard entry matches the domain itself and its subdomains at any depth,
+	// for both the blocklist (a match is rejected) and the allowlist (a match is accepted).
+	for _, tc := range []struct {
+		rule, email string
+		match       bool
+	}{
+		{"*.uni.edu", "a@uni.edu", true},
+		{"*.uni.edu", "a@cs.uni.edu", true},
+		{"*.uni.edu", "a@mail.cs.uni.edu", true},
+		{"*.uni.edu", "a@x.y.mail.cs.uni.edu", true},
+		{"*.uni.edu", "a@notuni.edu", false},
+		{"*.uni.edu", "a@cs.notuni.edu", false},
+		{"*.uni.edu", "a@uni.edu.evil.org", false},
+		{"*.uni.edu", "a@mail.uni.edu.evil.org", false},
+		{"*.cs.uni.edu", "a@cs.uni.edu", true},
+		{"*.cs.uni.edu", "a@mail.cs.uni.edu", true},
+		{"*.cs.uni.edu", "a@x.mail.cs.uni.edu", true},
+		{"*.cs.uni.edu", "a@uni.edu", false},
+		{"*.cs.uni.edu", "a@math.uni.edu", false},
+		{"*.edu", "a@uni.edu", true},
+		{"*.edu", "a@mail.cs.uni.edu", true},
+		{"*.edu", "a@uni.com", false},
+	} {
+		f(nil, []string{tc.rule}, tc.email, !tc.match)
+		f([]string{tc.rule}, nil, tc.email, tc.match)
+	}
 }
 
 func TestImportCSV(t *testing.T) {
