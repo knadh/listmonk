@@ -813,6 +813,7 @@ func (a *App) TestCampaign(c *echo.Context) error {
 	validSubs := subs[:0]
 	for _, s := range subs {
 		if err := a.hasSubPerm(user, auth.PermTypeGet|auth.PermTypeManage, []int{s.ID}, false); err == nil {
+			s.Lists = maskRestrictedLists(user, s.Lists)
 			validSubs = append(validSubs, s)
 		}
 	}
