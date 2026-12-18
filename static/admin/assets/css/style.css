@@ -900,6 +900,9 @@ main {
     flex-wrap: nowrap;
     max-width: 100%;
     overflow-x: auto;
+    /* overflow-x: auto computes overflow-y to auto too; a sub-pixel vertical
+       overflow of the title then shows scrollbars and clips it. */
+    overflow-y: hidden;
 
     > * {
         flex-shrink: 0;
