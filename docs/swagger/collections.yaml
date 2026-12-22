@@ -1187,8 +1187,8 @@ paths:
                 enum: ["all"]
                 description: Return all results without pagination
         - in: query
-          name: tags
-          description: Filter campaigns by tags. Multiple tags can be specified by repeating the parameter
+          name: tag
+          description: Filter campaigns by tags. Repeat the parameter to match campaigns that have all of the tags
           required: false
           schema:
             type: array
