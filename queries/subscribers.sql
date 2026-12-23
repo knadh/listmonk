@@ -307,9 +307,9 @@ SELECT DISTINCT subscribers.* FROM subscribers
     AND (CASE WHEN $3 != '' THEN
         name ~* ('***=' || $3) OR email ~* ('***=' || $3)
         ELSE TRUE END)
-    AND ($6 = '' OR subscribers.status = $6::subscriber_status)
+    AND ($4 = '' OR subscribers.status = $4::subscriber_status)
     AND (%query%)
-    ORDER BY %order% OFFSET $4 LIMIT (CASE WHEN $5 < 1 THEN NULL ELSE $5 END);
+    ORDER BY %order% OFFSET $5 LIMIT (CASE WHEN $6 < 1 THEN NULL ELSE $6 END);
 
 -- name: query-subscribers-count
 -- Replica of query-subscribers for obtaining the results count.
