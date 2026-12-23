@@ -566,8 +566,8 @@ func (a *App) CreateSubscriber(c *echo.Context) error {
 	// Filter lists against the current user's permitted lists.
 	listIDs := user.FilterListsByPerm(auth.PermTypeManage, req.Lists)
 
-	// Not a single permitted list?
-	if len(req.Lists) > 0 && len(listIDs) == 0 {
+	// User sould have manage all lists or at least one permitted list to create a subscriber.
+	if len(listIDs) == 0 && !user.HasPerm(auth.PermListManageAll) {
 		return echo.NewHTTPError(http.StatusForbidden, a.i18n.Ts("globals.messages.permissionDenied", "name", "lists"))
 	}
 
