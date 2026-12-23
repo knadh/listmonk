@@ -437,7 +437,7 @@ for (const { field, label, names } of [
       await expect(cell).toHaveAttribute('data-label', label);
       await expect(cell).toContainText(`${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`);
       await expect(cell.locator('span')).toHaveCount(1);
-      await expect(cell.locator('span')).not.toHaveAttribute('title', /Created:|Started:|Ended:|Scheduled:/);
+      await expect(cell.locator('span')).toHaveAttribute('title', /^Created: .+\nStarted: .+\nUpdated: .+\nEnded: .+\nScheduled: .+$/);
     }
 
     // Re-selecting the option and clicking its heading both toggle direction.
