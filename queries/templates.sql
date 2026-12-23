@@ -22,10 +22,13 @@ UPDATE templates SET
 WHERE id = $1;
 
 -- name: set-default-template
-WITH u AS (
-    UPDATE templates SET is_default=true WHERE id=$1 AND type='campaign' RETURNING id
+-- The unique index requires clearing the old default before setting the new one.
+WITH tpl AS (
+    SELECT id FROM templates WHERE id=$1 AND type='campaign' FOR UPDATE
+), cleared AS (
+    UPDATE templates SET is_default=false WHERE is_default AND id != (SELECT id FROM tpl) RETURNING id
 )
-UPDATE templates SET is_default=false WHERE id != $1;
+UPDATE templates SET is_default=true WHERE id=(SELECT id FROM tpl) AND id NOT IN (SELECT id FROM cleared);
 
 -- name: delete-template
 -- Delete a template as long as there's more than one. On deletion, set all campaigns

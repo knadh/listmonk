@@ -825,8 +825,7 @@ func (a *App) TestCampaign(c *echo.Context) error {
 	}
 
 	// Get the campaign from the DB for previewing.
-	tplID, _ := strconv.Atoi(c.FormValue("template_id"))
-	camp, err := a.core.GetCampaignForPreview(id, tplID)
+	camp, err := a.core.GetCampaignForPreview(id, req.TemplateID.Int)
 	if err != nil {
 		return err
 	}

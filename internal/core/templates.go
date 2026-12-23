@@ -75,9 +75,14 @@ func (c *Core) UpdateTemplate(id int, name, subject string, body []byte, bodySou
 
 // SetDefaultTemplate sets a template as default.
 func (c *Core) SetDefaultTemplate(id int) error {
-	if _, err := c.q.SetDefaultTemplate.Exec(id); err != nil {
+	res, err := c.q.SetDefaultTemplate.Exec(id)
+	if err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorUpdating", "name", "{globals.terms.template}", "error", pqErrMsg(err)))
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return echo.NewHTTPError(http.StatusBadRequest,
+			c.i18n.Ts("globals.messages.notFound", "name", "{globals.terms.template}"))
 	}
 
 	return nil
