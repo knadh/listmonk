@@ -72,7 +72,7 @@
 					{{- range $d.Users }}
 						<tr data-testid="user-row" data-id="{{ .ID }}">
 							{{- if $d.Can "users:manage" }}
-								<td><input name="id" type="checkbox" value="{{ .ID }}"></td>
+								<td><input name="id" type="checkbox" value="{{ .ID }}" aria-label="{{ .Username }}"></td>
 							{{- end }}
 							<td>
 								<div class="avatar{{ if eq .Status "disabled" }} disabled{{ end }}">
