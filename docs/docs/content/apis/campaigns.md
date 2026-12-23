@@ -35,7 +35,7 @@ Retrieve all campaigns.
 | order_by | string   |          | Result sorting field. Options: name, status, created_at, updated_at, started_at, send_at. |
 | query    | string   |          | String to filtter by campaign name and subject (fulltext and substring). |
 | status   | []string |          | Status to filter campaigns. Repeat in the query for multiple values.     |
-| tags     | []string |          | Tags to filter campaigns. Repeat in the query for multiple values.       |
+| tag      | []string |          | Tag to filter campaigns. Repeat in the query for multiple values.        |
 | page     | number   |          | Page number for paginated results.                                       |
 | per_page | number   |          | Results per page. Set as 'all' for all results.                          |
 | no_body  | boolean  |          | When set to true, returns response without body content.                 |
