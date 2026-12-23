@@ -120,7 +120,7 @@ func (p *pipe) NextSubscribers() (bool, error) {
 	// Is there a sliding window limit configured?
 	hasSliding := p.m.cfg.SlidingWindow &&
 		p.m.cfg.SlidingWindowRate > 0 &&
-		p.m.cfg.SlidingWindowDuration.Seconds() > 1
+		p.m.cfg.SlidingWindowDuration >= time.Second
 
 	// Push messages.
 	for _, s := range subs {
