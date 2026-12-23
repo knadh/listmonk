@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/knadh/listmonk/internal/auth"
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v5"
 )
@@ -16,7 +17,8 @@ import (
 type maintenanceView struct {
 	adminView
 
-	DBSettings struct {
+	CanExportAnalytics bool
+	DBSettings         struct {
 		Vacuum         bool   `json:"vacuum"`
 		VacuumInterval string `json:"vacuum_cron_interval"`
 	}
@@ -30,7 +32,8 @@ func (a *App) ViewMaintenance(c *echo.Context) error {
 	}
 
 	data := maintenanceView{
-		adminView: newAdminView(c, a.i18n.T("globals.terms.maintenance"), "", "settings.maintenance"),
+		adminView:          newAdminView(c, a.i18n.T("globals.terms.maintenance"), "", "settings.maintenance"),
+		CanExportAnalytics: canExportAnalytics(auth.GetUser(c)),
 	}
 	data.DBSettings.Vacuum = s.MaintenanceDB.Vacuum
 	data.DBSettings.VacuumInterval = s.MaintenanceDB.VacuumInterval
@@ -115,6 +118,10 @@ func (a *App) GCCampaignAnalytics(c *echo.Context) error {
 
 // ExportCampaignAnalytics streams campaign analytics (views or link clicks) as a CSV file.
 func (a *App) ExportCampaignAnalytics(c *echo.Context) error {
+	if !canExportAnalytics(auth.GetUser(c)) {
+		return auth.ErrPermDenied
+	}
+
 	since, err := time.Parse(time.RFC3339, c.QueryParam("since"))
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("globals.messages.invalidData"))
@@ -195,4 +202,10 @@ func RunDBVacuum(db *sqlx.DB, lo *log.Logger) {
 		return
 	}
 	lo.Println("finished database VACUUM ANALYZE")
+}
+
+// canExportAnalytics checks if the user has the permission to export analytics.
+func canExportAnalytics(user auth.User) bool {
+	return user.HasPerm(auth.PermCampaignsGetAnalytics) &&
+		user.HasPerm(auth.PermCampaignsGetAll) && user.HasPerm(auth.PermSubscribersGetAll)
 }

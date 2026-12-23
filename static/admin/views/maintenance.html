@@ -91,6 +91,7 @@
 				</div>
 			</div>
 
+			{{- if $d.CanExportAnalytics }}
 			<hr />
 			<h5 class="text-5">{{ .L.T "globals.buttons.export" }}</h5>
 			<div class="row">
@@ -116,6 +117,7 @@
 					</a>
 				</div>
 			</div>
+			{{- end }}
 		</fieldset>
 
 		{{- if $d.Can "settings:manage" }}
