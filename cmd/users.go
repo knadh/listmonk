@@ -356,9 +356,10 @@ func (a *App) UpdateUser(c *echo.Context) error {
 	// Blank out the password hash in the response.
 	user.Password = null.String{}
 
-	// If password was changed, password login was turned off, or the user was disabled by admin,
-	// kill all sessions for the given user.
-	if u.Password.String != "" || user.Status != auth.UserStatusEnabled || (prev.PasswordLogin && !user.PasswordLogin) {
+	// Invalidate pending links and sessions on credential changes or account deactivation.
+	if u.Password.String != "" || prev.Email.String != user.Email.String ||
+		user.Status != auth.UserStatusEnabled || (prev.PasswordLogin && !user.PasswordLogin) {
+		deleteRecoveryTokens(id, prev.Email.String)
 		if err := a.core.DeleteUserSessions(id, ""); err != nil {
 			a.log.Printf("error destroying sessions on admin user update for user_id=%d: %v", id, err)
 		}
@@ -444,8 +445,8 @@ func (a *App) UpdateUserProfile(c *echo.Context) error {
 		}
 
 		// Verify the current password.
-		if _, err := a.core.LoginUser(user.Username, req.CurrentPassword); err != nil {
-			return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("globals.messages.invalidPassword"))
+		if _, err := a.verifyPassword(user.Username, req.CurrentPassword); err != nil {
+			return err
 		}
 	}
 
@@ -457,6 +458,7 @@ func (a *App) UpdateUserProfile(c *echo.Context) error {
 
 	// If password was changed, destroy all existing sessions for the user except for the current one.
 	if u.Password.String != "" {
+		deleteRecoveryTokens(user.ID, user.Email.String)
 		if err := a.core.DeleteUserSessions(user.ID, auth.GetSessionID(c)); err != nil {
 			a.log.Printf("error destroying sessions after profile password change for user_id=%d: %v", user.ID, err)
 		}
@@ -489,8 +491,8 @@ func (a *App) RequestEmailChange(c *echo.Context) error {
 	}
 
 	// Verify the password.
-	if _, err := a.core.LoginUser(user.Username, req.Password); err != nil {
-		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("globals.messages.invalidPassword"))
+	if _, err := a.verifyPassword(user.Username, req.Password); err != nil {
+		return err
 	}
 
 	// Reject addresses already assigned to another account before sending mail.
@@ -567,7 +569,8 @@ func (a *App) VerifyEmail(c *echo.Context) error {
 		return c.Render(http.StatusBadRequest, tplMessage, makeMsgTpl(a.i18n.T("users.verifyEmail"), "", a.i18n.T("users.invalidRequest")))
 	}
 
-	// Kill all sessions except the current one.
+	// Invalidate pending links and all sessions except the current one.
+	deleteRecoveryTokens(change.UserID, change.OldEmail)
 	if err := a.core.DeleteUserSessions(change.UserID, change.SessionID); err != nil {
 		a.log.Printf("error destroying sessions after e-mail change for user_id=%d: %v", change.UserID, err)
 	}
@@ -608,8 +611,8 @@ func (a *App) EnableTOTP(c *echo.Context) error {
 	}
 
 	// Verify the password.
-	if _, err := a.core.LoginUser(u.Username, req.Password); err != nil {
-		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("globals.messages.invalidPassword"))
+	if _, err := a.verifyPassword(u.Username, req.Password); err != nil {
+		return err
 	}
 
 	// Verify the TOTP code.
@@ -655,8 +658,8 @@ func (a *App) DisableTOTP(c *echo.Context) error {
 	}
 
 	// Verify the password.
-	if _, err := a.core.LoginUser(u.Username, password); err != nil {
-		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("globals.messages.invalidPassword"))
+	if _, err := a.verifyPassword(u.Username, password); err != nil {
+		return err
 	}
 
 	// Disable TOTP in the DB.
@@ -695,4 +698,13 @@ func cacheUsers(co *core.Core, a *auth.Auth) (bool, error) {
 
 	a.CacheAPIUsers(apiUsers)
 	return hasUser, nil
+}
+
+// deleteRecoveryTokens invalidates pending password reset and e-mail change tokens.
+func deleteRecoveryTokens(userID int, email string) {
+	email = strings.ToLower(email)
+	tmptokens.DeleteFunc(func(id string, t tmptokens.Token) bool {
+		change, ok := t.Data.(emailChange)
+		return id == email || (ok && change.UserID == userID)
+	})
 }

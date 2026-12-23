@@ -566,18 +566,21 @@ func (a *App) doLogin(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("globals.messages.invalidFields", "name", "password"))
 	}
 
-	// Limit login attempts per username within the configured window.
-	if !a.throttle.SetWithTTL("login:"+username, maxLoginAttemptsTTL, maxLoginAttemptsPerTTL) {
-		return echo.NewHTTPError(http.StatusTooManyRequests, http.StatusText(http.StatusTooManyRequests))
-	}
-
-	// Log the user in by fetching and verifying credentials from the DB.
-	user, err := a.core.LoginUser(username, password)
+	user, err := a.verifyPassword(username, password)
 	if err != nil {
 		return err
 	}
 
 	return a.finishPasswordLogin(c, user, c.FormValue("next"))
+}
+
+// verifyPassword shares the login attempt limit with password checks on the profile.
+func (a *App) verifyPassword(username, password string) (auth.User, error) {
+	if !a.throttle.SetWithTTL("login:"+username, maxLoginAttemptsTTL, maxLoginAttemptsPerTTL) {
+		return auth.User{}, echo.NewHTTPError(http.StatusTooManyRequests, http.StatusText(http.StatusTooManyRequests))
+	}
+
+	return a.core.LoginUser(username, password)
 }
 
 // finishPasswordLogin handles the last step after a password has been auth'd.
@@ -796,7 +799,8 @@ func (a *App) doResetPassword(c *echo.Context, token, email string) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, a.i18n.T("globals.messages.internalError"))
 	}
 
-	// Invalidate all existing sessions for the user after password reset.
+	// Invalidate pending links and all existing sessions after password reset.
+	deleteRecoveryTokens(user.ID, email)
 	if err := a.core.DeleteUserSessions(user.ID, ""); err != nil {
 		a.log.Printf("error destroying sessions after password reset for user_id=%d: %v", user.ID, err)
 	}
