@@ -144,6 +144,11 @@ type Config struct {
 		EnablePasswordLogin bool     `koanf:"enable_password_login"`
 		TrustedURLs         []string `koanf:"trusted_urls"`
 
+		MandatoryTwoFA struct {
+			Enabled   bool  `koanf:"enabled"`
+			UserRoles []int `koanf:"user_roles"`
+		} `koanf:"mandatory_twofa"`
+
 		SignedLinks struct {
 			Enabled bool   `koanf:"enabled"`
 			TTL     string `koanf:"ttl"`

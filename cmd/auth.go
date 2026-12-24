@@ -31,6 +31,7 @@ const (
 
 	passwordResetTTL = 30 * time.Minute
 	twofaTokenTTL    = 5 * time.Minute
+	totpSetupPrefix  = "totp-setup:"
 
 	// Length of reset and 2FA auth tokens.
 	tmpAuthTokenLen = 64
@@ -625,6 +626,11 @@ func (a *App) finishPasswordLogin(c *echo.Context, user auth.User, next string) 
 		return c.Redirect(http.StatusFound, fmt.Sprintf("%s/login/twofa?token=%s&next=%s", uriAdmin, token, url.QueryEscape(next)))
 	}
 
+	// When only a passkey is enrolled, a password (including a reset) cannot satisfy 2FA.
+	if a.isTwofaMandatory(user) && a.hasTwofa(user) {
+		return a.renderLoginPage(c, errors.New(a.i18n.T("users.loginPasskey")))
+	}
+
 	// Set the session in the DB and cookie.
 	if err := a.auth.SaveSession(user, "", c); err != nil {
 		return err
@@ -879,7 +885,6 @@ func (a *App) doTwofaVerify(c *echo.Context, token string, userID int, next stri
 		return c.Redirect(http.StatusFound, uriAdmin)
 	}
 
-	// Set the session.
 	if err := a.auth.SaveSession(user, "", c); err != nil {
 		return err
 	}
@@ -890,12 +895,7 @@ func (a *App) doTwofaVerify(c *echo.Context, token string, userID int, next stri
 
 // GenerateTOTPQR generates a TOTP QR code for a user to scan with their authenticator app.
 func (a *App) GenerateTOTPQR(c *echo.Context) error {
-	u := c.Get(auth.UserHTTPCtxKey).(auth.User)
-
-	// If TOTP is already enabled, don't generate a new key.
-	if u.TwofaType == models.TwofaTypeTOTP {
-		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.twoFAAlreadyEnabled"))
-	}
+	u := auth.GetUser(c)
 
 	// Generate a new TOTP key.
 	key, err := totp.Generate(totp.GenerateOpts{
@@ -921,6 +921,9 @@ func (a *App) GenerateTOTPQR(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, a.i18n.T("globals.messages.internalError"))
 	}
 
+	// Ensure that TOTP setup is tied to this session only.
+	tmptokens.Set(totpSetupPrefix+auth.GetSessionID(c), twofaTokenTTL, key.Secret())
+	c.Response().Header().Set("Cache-Control", "no-store")
 	return c.JSON(http.StatusOK, okResp{struct {
 		Secret string `json:"secret"`
 		QR     string `json:"qr"`
@@ -928,6 +931,38 @@ func (a *App) GenerateTOTPQR(c *echo.Context) error {
 		Secret: key.Secret(),
 		QR:     base64.StdEncoding.EncodeToString(buf.Bytes()),
 	}})
+}
+
+// isTwofaMandatory checks if 2FA is mandatory for the user.
+func (a *App) isTwofaMandatory(u auth.User) bool {
+	m := a.cfg.Security.MandatoryTwoFA
+	if !m.Enabled || !canManageTwofa(u) {
+		return false
+	}
+
+	// No roles means all roles.
+	return len(m.UserRoles) == 0 || slices.Contains(m.UserRoles, u.UserRole.ID)
+}
+
+// hasTwofa reports whether the account has a usable second factor.
+func (a *App) hasTwofa(u auth.User) bool {
+	return u.TwofaType == models.TwofaTypeTOTP || (a.passkeys != nil && u.HasPasskey)
+}
+
+// twofaPending reports whether the session's user has to set up mandatory 2FA.
+// OIDC sessions are exempt as the provider is responsible for MFA.
+func (a *App) twofaPending(c *echo.Context) bool {
+	u := auth.GetUser(c)
+	if !a.isTwofaMandatory(u) || a.hasTwofa(u) {
+		return false
+	}
+
+	sess, ok := c.Get(auth.SessionKey).(*simplesessions.Session)
+	if !ok {
+		return true
+	}
+	token, _ := sess.String(sess.Get("oidc_token"))
+	return token == ""
 }
 
 func (a *App) passwordLoginDisabled(c *echo.Context) error {
@@ -1016,6 +1051,11 @@ func validateOIDCSettings(set models.Settings, userRoles []auth.Role, listRoles 
 		return fmt.Errorf("OIDC default list role ID %d does not exist", o.DefaultListRoleID.Int)
 	}
 	return validateOIDCRoles(o.Roles, userRoles, listRoles)
+}
+
+// canManageTwofa checks if the current user can manage TOTP and passkeys.
+func canManageTwofa(u auth.User) bool {
+	return u.Type == auth.UserTypeUser && u.PasswordLogin
 }
 
 // loginNonce verifies that the request really came from the login form.

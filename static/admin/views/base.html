@@ -40,13 +40,13 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
 	{{ template "admin-head-assets" . }}
 </head>
-<body x-data="adminApp"{{ if .Data.Can "settings:get" }} data-error-events{{ end }}>
+<body x-data="adminApp"{{ if and (not .Data.TwofaRequired) (.Data.Can "settings:get") }} data-error-events{{ end }}>
 	<div id="app" data-sidebar-layout>
 		<aside data-sidebar>
 			<header class="sidebar-branding">
 				<a href="{{ URI "/admin" }}"><img src="{{ URI "/admin/static/logo.svg" }}?v={{ .AssetVersion }}" alt="listmonk" /></a>
 			</header>
-			{{ template "admin-sidebar" . }}
+			{{ if not .Data.TwofaRequired }}{{ template "admin-sidebar" . }}{{ end }}
 
 			<footer id="footer">
 				<span class="text-light text-8" title="Page render time">{{ .ReqDuration }}</span>
@@ -83,7 +83,7 @@
 				{{ end }}
 			</header>
 			<div class="container">
-				{{ template "admin-global-notices" . }}
+				{{ if not .Data.TwofaRequired }}{{ template "admin-global-notices" . }}{{ end }}
 {{ end }}
 
 {{ define "admin-footer" }}

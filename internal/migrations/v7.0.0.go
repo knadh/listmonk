@@ -71,7 +71,8 @@ func V7_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger
         -- Login methods.
         INSERT INTO settings (key, value) VALUES
             ('security.enable_passkey_login', 'false'),
-            ('security.enable_password_login', 'true')
+            ('security.enable_password_login', 'true'),
+            ('security.mandatory_twofa', '{"enabled": false, "user_roles": []}')
         ON CONFLICT (key) DO NOTHING;
 
         CREATE TABLE IF NOT EXISTS user_passkeys (
@@ -82,6 +83,7 @@ func V7_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger
             created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
         CREATE UNIQUE INDEX IF NOT EXISTS idx_user_passkeys_credential ON user_passkeys ((credential->>'id'));
+        CREATE INDEX IF NOT EXISTS idx_user_passkeys_user_id ON user_passkeys (user_id);
 
         -- Login session duration.
         INSERT INTO settings (key, value) VALUES ('security.session_duration', '"7d"')

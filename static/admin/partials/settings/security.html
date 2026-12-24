@@ -1,7 +1,7 @@
 {{ define "settings-security" -}}
 {{- $d := .Data -}}
 <div class="settings-items">
-	<fieldset class="card" data-keywords="login session duration expiry timeout passkey webauthn password disable oidc">
+	<fieldset class="card" data-keywords="login session duration expiry timeout passkey webauthn password disable oidc 2fa twofa totp mandatory">
 		<legend>{{ .L.T "globals.buttons.login" }}</legend>
 		<label data-field>
 			{{ .L.T "globals.fields.sessionDuration" }}
@@ -25,6 +25,22 @@
 				</small>
 			</template>
 		</label>
+		<label data-field x-show="form['security.enable_password_login']">
+			<input type="checkbox" role="switch" x-model="form['security.mandatory_twofa'].enabled" />
+			{{ .L.T "settings.security.mandatoryTwofa" }}
+			<small data-hint>{{ .L.T "settings.security.mandatoryTwofaHelp" }}</small>
+		</label>
+		<template x-if="form['security.enable_password_login'] && form['security.mandatory_twofa'].enabled">
+			<fieldset>
+				<legend>{{ .L.T "globals.terms.roles" }}</legend>
+				<div class="hstack gap-3">
+					<label><input type="checkbox" :checked="!form['security.mandatory_twofa'].user_roles.length" @change="form['security.mandatory_twofa'].user_roles = []; $el.checked = true" /> {{ .L.T "globals.terms.all" }}</label>
+					{{- range $d.UserRoles }}
+					<label><input type="checkbox" value="{{ .ID }}" x-model.number="form['security.mandatory_twofa'].user_roles" /> {{ .Name }}</label>
+					{{- end }}
+				</div>
+			</fieldset>
+		</template>
 	</fieldset>
 
 	<fieldset class="card" data-keywords="security signed external subscriber links signature unsubscribe preferences">

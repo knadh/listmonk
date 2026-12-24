@@ -3,7 +3,6 @@ package main
 import (
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
@@ -12,6 +11,7 @@ import (
 	"github.com/knadh/listmonk/internal/auth"
 	"github.com/knadh/listmonk/internal/tmptokens"
 	"github.com/knadh/listmonk/internal/utils"
+	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v5"
 )
 
@@ -101,18 +101,18 @@ func (a *App) BeginPasskeyRegistration(c *echo.Context) error {
 		return err
 	}
 
-	tmptokens.Set("passkey-register:"+strconv.Itoa(user.ID), passkeyTTL, passkeyRegistration{name, session})
+	tmptokens.Set("passkey-register:"+auth.GetSessionID(c), passkeyTTL, passkeyRegistration{name, session})
 	return c.JSON(http.StatusOK, okResp{opts.Response})
 }
 
 // CreatePasskey consumes the current user's registration challenge.
 func (a *App) CreatePasskey(c *echo.Context) error {
-	if !canManagePasskeys(c) {
+	user := auth.GetUser(c)
+	if !canManageTwofa(user) {
 		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("public.invalidFeature"))
 	}
 
-	user := auth.GetUser(c)
-	data, _ := tmptokens.Get("passkey-register:" + strconv.Itoa(user.ID))
+	data, _ := tmptokens.Get("passkey-register:" + auth.GetSessionID(c))
 	reg, ok := data.(passkeyRegistration)
 	if !ok {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.invalidRequest"))
@@ -127,7 +127,7 @@ func (a *App) CreatePasskey(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(http.StatusOK, okResp{true})
+	return a.finishTwofaChange(c)
 }
 
 // DeletePasskey removes one passkey from the current user's profile.
@@ -135,11 +135,13 @@ func (a *App) DeletePasskey(c *echo.Context) error {
 	if _, err := a.verifyPasskeyRequest(c); err != nil {
 		return err
 	}
-	if err := a.core.DeletePasskey(auth.GetUser(c).ID, getID(c)); err != nil {
+	user := auth.GetUser(c)
+	keepOne := a.isTwofaMandatory(user) && user.TwofaType != models.TwofaTypeTOTP
+	if err := a.core.DeletePasskey(user.ID, getID(c), keepOne); err != nil {
 		return err
 	}
 
-	return c.JSON(http.StatusOK, okResp{true})
+	return a.finishTwofaChange(c)
 }
 
 // finishPasskeyLogin verifies the passkey assertion and logs the user in.
@@ -177,7 +179,8 @@ func (a *App) finishPasskeyLogin(c *echo.Context, credential string) error {
 
 // verifyPasskeyRequest checks the current password before adding or removing a key.
 func (a *App) verifyPasskeyRequest(c *echo.Context) (string, error) {
-	if !canManagePasskeys(c) {
+	user := auth.GetUser(c)
+	if !canManageTwofa(user) {
 		return "", echo.NewHTTPError(http.StatusForbidden, a.i18n.T("public.invalidFeature"))
 	}
 
@@ -189,15 +192,9 @@ func (a *App) verifyPasskeyRequest(c *echo.Context) (string, error) {
 		return "", err
 	}
 
-	if _, err := a.verifyPassword(auth.GetUser(c).Username, req.Password); err != nil {
+	if _, err := a.verifyPassword(user.Username, req.Password); err != nil {
 		return "", err
 	}
 
 	return strings.TrimSpace(req.Name), nil
-}
-
-// canManagePasskeysOnly checks if the current user can manage passkeys.
-func canManagePasskeys(c *echo.Context) bool {
-	user := auth.GetUser(c)
-	return user.Type == auth.UserTypeUser && user.PasswordLogin
 }

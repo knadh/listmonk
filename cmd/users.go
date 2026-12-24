@@ -166,6 +166,7 @@ type profileView struct {
 	User           auth.User
 	PasskeyEnabled bool
 	Passkeys       []auth.Passkey
+	TwofaMandatory bool
 }
 
 // ViewProfile renders the HTML view for the logged in user's profile.
@@ -176,11 +177,13 @@ func (a *App) ViewProfile(c *echo.Context) error {
 	user.Password = null.String{}
 
 	data := profileView{
-		adminView: newAdminView(c, a.i18n.T("globals.terms.profile"), "", "globals.terms.profile"),
-		User:      user,
+		adminView:      newAdminView(c, a.i18n.T("globals.terms.profile"), "", "globals.terms.profile"),
+		User:           user,
+		TwofaMandatory: a.isTwofaMandatory(user),
 	}
+	data.TwofaRequired = a.twofaPending(c)
 
-	if a.passkeys != nil && canManagePasskeys(c) {
+	if a.passkeys != nil && canManageTwofa(user) {
 		keys, err := a.core.GetPasskeys(user.ID)
 		if err != nil {
 			return err
@@ -592,34 +595,15 @@ func (a *App) VerifyEmail(c *echo.Context) error {
 
 // EnableTOTP enables TOTP 2FA for a user after verifying the code.
 func (a *App) EnableTOTP(c *echo.Context) error {
-	u := c.Get(auth.UserHTTPCtxKey).(auth.User)
+	u := auth.GetUser(c)
 
 	// Incoming request.
 	var req struct {
-		Secret   string `json:"secret"`
 		Code     string `json:"code"`
 		Password string `json:"password"`
 	}
 	if err := c.Bind(&req); err != nil {
 		return err
-	}
-	var (
-		secret = strings.TrimSpace(req.Secret)
-		code   = strings.TrimSpace(req.Code)
-	)
-
-	if secret == "" || code == "" {
-		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("globals.messages.invalidFields", "name", "{users.totpCode}"))
-	}
-
-	// If password login is disabled, can't enable TOTP.
-	if !u.PasswordLogin {
-		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("public.invalidFeature"))
-	}
-
-	// If TOTP is already enabled, don't allow re-enabling.
-	if u.TwofaType == models.TwofaTypeTOTP {
-		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.twoFAAlreadyEnabled"))
 	}
 
 	// Verify the password.
@@ -627,28 +611,26 @@ func (a *App) EnableTOTP(c *echo.Context) error {
 		return err
 	}
 
-	// Verify the TOTP code.
-	valid := totp.Validate(code, secret)
-	if !valid {
+	// Validate the code against the key generated for this session and consume it on success.
+	key := totpSetupPrefix + auth.GetSessionID(c)
+	data, _ := tmptokens.Check(key)
+	secret, _ := data.(string)
+	if secret == "" || !totp.Validate(strings.TrimSpace(req.Code), secret) {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("globals.messages.invalidFields", "name", "{users.totpCode}"))
 	}
+	tmptokens.Delete(key)
 
 	// Enable TOTP in the DB.
 	if err := a.core.SetTwoFA(u.ID, models.TwofaTypeTOTP, secret); err != nil {
 		return err
 	}
 
-	// Kill all existing sessions for the user except for the current one.
-	if err := a.core.DeleteUserSessions(u.ID, auth.GetSessionID(c)); err != nil {
-		a.log.Printf("error destroying sessions after enabling TOTP for user_id=%d: %v", u.ID, err)
-	}
-
-	return c.JSON(http.StatusOK, okResp{true})
+	return a.finishTwofaChange(c)
 }
 
 // DisableTOTP disables TOTP 2FA for a user after verifying the password.
 func (a *App) DisableTOTP(c *echo.Context) error {
-	u := c.Get(auth.UserHTTPCtxKey).(auth.User)
+	u := auth.GetUser(c)
 
 	// Incoming request.
 	var req struct {
@@ -662,6 +644,11 @@ func (a *App) DisableTOTP(c *echo.Context) error {
 	// TOTP isn't enabled.
 	if u.TwofaType != models.TwofaTypeTOTP {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.twoFANotEnabled"))
+	}
+
+	// Mandatory 2FA can't be turned off unless a passkey remains.
+	if a.isTwofaMandatory(u) && !(a.passkeys != nil && u.HasPasskey) {
+		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("users.twoFAMandatory"))
 	}
 
 	// Validate password.
@@ -679,9 +666,14 @@ func (a *App) DisableTOTP(c *echo.Context) error {
 		return err
 	}
 
-	// Kill all existing sessions for the user except for the current one.
-	if err := a.core.DeleteUserSessions(u.ID, auth.GetSessionID(c)); err != nil {
-		a.log.Printf("error destroying sessions after disabling TOTP for user_id=%d: %v", u.ID, err)
+	return a.finishTwofaChange(c)
+}
+
+// finishTwofaChange invalidates all sessions except the current one.
+func (a *App) finishTwofaChange(c *echo.Context) error {
+	id := auth.GetUser(c).ID
+	if err := a.core.DeleteUserSessions(id, auth.GetSessionID(c)); err != nil {
+		a.log.Printf("error destroying sessions after 2FA change for user_id=%d: %v", id, err)
 	}
 
 	return c.JSON(http.StatusOK, okResp{true})

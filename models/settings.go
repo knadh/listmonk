@@ -87,6 +87,10 @@ type Settings struct {
 		Enabled bool   `json:"enabled"`
 		TTL     string `json:"ttl"`
 	} `json:"security.signed_links"`
+	SecurityMandatoryTwofa struct {
+		Enabled   bool  `json:"enabled"`
+		UserRoles []int `json:"user_roles"`
+	} `json:"security.mandatory_twofa"`
 
 	UploadProvider    string   `json:"upload.provider"`
 	UploadMaxFileSize int64    `json:"upload.max_file_size"`

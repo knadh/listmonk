@@ -209,7 +209,7 @@ func (c *Core) LoginUser(username, password string) (auth.User, error) {
 			c.i18n.Ts("globals.messages.errorFetching", "name", "{globals.terms.users}", "error", pqErrMsg(err)))
 	}
 
-	return out, nil
+	return c.setupUserFields([]auth.User{out})[0], nil
 }
 
 // setupUserFields prepares and sets up various user fields.
@@ -304,13 +304,16 @@ func (c *Core) CreatePasskey(userID int, name string, key *webauthn.Credential) 
 }
 
 // DeletePasskey removes a passkey from the given user.
-func (c *Core) DeletePasskey(userID, pkId int) error {
-	res, err := c.q.DeletePasskey.Exec(userID, pkId)
+func (c *Core) DeletePasskey(userID, pkId int, keepOne bool) error {
+	res, err := c.q.DeletePasskey.Exec(userID, pkId, keepOne)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorDeleting", "name", "{users.passkeys}", "error", pqErrMsg(err)))
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
+		if keepOne {
+			return echo.NewHTTPError(http.StatusForbidden, c.i18n.T("users.twoFAMandatory"))
+		}
 		return echo.NewHTTPError(http.StatusNotFound, c.i18n.T("users.invalidRequest"))
 	}
 	return nil

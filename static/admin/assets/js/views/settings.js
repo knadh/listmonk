@@ -51,6 +51,7 @@ function component(settings, userRoles, listRoles) {
   // Normalize the raw settings into a display-friendly form (mirrors the old getSettings()).
   const normalize = (data) => {
     const d = JSON.parse(JSON.stringify(data));
+    d['security.mandatory_twofa'].user_roles ||= [];
     d['security.oidc'].default_user_role_id ||= '';
     d['security.oidc'].default_list_role_id ||= '';
     d['security.oidc'].roles = (d['security.oidc'].roles || []).map((r) => ({
@@ -482,6 +483,9 @@ function component(settings, userRoles, listRoles) {
             try {
               this.form = normalize(await api('settings', '/settings'));
               u.toast(i18n.ts('globals.messages.updated', { name: i18n.t('globals.terms.settings') }), 'success');
+            } catch {
+              // A new 2FA policy may require enrollment, which the reload redirects to.
+              window.location.reload();
             } finally {
               this.isRestarting = false;
             }

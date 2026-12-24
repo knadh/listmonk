@@ -16,6 +16,9 @@
 	</header>
 
 	<div class="page-content content vstack gap-6">
+		{{- if $d.TwofaRequired }}
+		<div role="alert" data-variant="warning">{{ Icon "alert-triangle" }} {{ if $d.PasskeyEnabled }}{{ .L.T "users.twoFARequiredHelp" }}{{ else }}{{ .L.T "users.twoFARequired" }}{{ end }}</div>
+		{{- else }}
 		<form method="post" @submit.prevent="onSubmit">
 			<fieldset class="card">
 				<legend>{{ .L.T "globals.terms.profile" }}</legend>
@@ -68,6 +71,7 @@
 			</fieldset>
 		</form>
 		{{- end }}
+		{{- end }}
 
 		{{- if $d.PasskeyEnabled }}
 		<fieldset class="card">
@@ -84,7 +88,9 @@
 					{{ Icon "key" }} <strong>{{ .Name }}</strong>
 					<small class="text-light">{{ NiceDate .CreatedAt }}</small>
 				</div>
+				{{- if or (not $d.TwofaMandatory) (eq $u.TwofaType "totp") (gt (len $d.Passkeys) 1) }}
 				<button type="button" class="small outline" data-variant="danger" @click="openPasskey({{ .ID }}, $el.dataset.name)" data-name="{{ .Name }}">{{ $.L.T "globals.buttons.remove" }}</button>
+				{{- end }}
 			</div>
 			{{- end }}
 		</fieldset>
@@ -125,9 +131,15 @@
 					{{ .L.Ts "users.twoFAEnabledDesc" "type" "TOTP" }}
 					{{- if $d.Passkeys }} &mdash; {{ .L.T "users.twoFAPasskeySkip" }}{{- end }}
 				</span>
-				<input type="checkbox" role="switch" aria-label="{{ .L.T "users.twoFA" }}" :checked="!showDisableTotp" @change="$event.target.checked ? cancelDisableTotp() : (showDisableTotp = true)" />
+				<div class="hstack gap-3">
+					<button type="button" class="small outline" x-show="!showTotpSetup && !showDisableTotp" @click="onEnableTotp">{{ Icon "refresh-cw" }} {{ .L.T "users.totpReset" }}</button>
+					{{- if or (not $d.TwofaMandatory) $d.Passkeys }}
+					<input type="checkbox" role="switch" aria-label="{{ .L.T "users.twoFA" }}" :disabled="showTotpSetup" :checked="!showDisableTotp" @change="$event.target.checked ? cancelDisableTotp() : (showDisableTotp = true)" />
+					{{- end }}
+				</div>
 			</div>
 
+			{{- if or (not $d.TwofaMandatory) $d.Passkeys }}
 			<template x-if="showDisableTotp">
 				<form class="mt-5" @submit.prevent="confirmDisableTotp">
 					<label data-field>
@@ -140,11 +152,13 @@
 					</div>
 				</form>
 			</template>
+			{{- end }}
 			{{- else }}
 			<div class="hstack justify-between gap-3">
 				<span>{{ .L.T "users.twoFANotEnabled" }}</span>
 				<input type="checkbox" role="switch" aria-label="{{ .L.T "users.twoFA" }}" :checked="showTotpSetup" @change="$event.target.checked ? onEnableTotp() : cancelTotp()" />
 			</div>
+			{{- end }}
 
 			<template x-if="totpQR">
 				<div class="mt-5">
@@ -172,18 +186,17 @@
 							<input type="password" x-model="totpPassword" maxlength="200" autocomplete="current-password" required />
 						</label>
 						<div class="hstack gap-3">
-							<button type="submit" data-variant="primary">{{ .L.T "globals.buttons.enable" }}</button>
+							<button type="submit" data-variant="primary">{{ if eq $u.TwofaType "totp" }}{{ .L.T "globals.buttons.save" }}{{ else }}{{ .L.T "globals.buttons.enable" }}{{ end }}</button>
 							<button type="button" class="outline" @click="cancelTotp">{{ .L.T "globals.buttons.cancel" }}</button>
 						</div>
 					</form>
 				</div>
 			</template>
-			{{- end }}
 		</fieldset>
 		{{- end }}
 	</div>
 
-	{{- if $u.PasswordLogin }}
+	{{- if and $u.PasswordLogin (not $d.TwofaRequired) }}
 	<dialog x-ref="emailDialog">
 		<form class="dialog-card content" @submit.prevent="changeEmail">
 			<header class="dialog-head">

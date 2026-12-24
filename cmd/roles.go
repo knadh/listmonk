@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/knadh/listmonk/internal/auth"
@@ -334,10 +335,13 @@ func (a *App) DeleteRole(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("globals.messages.invalidID"))
 	}
 
-	// Ensure that the role is not referenced in OIDC settings.
+	// Ensure that the role is not referenced in security settings.
 	set, err := a.core.GetSettings()
 	if err != nil {
 		return err
+	}
+	if slices.Contains(set.SecurityMandatoryTwofa.UserRoles, id) {
+		return echo.NewHTTPError(http.StatusBadRequest, "Role is referenced in mandatory 2FA settings")
 	}
 	if set.OIDC.DefaultUserRoleID.Int == id || set.OIDC.DefaultListRoleID.Int == id {
 		return echo.NewHTTPError(http.StatusBadRequest, "Role is referenced in OIDC settings")

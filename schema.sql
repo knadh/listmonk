@@ -271,6 +271,7 @@ INSERT INTO settings (key, value) VALUES
     ('security.trusted_urls', '[]'),
     ('security.enable_passkey_login', 'false'),
     ('security.enable_password_login', 'true'),
+    ('security.mandatory_twofa', '{"enabled": false, "user_roles": []}'),
     ('security.session_duration', '"7d"'),
     ('security.signed_links', '{"enabled": true, "ttl": "120d"}'),
     ('upload.provider', '"filesystem"'),
@@ -361,6 +362,7 @@ CREATE TABLE user_passkeys (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX idx_user_passkeys_credential ON user_passkeys ((credential->>'id'));
+CREATE INDEX idx_user_passkeys_user_id ON user_passkeys (user_id);
 
 -- user sessions
 DROP TABLE IF EXISTS sessions CASCADE;

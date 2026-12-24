@@ -114,7 +114,8 @@ SELECT
     ur.permissions AS user_role_permissions,
     lr.id AS list_role_id,
     lr.name AS list_role_name,
-    lp.list_role_perms
+    lp.list_role_perms,
+    EXISTS(SELECT 1 FROM user_passkeys WHERE user_id = sel.id) AS has_passkey
 FROM sel
     LEFT JOIN roles ur ON sel.user_role_id = ur.id AND ur.type = 'user' AND ur.parent_id IS NULL
     LEFT JOIN (
@@ -142,13 +143,10 @@ FROM sel
 SELECT username, password FROM users WHERE status='enabled' AND type='api';
 
 -- name: login-user
-WITH u AS (
-    SELECT users.*, r.name as role_name, r.permissions FROM users
-    LEFT JOIN roles r ON (r.id = users.user_role_id)
-    WHERE username = $1 AND status != 'disabled' AND password_login = TRUE
-    AND CRYPT($2, password) = password
-)
-UPDATE users SET loggedin_at = NOW() WHERE id = (SELECT id FROM u) RETURNING *;
+UPDATE users SET loggedin_at = NOW()
+    WHERE username = $1 AND status = 'enabled' AND type = 'user' AND password_login
+        AND CRYPT($2, password) = password
+    RETURNING *, EXISTS(SELECT 1 FROM user_passkeys WHERE user_id = users.id) AS has_passkey;
 
 -- name: update-user-profile
 UPDATE users SET name=$2,
@@ -180,7 +178,12 @@ INSERT INTO user_passkeys (user_id, name, credential) VALUES ($1, $2, $3)
     ON CONFLICT ((credential->>'id')) DO NOTHING;
 
 -- name: delete-passkey
-DELETE FROM user_passkeys WHERE user_id=$1 AND id=$2;
+-- Lock in ID order so concurrent removals cannot delete the last required key.
+WITH keys AS (
+    SELECT id FROM user_passkeys WHERE user_id=$1 ORDER BY id FOR UPDATE
+)
+DELETE FROM user_passkeys WHERE user_id=$1 AND id=$2
+    AND (NOT $3 OR (SELECT COUNT(*) FROM keys) > 1);
 
 -- name: login-passkey
 -- Save the credential's updated sign count and log its owner in.

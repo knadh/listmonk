@@ -10,6 +10,7 @@ import (
 	"net/mail"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -90,7 +91,7 @@ func maskSettings(s *models.Settings) {
 	s.OIDC.ClientSecret = strings.Repeat(pwdMask, utf8.RuneCountInString(s.OIDC.ClientSecret))
 }
 
-// roleOption is a minimal role representation for the settings OIDC role dropdowns.
+// roleOption is a minimal role representation for the security settings.
 type roleOption struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
@@ -114,10 +115,10 @@ func (a *App) ViewSettings(c *echo.Context) error {
 	}
 	maskSettings(&s)
 
-	// Roles for the OIDC default-role dropdowns (security tab).
+	// Roles for mandatory 2FA and OIDC.
 	var userRoles, listRoles []roleOption
 	if can(auth.GetUser(c), auth.PermRolesGet) {
-		ur, err := a.core.GetRoles("", "", "")
+		ur, lr, err := a.getRoles()
 		if err != nil {
 			return err
 		}
@@ -125,10 +126,6 @@ func (a *App) ViewSettings(c *echo.Context) error {
 			userRoles = append(userRoles, roleOption{ID: r.ID, Name: r.Name.String})
 		}
 
-		lr, err := a.core.GetListRoles("", "", "")
-		if err != nil {
-			return err
-		}
 		for _, r := range lr {
 			listRoles = append(listRoles, roleOption{ID: r.ID, Name: r.Name.String})
 		}
@@ -156,6 +153,7 @@ func (a *App) UpdateSettings(c *echo.Context) error {
 	set := models.Settings{
 		SecurityEnablePasswordLogin: cur.SecurityEnablePasswordLogin,
 		SecurityEnablePasskeyLogin:  cur.SecurityEnablePasskeyLogin,
+		SecurityMandatoryTwofa:      cur.SecurityMandatoryTwofa,
 	}
 	if err := c.Bind(&set); err != nil {
 		return err
@@ -433,16 +431,17 @@ func validateUploadMaxFileSize(size int64) error {
 	return nil
 }
 
-// validateOIDCSettings validates default roles and claim mapping.
-func (a *App) validateOIDCSettings(set models.Settings) error {
-	userRoles, err := a.core.GetRoles("", "", "")
+// validateSettingsRoles checks role references against the database.
+func (a *App) validateSettingsRoles(set models.Settings) error {
+	userRoles, listRoles, err := a.getRoles()
 	if err != nil {
 		return err
 	}
 
-	listRoles, err := a.core.GetListRoles("", "", "")
-	if err != nil {
-		return err
+	for _, id := range set.SecurityMandatoryTwofa.UserRoles {
+		if !slices.ContainsFunc(userRoles, func(r auth.Role) bool { return r.ID == id }) {
+			return echo.NewHTTPError(http.StatusBadRequest, "security.mandatory_twofa.user_roles: invalid user role ID")
+		}
 	}
 
 	if err := validateOIDCSettings(set, userRoles, listRoles); err != nil {

@@ -121,7 +121,6 @@ function profileView() {
       }
 
       await api('profile.totp', `/users/${user.id}/twofa`, 'PUT', {
-        secret: this.totpSecret,
         code: this.totpCode,
         password: this.totpPassword,
       });

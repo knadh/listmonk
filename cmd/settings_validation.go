@@ -39,7 +39,7 @@ func (a *App) validateSettings(s models.Settings) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "app.lang: unknown language")
 	}
 
-	return a.validateOIDCSettings(s)
+	return a.validateSettingsRoles(s)
 }
 
 // validateSettings sanitizes and validates all setting values.
@@ -167,7 +167,7 @@ func validateSettings(s models.Settings) error {
 	text(o.ClientID, "security.oidc.client_id", o.Enabled)
 	text(o.ClientSecret, "security.oidc.client_secret", o.Enabled)
 
-	// OIDC roles are validated against the DB by validateOIDCSettings() in the end.
+	// Role references are checked against the DB by validateSettingsRoles().
 	for i, role := range o.Roles {
 		text(role.Claim, fmt.Sprintf("security.oidc.roles[%d].claim", i), true)
 		text(role.Match, fmt.Sprintf("security.oidc.roles[%d].match", i), true)

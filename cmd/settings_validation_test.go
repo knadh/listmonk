@@ -106,6 +106,7 @@ func TestSettingsValidation(t *testing.T) {
 	f(func(s *models.Settings) { s.SecuritySignedLinks.TTL = "0" }, "")
 	f(func(s *models.Settings) { s.SecuritySignedLinks.TTL = "nonsense" }, "security.signed_links.ttl")
 	f(func(s *models.Settings) { s.SecuritySessionDuration = "0" }, "security.session_duration")
+	f(func(s *models.Settings) { s.SecurityMandatoryTwofa.Enabled = true }, "")
 	f(func(s *models.Settings) { s.SecurityTrustedURLs = []string{"*", "https://example.com"} }, "")
 	f(func(s *models.Settings) {
 		s.SecurityCaptcha.Altcha.Enabled = true
