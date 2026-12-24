@@ -966,24 +966,18 @@ func (a *App) validateCampaignFields(c campReq) (campReq, error) {
 		}
 	}
 
-	// Empty MJML drafts are valid while creating/editing, but gomjml rejects
-	// an empty document with EOF. Validate only when there's something to compile.
-	shouldCompile := c.ContentType != models.CampaignContentTypeMJML || strings.TrimSpace(c.Body) != ""
-	if shouldCompile {
-		templateBody := tplTag
-
-		if c.ContentType == models.CampaignContentTypeMJML && c.TemplateID.Valid && c.TemplateID.Int > 0 {
-			tpl, err := a.core.GetTemplate(c.TemplateID.Int, false)
-			if err != nil {
-				return c, err
-			}
-			templateBody = tpl.Body
+	// Validate all message fields, including subject, alternate body and headers.
+	camp := c.Campaign
+	camp.TemplateBody = tplTag
+	if camp.ContentType == models.CampaignContentTypeMJML && camp.TemplateID.Int > 0 && strings.TrimSpace(camp.Body) != "" {
+		tpl, err := a.core.GetTemplate(camp.TemplateID.Int, false)
+		if err != nil {
+			return c, err
 		}
-
-		camp := models.Campaign{Body: c.Body, ContentType: c.ContentType, TemplateBody: templateBody}
-		if err := camp.CompileTemplate(a.manager.TemplateFuncs(&camp)); err != nil {
-			return c, errors.New(a.i18n.Ts("campaigns.fieldInvalidBody", "error", err.Error()))
-		}
+		camp.TemplateBody = tpl.Body
+	}
+	if err := camp.CompileTemplate(a.manager.TemplateFuncs(&camp)); err != nil {
+		return c, errors.New(a.i18n.Ts("campaigns.fieldInvalidBody", "error", err.Error()))
 	}
 
 	if len(c.Headers) == 0 {

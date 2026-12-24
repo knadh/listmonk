@@ -13,7 +13,6 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/jmoiron/sqlx/types"
 	"github.com/lib/pq"
-	"github.com/preslavrachev/gomjml/mjml"
 	null "gopkg.in/volatiletech/null.v6"
 )
 
@@ -236,30 +235,21 @@ func (c *Campaign) CompileTemplate(f template.FuncMap) error {
 
 	// Compile the base template.
 	body := c.TemplateBody
-	hasBaseTpl := body != ""
-
-	if !hasBaseTpl || c.ContentType == CampaignContentTypeVisual {
+	if body == "" || c.ContentType == CampaignContentTypeVisual {
 		body = `{{ template "content" . }}`
 	}
 
-	for _, r := range regTplFuncs {
-		body = r.regExp.ReplaceAllString(body, r.replace)
+	if c.ContentType == CampaignContentTypeMJML {
+		body, err = compileMJML(body, c.Body)
+		if err != nil {
+			return fmt.Errorf("error compiling MJML: %w", err)
+		}
 	}
 
-	// For an MJML campaign, the entire body is one MJML document. Substitute
-	// the campaign body for the `{{ template "content" . }}` placeholder in
-	// the base, then run mjml.Render once.
-	if c.ContentType == CampaignContentTypeMJML {
-		campBody := c.Body
-		for _, r := range regTplFuncs {
-			campBody = r.regExp.ReplaceAllString(campBody, r.replace)
-		}
-		b := regexpTplTag.ReplaceAllLiteralString(body, campBody)
-		htmlBody, err := mjml.Render(b)
-		if err != nil {
-			return fmt.Errorf("error compiling MJML: %v", err)
-		}
-		body = htmlBody
+	// Expand shorthand after MJML rendering so quoted TrackLink arguments
+	// don't break XML attributes.
+	for _, r := range regTplFuncs {
+		body = r.regExp.ReplaceAllString(body, r.replace)
 	}
 
 	baseTPL, err := template.New(BaseTpl).Funcs(f).Parse(body)
@@ -368,32 +358,35 @@ func compileTxtTpl(label, val string, f template.FuncMap) (*tplRenderer, error) 
 // ConvertContent converts a campaign's body from one format to another,
 // for example, Markdown to HTML.
 func (c *Campaign) ConvertContent(from, to string) (string, error) {
+	if from == CampaignContentTypeMJML && (to == CampaignContentTypeHTML || to == CampaignContentTypeRichtext) {
+		return renderMJMLFragment(c.Body)
+	}
+
 	body := c.Body
-	for _, r := range regTplFuncs {
-		body = r.regExp.ReplaceAllString(body, r.replace)
-	}
-
-	// If the format is markdown, convert Markdown to HTML.
-	var out string
-	if from == CampaignContentTypeMarkdown &&
-		(to == CampaignContentTypeHTML || to == CampaignContentTypeRichtext || to == CampaignContentTypeMJML) {
+	switch from {
+	case CampaignContentTypeMarkdown:
 		var b bytes.Buffer
-		if err := markdown.Convert([]byte(c.Body), &b); err != nil {
-			return out, err
+		if err := markdown.Convert([]byte(body), &b); err != nil {
+			return "", err
 		}
-		out = b.String()
-	} else if from == CampaignContentTypeMJML &&
-		(to == CampaignContentTypeHTML || to == CampaignContentTypeRichtext) {
-		htmlBody, err := mjml.Render(c.Body)
-		if err != nil {
-			return out, fmt.Errorf("error converting MJML: %v", err)
+		body = b.String()
+		if to == CampaignContentTypeHTML || to == CampaignContentTypeRichtext {
+			return body, nil
 		}
-		out = htmlBody
-	} else {
-		return out, errors.New("unknown formats to convert")
+	case CampaignContentTypePlain:
+		body = strings.ReplaceAll(template.HTMLEscapeString(body), "\n", "<br />")
+	case CampaignContentTypeHTML, CampaignContentTypeRichtext, CampaignContentTypeVisual:
+	default:
+		return "", errors.New("unknown formats to convert")
 	}
 
-	return out, nil
+	if to == CampaignContentTypeMJML {
+		if strings.TrimSpace(body) == "" {
+			return "", nil
+		}
+		return "<mj-text>" + body + "</mj-text>", nil
+	}
+	return "", errors.New("unknown formats to convert")
 }
 
 // HasTplExpr checks whether a given string has a Go template expression with {{ and  }}.

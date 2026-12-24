@@ -71,6 +71,8 @@ async function fillBody(page, format, text) {
     await frame.getByText('Write your message', { exact: true }).click();
     await frame.getByRole('textbox', { name: 'Content', exact: true }).fill(text);
     await expect(frame.locator('td').getByText(text, { exact: true })).toBeVisible();
+  } else if (format === 'mjml') {
+    await page.locator('.editor-body .cm-content').fill(`<mj-text>${text}</mj-text>`);
   } else if (format === 'richtext') {
     await page.locator('richtext-editor [contenteditable="true"]').fill(text);
   } else if (format === 'plain') {
@@ -139,7 +141,7 @@ test('opens existing campaigns on View and preserves explicit editor tabs', asyn
   await preview(page, rendered);
 });
 
-for (const format of ['richtext', 'html', 'markdown', 'plain', 'visual']) {
+for (const format of ['richtext', 'html', 'markdown', 'mjml', 'plain', 'visual']) {
   for (const lists of [['Default list'], ['Default list', 'Opt-in list']]) {
     test(`creates, edits and previews ${format} with ${lists.length} list(s)`, async ({ page }) => {
       await page.goto(CAMPAIGNS);
@@ -241,6 +243,21 @@ test('converts formats and cancels conversion without losing content', async ({ 
     expect(await campaign(page, c.id)).toMatchObject({ content_type: format });
     await preview(page, rendered);
     await page.reload();
+  }
+});
+
+test('converts HTML to mjml and back without losing template expressions', async ({ page }) => {
+  const c = await create(page);
+  await page.goto(`${CAMPAIGNS}/${c.id}#tab=content`);
+  await editorReady(page);
+  for (const format of ['mjml', 'html']) {
+    await switchFormat(page, format);
+    await editorReady(page);
+    const saved = await save(page, c.id);
+    expect(saved.content_type).toBe(format);
+    expect(saved.body).toContain(expression);
+    expect(saved.body.includes('<mj-text>')).toBe(format === 'mjml');
+    await preview(page, rendered);
   }
 });
 

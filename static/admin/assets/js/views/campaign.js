@@ -195,7 +195,25 @@ function component(camp, sel) {
         return;
       }
 
-      const { body, bodySource } = convert(this.form.body, from, to);
+      let body = this.form.body;
+      let bodySource = null;
+      try {
+        // MJML needs the server compiler. Keep its source out of the HTML normalizer.
+        if (body.trim() && (from === 'mjml' || to === 'mjml')) {
+          body = await api('campaigns', `/campaigns/${this.form.id}/content`, 'POST', {
+            body, from, to: to === 'mjml' ? to : 'html',
+          });
+        }
+        if (to !== 'mjml' && !(from === 'mjml' && to === 'html')) {
+          ({ body, bodySource } = convert(body, from === 'mjml' ? 'html' : from, to));
+        }
+      } catch (err) {
+        e.target.value = from;
+        throw err;
+      }
+      if (from === 'mjml') {
+        this.form.template_id = this.templatesFor('campaign').find((t) => t.is_default)?.id || null;
+      }
       if (to === 'visual' || from === 'visual') {
         this.form.template_id = null;
       }

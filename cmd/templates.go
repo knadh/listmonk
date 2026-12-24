@@ -3,7 +3,6 @@ package main
 import (
 	"html/template"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -27,8 +26,6 @@ const (
 )
 
 var (
-	regexpTplTag = regexp.MustCompile(`{{(\s+)?template\s+?"content"(\s+)?\.(\s+)?}}`)
-
 	// templatesQueryDefaults is the allow list of filter query params.
 	templatesQueryDefaults = map[string]string{
 		"type":     "",
@@ -161,7 +158,7 @@ func (a *App) PreviewTemplateBody(c *echo.Context) error {
 		tpl.Type = models.TemplateTypeCampaign
 	}
 
-	if tpl.Type == models.TemplateTypeCampaign && !regexpTplTag.MatchString(tpl.Body) {
+	if tpl.Type == models.TemplateTypeCampaign && !models.RegexpTplTag.MatchString(tpl.Body) {
 		return echo.NewHTTPError(http.StatusBadRequest,
 			a.i18n.Ts("templates.placeholderHelp", "placeholder", tplTag))
 	}
@@ -291,7 +288,7 @@ func (a *App) validateTemplate(o models.Template) error {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("campaigns.fieldInvalidName"))
 	}
 
-	if o.Type == models.TemplateTypeCampaign && !regexpTplTag.MatchString(o.Body) {
+	if o.Type == models.TemplateTypeCampaign && !models.RegexpTplTag.MatchString(o.Body) {
 		return echo.NewHTTPError(http.StatusBadRequest,
 			a.i18n.Ts("templates.placeholderHelp", "placeholder", tplTag))
 	}
@@ -315,6 +312,11 @@ func (a *App) previewTemplate(tpl models.Template) ([]byte, error) {
 			FromEmail:    "dummy-campaign@listmonk.app",
 			TemplateBody: tpl.Body,
 			Body:         dummyTpl,
+		}
+
+		if strings.HasPrefix(strings.TrimSpace(tpl.Body), "<mjml") {
+			camp.ContentType = models.CampaignContentTypeMJML
+			camp.Body = "<mj-text>" + dummyTpl + "</mj-text>"
 		}
 
 		if err := camp.CompileTemplate(a.manager.TemplateFuncs(&camp, models.CampPreview)); err != nil {

@@ -25,11 +25,20 @@ test.describe('Templates', () => {
   test('shows the seeded default templates', async ({ page }) => {
     await page.goto(TEMPLATES);
 
-    await expect(tplRow(page)).toHaveCount(4);
+    await expect(tplRow(page)).toHaveCount(5);
     for (const name of ['Default campaign template', 'Default archive template',
-      'Sample transactional template', 'Sample visual template']) {
+      'Sample transactional template', 'Sample visual template', 'Sample MJML template']) {
       await expect(tplRow(page, name)).toBeVisible();
     }
+  });
+
+  test('renders the sample MJML template as HTML', async ({ page }) => {
+    const ids = await templateIDs(page);
+    const response = await page.request.get(`/api/templates/${ids['Sample MJML template']}/preview`);
+    expect(response.ok()).toBeTruthy();
+    const html = await response.text();
+    expect(html).toContain('Hi there');
+    expect(html).not.toContain('<mj-text');
   });
 
   test('clones a campaign template', async ({ page }) => {
@@ -118,6 +127,6 @@ test.describe('Templates', () => {
       await expect(row).toHaveCount(0);
     }
 
-    await expect(tplRow(page)).toHaveCount(4);
+    await expect(tplRow(page)).toHaveCount(5);
   });
 });
