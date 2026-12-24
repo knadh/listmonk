@@ -79,10 +79,11 @@ type Settings struct {
 		Roles             []OIDCRoleMapping `json:"roles"`
 	} `json:"security.oidc"`
 
-	SecurityEnablePasskey   bool     `json:"security.enable_passkey"`
-	SecuritySessionDuration string   `json:"security.session_duration"`
-	SecurityTrustedURLs     []string `json:"security.trusted_urls"`
-	SecuritySignedLinks     struct {
+	SecurityEnablePasskeyLogin  bool     `json:"security.enable_passkey_login"`
+	SecurityEnablePasswordLogin bool     `json:"security.enable_password_login"`
+	SecuritySessionDuration     string   `json:"security.session_duration"`
+	SecurityTrustedURLs         []string `json:"security.trusted_urls"`
+	SecuritySignedLinks         struct {
 		Enabled bool   `json:"enabled"`
 		TTL     string `json:"ttl"`
 	} `json:"security.signed_links"`

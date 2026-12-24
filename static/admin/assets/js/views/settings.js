@@ -113,6 +113,12 @@ function component(settings, userRoles, listRoles) {
       });
     },
 
+    async confirmPasswordLogin(e) {
+      if (!e.target.checked && !(await u.confirm(i18n.t('settings.security.disablePasswordLoginConfirm')))) {
+        this.form['security.enable_password_login'] = true;
+      }
+    },
+
     // ===============
     // Search.
     // Index every keyword tagged block and its tab.
@@ -452,7 +458,12 @@ function component(settings, userRoles, listRoles) {
       form.smtp.forEach((s) => { delete s.strEmailHeaders; delete s.showHeaders; });
 
       try {
-        await api('settings', '/settings', 'PUT', form);
+        const result = await api('settings', '/settings', 'PUT', form);
+        // Running campaigns can defer restart.
+        if (result.needs_restart) {
+          u.reload();
+          return;
+        }
       } catch {
         return;
       }

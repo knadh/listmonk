@@ -23,7 +23,7 @@ type passkeyRegistration struct {
 }
 
 func initPasskeys(cfg *Config, urls *UrlConfig) *webauthn.WebAuthn {
-	if !cfg.Security.EnablePasskey {
+	if !cfg.Security.EnablePasskeyLogin {
 		return nil
 	}
 

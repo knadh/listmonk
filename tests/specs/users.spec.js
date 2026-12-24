@@ -70,12 +70,20 @@ test.describe('First-time user setup', () => {
   });
 });
 
-test.describe('Users, roles & login', () => {
+test.describe('Passkeys', () => {
   test.beforeAll(async ({ browser }) => {
     await resetDB(browser);
   });
 
-  test('adds, uses and revokes a passkey', async ({ page }) => {
+  test('adds, uses and revokes a passkey with password login disabled', async ({ page }) => {
+    await page.goto('/admin/settings');
+    await page.getByRole('tab', { name: 'Security' }).click();
+    await page.getByRole('switch', { name: 'Enable passkey login' }).check();
+    await page.getByRole('switch', { name: 'Enable password login' }).uncheck();
+    await confirm(page);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('"Settings" updated', { exact: true })).toBeVisible();
+
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('WebAuthn.enable');
     await cdp.send('WebAuthn.addVirtualAuthenticator', { options: {
@@ -106,6 +114,7 @@ test.describe('Users, roles & login', () => {
     const signIn = async () => {
       await page.context().clearCookies();
       await page.goto('/admin/login?next=/admin/user/profile');
+      await expect(page.locator('input[name=password]')).toHaveCount(0);
       await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
     };
 
@@ -114,7 +123,7 @@ test.describe('Users, roles & login', () => {
     const assertion = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/admin/login'));
     try {
       await signIn();
-      await page.waitForURL('**/admin/user/profile');
+      await page.waitForURL((url) => url.pathname === '/admin/user/profile');
     } finally {
       psql("UPDATE users SET twofa_type='none' WHERE username='admin'");
     }
@@ -131,6 +140,12 @@ test.describe('Users, roles & login', () => {
 
     await signIn();
     await expect(page.getByRole('alert')).toContainText('Could not verify the passkey');
+  });
+});
+
+test.describe('Users, roles & login', () => {
+  test.beforeAll(async ({ browser }) => {
+    await resetDB(browser);
   });
 
   test('adds user roles', async ({ page }) => {

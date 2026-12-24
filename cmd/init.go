@@ -140,8 +140,9 @@ type Config struct {
 			} `koanf:"hcaptcha"`
 		} `koanf:"captcha"`
 
-		EnablePasskey bool     `koanf:"enable_passkey"`
-		TrustedURLs   []string `koanf:"trusted_urls"`
+		EnablePasskeyLogin  bool     `koanf:"enable_passkey_login"`
+		EnablePasswordLogin bool     `koanf:"enable_password_login"`
+		TrustedURLs         []string `koanf:"trusted_urls"`
 
 		SignedLinks struct {
 			Enabled bool   `koanf:"enabled"`

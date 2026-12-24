@@ -68,8 +68,10 @@ func V7_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger
         INSERT INTO settings (key, value) VALUES ('upload.max_file_size', '25000')
         ON CONFLICT (key) DO NOTHING;
 
-        -- Passkey login.
-        INSERT INTO settings (key, value) VALUES ('security.enable_passkey', 'true')
+        -- Login methods.
+        INSERT INTO settings (key, value) VALUES
+            ('security.enable_passkey_login', 'false'),
+            ('security.enable_password_login', 'true')
         ON CONFLICT (key) DO NOTHING;
 
         CREATE TABLE IF NOT EXISTS user_passkeys (

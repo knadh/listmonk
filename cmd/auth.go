@@ -89,9 +89,10 @@ var (
 
 // LoginPage renders the login page and handles the login form.
 func (a *App) LoginPage(c *echo.Context) error {
-	// Has the user been setup?
+	// Has the user been setup? Ideally EnablePasswordLogin scenario will never happen during
+	// a regular first time setup, but the legacy TOML admin creds logic could lead here.
 	a.Lock()
-	needsUserSetup := a.needsUserSetup
+	needsUserSetup := a.needsUserSetup && a.cfg.Security.EnablePasswordLogin
 	a.Unlock()
 
 	// If another instance on the same DB has already completed the setup,
@@ -119,8 +120,10 @@ func (a *App) LoginPage(c *echo.Context) error {
 	if c.Request().Method == http.MethodPost {
 		if credential := c.Request().PostFormValue("credential"); a.passkeys != nil && credential != "" {
 			loginErr = a.finishPasskeyLogin(c, credential)
-		} else {
+		} else if a.cfg.Security.EnablePasswordLogin {
 			loginErr = a.doLogin(c)
+		} else {
+			return a.passwordLoginDisabled(c)
 		}
 		if loginErr == nil {
 			return nil
@@ -155,6 +158,10 @@ func (a *App) LoginSetupPage(c *echo.Context) error {
 
 // TwofaPage renders the 2FA verification page and handles the 2FA form submission.
 func (a *App) TwofaPage(c *echo.Context) error {
+	if !a.cfg.Security.EnablePasswordLogin {
+		return a.passwordLoginDisabled(c)
+	}
+
 	var token, next string
 
 	if c.Request().Method == http.MethodPost {
@@ -374,6 +381,10 @@ func (a *App) OIDCFinish(c *echo.Context) error {
 
 // ForgotPage renders the forgot password page and handles the forgot password form.
 func (a *App) ForgotPage(c *echo.Context) error {
+	if !a.cfg.Security.EnablePasswordLogin {
+		return a.passwordLoginDisabled(c)
+	}
+
 	// Process the forgot password request.
 	if c.Request().Method == http.MethodPost {
 		return a.doForgotPassword(c)
@@ -386,6 +397,10 @@ func (a *App) ForgotPage(c *echo.Context) error {
 
 // ResetPage renders the reset password page and handles the reset password form.
 func (a *App) ResetPage(c *echo.Context) error {
+	if !a.cfg.Security.EnablePasswordLogin {
+		return a.passwordLoginDisabled(c)
+	}
+
 	var (
 		token = strings.TrimSpace(c.QueryParam("token"))
 		email = strings.ToLower(strings.TrimSpace(c.QueryParam("email")))
@@ -452,7 +467,7 @@ func (a *App) renderLoginPage(c *echo.Context, loginErr error) error {
 
 	out := loginTpl{
 		Title:            a.i18n.T("globals.buttons.login"),
-		PasswordEnabled:  true,
+		PasswordEnabled:  a.cfg.Security.EnablePasswordLogin,
 		PasskeyEnabled:   a.passkeys != nil,
 		OIDCProvider:     oidcProviderName,
 		OIDCProviderLogo: oidcLogo,
@@ -496,9 +511,8 @@ func (a *App) renderLoginSetupPage(c *echo.Context, loginErr error) error {
 	}
 
 	out := loginTpl{
-		Title:           a.i18n.T("globals.buttons.login"),
-		PasswordEnabled: true,
-		NextURI:         next,
+		Title:   a.i18n.T("globals.buttons.login"),
+		NextURI: next,
 	}
 
 	// If there was an error in the previous state (POST request), set it to render in the template.
@@ -914,6 +928,10 @@ func (a *App) GenerateTOTPQR(c *echo.Context) error {
 		Secret: key.Secret(),
 		QR:     base64.StdEncoding.EncodeToString(buf.Bytes()),
 	}})
+}
+
+func (a *App) passwordLoginDisabled(c *echo.Context) error {
+	return c.Render(http.StatusForbidden, tplMessage, makeMsgTpl(a.i18n.T("globals.buttons.login"), "", a.i18n.T("users.passwordLoginDisabled")))
 }
 
 // resolveOIDCRoles applies the first matching mapping, retaining defaults for omitted roles.

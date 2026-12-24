@@ -1,16 +1,29 @@
 {{ define "settings-security" -}}
 {{- $d := .Data -}}
 <div class="settings-items">
-	<fieldset class="card" data-keywords="login session duration expiry timeout passkey webauthn">
+	<fieldset class="card" data-keywords="login session duration expiry timeout passkey webauthn password disable oidc">
 		<legend>{{ .L.T "globals.buttons.login" }}</legend>
 		<label data-field>
 			{{ .L.T "globals.fields.sessionDuration" }}
 			<input required placeholder="7d" x-model="form['security.session_duration']" />
 		</label>
 		<label data-field>
-			<input type="checkbox" role="switch" x-model="form['security.enable_passkey']" />
+			<input type="checkbox" role="switch" x-model="form['security.enable_passkey_login']" />
 			{{ .L.T "settings.security.enablePasskey" }}
 			<small data-hint>{{ .L.T "settings.security.passkeyHelp" }}</small>
+		</label>
+		<label data-field>
+			<input type="checkbox" role="switch" x-model="form['security.enable_password_login']"
+				@change="confirmPasswordLogin($event)" />
+			{{ .L.T "users.passwordEnable" }}
+			<small data-hint>{{ .L.T "settings.security.enablePasswordLoginHelp" }}</small>
+			<template x-if="!form['security.enable_password_login'] && !form['security.oidc'].enabled">
+				<small data-hint class="text-danger">
+					{{ Icon "alert-triangle" }}
+					<span x-show="form['security.enable_passkey_login']">{{ .L.T "settings.security.passwordLoginWarning" }}</span>
+					<span x-show="!form['security.enable_passkey_login']">{{ .L.T "users.noLoginMethods" }}</span>
+				</small>
+			</template>
 		</label>
 	</fieldset>
 

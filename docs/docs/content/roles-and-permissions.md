@@ -41,9 +41,9 @@ A list role is a collection of permissions assigned per list. Each list can be a
 
 ## Passkeys
 
-Passkey login is enabled by default under `Settings -> Security`. It requires the instance to be running on either `localhost` or an `https` URL.
+Passkey login is disabled by default. Enable it under `Settings -> Security` on an instance running on HTTPS or localhost.
 
-Users can enrol multiple passkeys on their account. A passkey login skips TOTP even when its enabled as passkeys satisfy 2FA requirements.
+Users with password login enabled on their accounts can register multiple passkeys. Signing in with a passkey skips TOTP because the device already verifies the user.
 
 ## API users
 

@@ -145,17 +145,19 @@ func (a *App) ViewSettings(c *echo.Context) error {
 	return c.Render(http.StatusOK, "admin-settings", data)
 }
 
-// UpdateSettings returns settings from the DB.
+// UpdateSettings updates settings in the DB.
 func (a *App) UpdateSettings(c *echo.Context) error {
-	// Unmarshal and marshal the fields once to sanitize the settings blob.
-	var set models.Settings
-	if err := c.Bind(&set); err != nil {
+	cur, err := a.core.GetSettings()
+	if err != nil {
 		return err
 	}
 
-	// Get the existing settings.
-	cur, err := a.core.GetSettings()
-	if err != nil {
+	// Preserve login methods when older clients omit these settings.
+	set := models.Settings{
+		SecurityEnablePasswordLogin: cur.SecurityEnablePasswordLogin,
+		SecurityEnablePasskeyLogin:  cur.SecurityEnablePasskeyLogin,
+	}
+	if err := c.Bind(&set); err != nil {
 		return err
 	}
 
