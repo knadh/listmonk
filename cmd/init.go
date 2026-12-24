@@ -140,7 +140,8 @@ type Config struct {
 			} `koanf:"hcaptcha"`
 		} `koanf:"captcha"`
 
-		TrustedURLs []string `koanf:"trusted_urls"`
+		EnablePasskey bool     `koanf:"enable_passkey"`
+		TrustedURLs   []string `koanf:"trusted_urls"`
 
 		SignedLinks struct {
 			Enabled bool   `koanf:"enabled"`
@@ -512,7 +513,7 @@ func initUrlConfig(ko *koanf.Koanf) *UrlConfig {
 	var rootPath, basePath string
 	if u, err := url.Parse(root); err == nil {
 		basePath = strings.TrimSuffix(u.Path, "/")
-		rootPath = "/" + basePath
+		rootPath = strings.TrimSuffix(path.Join("/", basePath), "/") + "/"
 	}
 
 	return &UrlConfig{

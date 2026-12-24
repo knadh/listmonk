@@ -149,6 +149,12 @@ type Queries struct {
 	LoginUser          *sqlx.Stmt `query:"login-user"`
 	DeleteUserSessions *sqlx.Stmt `query:"delete-user-sessions"`
 
+	GetPasskeys   *sqlx.Stmt `query:"get-passkeys"`
+	GetPasskey    *sqlx.Stmt `query:"get-passkey"`
+	CreatePasskey *sqlx.Stmt `query:"create-passkey"`
+	DeletePasskey *sqlx.Stmt `query:"delete-passkey"`
+	LoginPasskey  *sqlx.Stmt `query:"login-passkey"`
+
 	CreateRole            *sqlx.Stmt `query:"create-role"`
 	GetUserRoles          string     `query:"get-user-roles"`
 	GetListRoles          string     `query:"get-list-roles"`

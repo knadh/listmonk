@@ -27,6 +27,43 @@ function profileView() {
       this.emailSent = true;
     },
 
+    passkeySupported: !!window.PublicKeyCredential?.parseCreationOptionsFromJSON,
+    passkeyID: 0,
+    passkeyName: '',
+    passkeyPassword: '',
+    passkeyBusy: false,
+
+    openPasskey(id = 0, name = '') {
+      this.passkeyID = id;
+      this.passkeyName = name;
+      this.$nextTick(() => this.$refs.passkeyDialog.showModal());
+    },
+
+    async savePasskey() {
+      this.passkeyBusy = true;
+      const password = this.passkeyPassword;
+      this.passkeyPassword = '';
+
+      try {
+        if (this.passkeyID) {
+          await api('profile.passkey', `/profile/passkeys/${this.passkeyID}`, 'DELETE', { password });
+        } else {
+          const data = await api('profile.passkey', '/profile/passkeys/begin', 'POST', { name: this.passkeyName, password });
+          const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(data);
+          const key = await navigator.credentials.create({ publicKey });
+          await api('profile.passkey', '/profile/passkeys', 'POST', key);
+        }
+        u.reload({ message: i18n.ts(this.passkeyID ? 'globals.messages.deleted' : 'globals.messages.created', { name: this.passkeyName }) });
+      } catch (e) {
+        // api() already displays server errors.
+        if ((e instanceof DOMException || e instanceof TypeError) && e.name !== 'NotAllowedError') {
+          u.toast(i18n.t(e.name === 'InvalidStateError' ? 'users.passkeyExists' : 'users.passkeyError'), 'danger');
+        }
+      } finally {
+        this.passkeyBusy = false;
+      }
+    },
+
     // TOTP enable flow.
     showTotpSetup: false,
     totpQR: null,

@@ -250,6 +250,14 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.GET("/api/profile", a.GetUserProfile)
 		g.PUT("/api/profile", a.UpdateUserProfile)
 		g.POST("/api/profile/email", a.RequestEmailChange)
+
+		// Passkey / WebAuthn.
+		if a.passkeys != nil {
+			g.POST("/api/profile/passkeys/begin", a.BeginPasskeyRegistration)
+			g.POST("/api/profile/passkeys", a.CreatePasskey)
+			g.DELETE("/api/profile/passkeys/:id", hasID(a.DeletePasskey))
+		}
+
 		g.GET("/api/users", pm(a.GetUsers, auth.PermUsersGet))
 		g.GET("/api/users/:id", pm(hasID(a.GetUser), auth.PermUsersGet))
 		g.POST("/api/users", pm(a.CreateUser, auth.PermUsersManage))
@@ -305,6 +313,9 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.GET(path.Join(uriAdmin, "/reset"), a.adminPage(a.ResetPage))
 		g.POST(path.Join(uriAdmin, "/reset"), a.adminPage(a.ResetPage))
 
+		if a.passkeys != nil {
+			g.POST("/auth/passkey", a.BeginPasskeyLogin)
+		}
 		if a.cfg.Security.OIDC.Enabled {
 			g.POST("/auth/oidc", a.OIDCLogin)
 			g.GET("/auth/oidc", a.OIDCFinish)

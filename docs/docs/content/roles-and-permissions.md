@@ -1,4 +1,4 @@
-listmonk supports (>= v4.0.0) creating system users with granular permissions to various features, including list-specific permissions. Users can login with a username and password, or via an OIDC (OpenID Connect) handshake if an auth provider is connected. Various permissions can be grouped into "user roles", which can be assigned to users. List-specific permissions can be grouped into "list roles".
+listmonk supports (>= v4.0.0) creating system users with granular permissions to various features, including list-specific permissions. Users can sign in with a username and password, a passkey, or OIDC (OpenID Connect) if an auth provider is connected. Various permissions can be grouped into "user roles", which can be assigned to users. List-specific permissions can be grouped into "list roles".
 
 ## User roles
 
@@ -39,9 +39,15 @@ A user role is a collection of user related permissions. User roles are attached
 
 A list role is a collection of permissions assigned per list. Each list can be assigned a view (read) or manage (update) permission. List roles are attached to user accounts. Only the lists defined in a list role are accessible by the user, be it on the admin UI or via API calls. Do note that the `lists:get_all` and `lists:manage_all` permissions in user roles override all per-list permissions.
 
+## Passkeys
+
+Passkey login is enabled by default under `Settings -> Security`. It requires the instance to be running on either `localhost` or an `https` URL.
+
+Users can enrol multiple passkeys on their account. A passkey login skips TOTP even when its enabled as passkeys satisfy 2FA requirements.
+
 ## API users
 
-A user account can be of two types, a regular user or an API user. API users are meant for interacting with the listmonk APIs programmatically. Unlike regular user accounts that have custom passwords or OIDC for authentication, API users get an automatically generated secret token.
+A user account can be of two types, a regular user or an API user. API users are meant for interacting with the listmonk APIs programmatically. API users get an automatically generated secret token.
 
 ## `subscribers:sql_query`
 

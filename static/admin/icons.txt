@@ -28,6 +28,7 @@ grid
 help-circle
 image
 info
+key
 link-2
 list
 log-out

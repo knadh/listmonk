@@ -2,10 +2,13 @@ package core
 
 import (
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"strconv"
 
+	"github.com/go-webauthn/webauthn/protocol"
+	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/knadh/listmonk/internal/auth"
 	"github.com/knadh/listmonk/internal/utils"
 	"github.com/knadh/listmonk/models"
@@ -268,4 +271,91 @@ func (c *Core) setupUserFields(users []auth.User) []auth.User {
 	}
 
 	return users
+}
+
+// GetPasskeys returns the user's passkeys.
+func (c *Core) GetPasskeys(userID int) ([]auth.Passkey, error) {
+	var out []auth.Passkey
+	if err := c.q.GetPasskeys.Select(&out, userID); err != nil {
+		return nil, echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorFetching", "name", "{users.passkeys}", "error", pqErrMsg(err)))
+	}
+
+	return out, nil
+}
+
+// CreatePasskey adds a verified credential to a user's profile.
+func (c *Core) CreatePasskey(userID int, name string, key *webauthn.Credential) error {
+	b, err := json.Marshal(key)
+	if err != nil {
+		return err
+	}
+
+	res, err := c.q.CreatePasskey.Exec(userID, name, b)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorCreating", "name", "{users.passkeys}", "error", pqErrMsg(err)))
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return echo.NewHTTPError(http.StatusConflict, c.i18n.T("users.passkeyExists"))
+	}
+
+	return nil
+}
+
+// DeletePasskey removes a passkey from the given user.
+func (c *Core) DeletePasskey(userID, pkId int) error {
+	res, err := c.q.DeletePasskey.Exec(userID, pkId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorDeleting", "name", "{users.passkeys}", "error", pqErrMsg(err)))
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return echo.NewHTTPError(http.StatusNotFound, c.i18n.T("users.invalidRequest"))
+	}
+	return nil
+}
+
+// LoginPasskey verifies a discoverable credential and returns its active owner.
+func (c *Core) LoginPasskey(w *webauthn.WebAuthn, sess webauthn.SessionData, assertion *protocol.ParsedCredentialAssertionData) (auth.User, error) {
+	var (
+		out auth.User
+		id  int
+	)
+
+	// Look up only the asserted credential. WebAuthn checks the supplied user
+	// handle against the owner returned by the database.
+	lookup := func(rawID, _ []byte) (webauthn.User, error) {
+		var (
+			u    auth.PasskeyUser
+			cred []byte
+		)
+
+		if err := c.q.GetPasskey.QueryRow(base64.StdEncoding.EncodeToString(rawID)).Scan(&id, &u.ID, &cred); err != nil {
+			return nil, err
+		}
+
+		u.Credentials = make([]webauthn.Credential, 1)
+		return u, json.Unmarshal(cred, &u.Credentials[0])
+	}
+
+	_, key, err := w.ValidatePasskeyLogin(lookup, sess, assertion)
+	if err != nil || key.Authenticator.CloneWarning {
+		return out, echo.NewHTTPError(http.StatusForbidden, c.i18n.T("users.passkeyError"))
+	}
+
+	b, err := json.Marshal(key)
+	if err != nil {
+		return out, err
+	}
+
+	if err := c.q.LoginPasskey.Get(&out, id, b); err != nil {
+		if err != sql.ErrNoRows {
+			c.log.Printf("error logging in with passkey: %v", err)
+		}
+
+		return out, echo.NewHTTPError(http.StatusForbidden, c.i18n.T("users.passkeyError"))
+	}
+
+	return out, nil
 }

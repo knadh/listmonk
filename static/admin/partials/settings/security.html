@@ -1,11 +1,16 @@
 {{ define "settings-security" -}}
 {{- $d := .Data -}}
 <div class="settings-items">
-	<fieldset class="card" data-keywords="login session duration expiry timeout">
+	<fieldset class="card" data-keywords="login session duration expiry timeout passkey webauthn">
 		<legend>{{ .L.T "globals.buttons.login" }}</legend>
 		<label data-field>
 			{{ .L.T "globals.fields.sessionDuration" }}
 			<input required placeholder="7d" x-model="form['security.session_duration']" />
+		</label>
+		<label data-field>
+			<input type="checkbox" role="switch" x-model="form['security.enable_passkey']" />
+			{{ .L.T "settings.security.enablePasskey" }}
+			<small data-hint>{{ .L.T "settings.security.passkeyHelp" }}</small>
 		</label>
 	</fieldset>
 

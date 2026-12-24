@@ -96,6 +96,8 @@ settings.smtp.testEnterEmail
 globals.messages.invalidValue
 globals.messages.invalidFields
 globals.fields.password
+users.passkeyError
+users.passkeyExists
 users.twoFAEnabled
 
 # Dynamic campaign status messages.

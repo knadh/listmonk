@@ -68,6 +68,119 @@
 			</fieldset>
 		</form>
 		{{- end }}
+
+		{{- if $d.PasskeyEnabled }}
+		<fieldset class="card">
+			<legend>{{ .L.T "users.passkeys" }} ({{ len $d.Passkeys }})</legend>
+			<div class="hstack justify-between gap-3">
+				<span>{{ .L.T "users.passkeysHelp" }}</span>
+				<button type="button" class="outline" x-show="passkeySupported" x-cloak @click="openPasskey()">{{ Icon "plus" }} {{ .L.T "globals.buttons.add" }}</button>
+			</div>
+			<small data-hint x-show="!passkeySupported" x-cloak>{{ .L.T "users.passkeyUnavailable" }}</small>
+			{{- range $d.Passkeys }}
+			<hr />
+			<div class="hstack justify-between gap-3">
+				<div class="hstack gap-2">
+					{{ Icon "key" }} <strong>{{ .Name }}</strong>
+					<small class="text-light">{{ NiceDate .CreatedAt }}</small>
+				</div>
+				<button type="button" class="small outline" data-variant="danger" @click="openPasskey({{ .ID }}, $el.dataset.name)" data-name="{{ .Name }}">{{ $.L.T "globals.buttons.remove" }}</button>
+			</div>
+			{{- end }}
+		</fieldset>
+
+		<dialog x-ref="passkeyDialog" @close="passkeyPassword = ''" @cancel="if (passkeyBusy) $event.preventDefault()">
+			<form class="dialog-card content" @submit.prevent="savePasskey">
+				<header class="dialog-head">
+					<h4 class="dialog-title" x-show="!passkeyID">{{ .L.T "globals.buttons.add" }}</h4>
+					<h4 class="dialog-title" x-show="passkeyID">{{ .L.T "users.removePasskey" }}</h4>
+				</header>
+				<section class="dialog-body">
+					<label data-field>
+						{{ .L.T "users.passkeyName" }}
+						<input x-model="passkeyName" :disabled="passkeyID || passkeyBusy" placeholder="{{ .L.T "users.passkeyNameHint" }}" required />
+					</label>
+					<label data-field>
+						{{ .L.T "globals.fields.currentPassword" }}
+						<input type="password" x-model="passkeyPassword" :disabled="passkeyBusy" autocomplete="current-password" required />
+					</label>
+				</section>
+				<footer class="dialog-foot hstack justify-end">
+					<button type="button" class="outline" :disabled="passkeyBusy" @click="$refs.passkeyDialog.close()">{{ .L.T "globals.buttons.cancel" }}</button>
+					<button type="submit" :data-variant="passkeyID ? 'danger' : 'primary'" :disabled="passkeyBusy" :aria-busy="passkeyBusy">
+						<span x-show="!passkeyID">{{ .L.T "globals.buttons.continue" }}</span>
+						<span x-show="passkeyID">{{ .L.T "globals.buttons.remove" }}</span>
+					</button>
+				</footer>
+			</form>
+		</dialog>
+		{{- end }}
+
+		{{- if $u.PasswordLogin }}
+		<fieldset class="card">
+			<legend>{{ .L.T "users.twoFA" }}</legend>
+			{{- if eq $u.TwofaType "totp" }}
+			<div class="hstack justify-between gap-3">
+				<span class="hstack gap-1">{{ Icon "check-circle" }}
+					{{ .L.Ts "users.twoFAEnabledDesc" "type" "TOTP" }}
+					{{- if $d.Passkeys }} &mdash; {{ .L.T "users.twoFAPasskeySkip" }}{{- end }}
+				</span>
+				<input type="checkbox" role="switch" aria-label="{{ .L.T "users.twoFA" }}" :checked="!showDisableTotp" @change="$event.target.checked ? cancelDisableTotp() : (showDisableTotp = true)" />
+			</div>
+
+			<template x-if="showDisableTotp">
+				<form class="mt-5" @submit.prevent="confirmDisableTotp">
+					<label data-field>
+						{{ .L.T "globals.fields.password" }}
+						<input type="password" x-model="disablePassword" minlength="8" autocomplete="current-password" required />
+					</label>
+					<div class="hstack gap-3">
+						<button type="submit" data-variant="danger">{{ .L.T "globals.buttons.disable" }}</button>
+						<button type="button" class="outline" @click="cancelDisableTotp">{{ .L.T "globals.buttons.cancel" }}</button>
+					</div>
+				</form>
+			</template>
+			{{- else }}
+			<div class="hstack justify-between gap-3">
+				<span>{{ .L.T "users.twoFANotEnabled" }}</span>
+				<input type="checkbox" role="switch" aria-label="{{ .L.T "users.twoFA" }}" :checked="showTotpSetup" @change="$event.target.checked ? onEnableTotp() : cancelTotp()" />
+			</div>
+
+			<template x-if="totpQR">
+				<div class="mt-5">
+					<figure class="mb-6">
+						<img class="card" :src="'data:image/png;base64,' + totpQR" alt="QR Code" />
+						<figcaption class="text-light text-8">{{ .L.T "users.totpScanQR" }}</figcaption>
+					</figure>
+
+					<div data-field>
+						{{ .L.T "globals.fields.secretKey" }}
+						<div>
+							<button type="button" class="small" data-variant="secondary" title="{{ .L.T "globals.messages.clickToCopy" }}" aria-label="{{ .L.T "globals.fields.secretKey" }}" @click="copyToClipboard(totpSecret)">
+								<span x-text="totpSecret"></span>
+							</button>
+						</div>
+					</div>
+
+					<form @submit.prevent="confirmTotp">
+						<label data-field>
+							{{ .L.T "users.totpCode" }}
+							<input x-ref="totpCode" x-model="totpCode" maxlength="6" pattern="[0-9]{6}" placeholder="000000" inputmode="numeric" autocomplete="one-time-code" required />
+						</label>
+						<label data-field>
+							{{ .L.T "globals.fields.currentPassword" }}
+							<input type="password" x-model="totpPassword" maxlength="200" autocomplete="current-password" required />
+						</label>
+						<div class="hstack gap-3">
+							<button type="submit" data-variant="primary">{{ .L.T "globals.buttons.enable" }}</button>
+							<button type="button" class="outline" @click="cancelTotp">{{ .L.T "globals.buttons.cancel" }}</button>
+						</div>
+					</form>
+				</div>
+			</template>
+			{{- end }}
+		</fieldset>
+		{{- end }}
 	</div>
 
 	{{- if $u.PasswordLogin }}
@@ -93,80 +206,6 @@
 			</footer>
 		</form>
 	</dialog>
-
-	<section class="twofa-app-section mt-6">
-		{{- if eq $u.TwofaType "totp" }}
-		<div class="card content">
-			<div class="row">
-				<div class="col-10">
-					<h3 class="hstack gap-1">{{ Icon "check-circle" }} {{ .L.T "users.twoFAEnabled" }}</h3>
-				</div>
-				<div class="col-end align-right">
-					<input type="checkbox" role="switch" aria-label="{{ .L.T "users.twoFA" }}" :checked="!showDisableTotp" @change="$event.target.checked ? cancelDisableTotp() : (showDisableTotp = true)" />
-				</div>
-			</div>
-			<p>{{ .L.Ts "users.twoFAEnabledDesc" "type" "TOTP" }}</p>
-
-			<template x-if="showDisableTotp">
-				<form class="disable-totp mt-5" @submit.prevent="confirmDisableTotp">
-					<label data-field>
-						{{ .L.T "globals.fields.password" }}
-						<input type="password" x-model="disablePassword" minlength="8" required />
-					</label>
-					<div class="hstack gap-3">
-						<button type="submit" data-variant="danger">{{ .L.T "globals.buttons.disable" }}</button>
-						<button type="button" class="outline" @click="cancelDisableTotp">{{ .L.T "globals.buttons.cancel" }}</button>
-					</div>
-				</form>
-			</template>
-		</div>
-		{{- else }}
-		<div class="card content">
-			<div class="row mb-4">
-				<div class="col-10">
-					<h3 class="mb-0">{{ .L.T "users.twoFA" }}</h3>
-				</div>
-				<div class="col-end align-right">
-					<input type="checkbox" role="switch" aria-label="{{ .L.T "users.twoFA" }}" :checked="showTotpSetup" @change="$event.target.checked ? onEnableTotp() : cancelTotp()" />
-				</div>
-			</div>
-			<p>{{ .L.T "users.twoFANotEnabled" }}</p>
-
-			<template x-if="totpQR">
-				<div class="qr-app-section totp-setup mt-5">
-					<figure class="mb-6">
-						<img class="card" :src="'data:image/png;base64,' + totpQR" alt="QR Code" />
-						<figcaption class="text-light text-8">{{ .L.T "users.totpScanQR" }}</figcaption>
-					</figure>
-
-					<fieldset>
-						<legend>{{ .L.T "globals.fields.secretKey" }}</legend>
-						<button type="button" class="small" data-variant="secondary" title="{{ .L.T "globals.messages.clickToCopy" }}" aria-label="{{ .L.T "globals.fields.secretKey" }}" @click="copyToClipboard(totpSecret)">
-							<span x-text="totpSecret"></span>
-						</button>
-					</fieldset>
-
-					<form class="mt-5" @submit.prevent="confirmTotp">
-						<fieldset>
-							<legend>{{ .L.T "users.totpCode" }}</legend>
-							<div data-field>
-								<input x-ref="totpCode" x-model="totpCode" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required />
-							</div>
-							<label data-field>
-								{{ .L.T "globals.fields.currentPassword" }}
-								<input type="password" x-model="totpPassword" maxlength="200" autocomplete="current-password" required />
-							</label>
-							<div class="hstack gap-3">
-								<button type="submit" data-variant="primary">{{ .L.T "globals.buttons.enable" }}</button>
-								<button type="button" class="outline" @click="cancelTotp">{{ .L.T "globals.buttons.cancel" }}</button>
-							</div>
-						</fieldset>
-					</form>
-				</div>
-			</template>
-		</div>
-		{{- end }}
-	</section>
 	{{- end }}
 </section>
 

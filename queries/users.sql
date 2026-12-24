@@ -167,3 +167,26 @@ DELETE FROM sessions WHERE data->>'user_id' = $1 AND ($2 = '' OR id != $2);
 -- name: update-user-email
 UPDATE users SET email=$3, updated_at=NOW()
     WHERE id=$1 AND email=$2 AND status='enabled' AND password_login=TRUE AND type='user';
+
+-- name: get-passkeys
+SELECT id, name, created_at, DECODE(credential->>'id', 'base64') AS credential_id
+    FROM user_passkeys WHERE user_id=$1 ORDER BY id;
+
+-- name: get-passkey
+SELECT id, user_id, credential FROM user_passkeys WHERE credential->>'id' = $1;
+
+-- name: create-passkey
+INSERT INTO user_passkeys (user_id, name, credential) VALUES ($1, $2, $3)
+    ON CONFLICT ((credential->>'id')) DO NOTHING;
+
+-- name: delete-passkey
+DELETE FROM user_passkeys WHERE user_id=$1 AND id=$2;
+
+-- name: login-passkey
+-- Save the credential's updated sign count and log its owner in.
+WITH key AS (
+    UPDATE user_passkeys SET credential=$2 WHERE id=$1 RETURNING user_id
+)
+UPDATE users SET loggedin_at = NOW()
+    WHERE id=(SELECT user_id FROM key) AND type='user' AND status='enabled' AND password_login=TRUE
+    RETURNING *;

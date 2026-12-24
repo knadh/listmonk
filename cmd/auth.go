@@ -43,6 +43,7 @@ type loginTpl struct {
 	NextURI          string
 	Nonce            string
 	PasswordEnabled  bool
+	PasskeyEnabled   bool
 	OIDCProvider     string
 	OIDCProviderLogo string
 	Error            string
@@ -116,7 +117,11 @@ func (a *App) LoginPage(c *echo.Context) error {
 	// Process POST login request.
 	var loginErr error
 	if c.Request().Method == http.MethodPost {
-		loginErr = a.doLogin(c)
+		if credential := c.Request().PostFormValue("credential"); a.passkeys != nil && credential != "" {
+			loginErr = a.finishPasskeyLogin(c, credential)
+		} else {
+			loginErr = a.doLogin(c)
+		}
 		if loginErr == nil {
 			return nil
 		}
@@ -217,9 +222,8 @@ func (a *App) Logout(c *echo.Context) error {
 
 // OIDCLogin initializes an OIDC request and redirects to the OIDC provider for login.
 func (a *App) OIDCLogin(c *echo.Context) error {
-	// Verify that the request came from the login page (CSRF).
-	nonce, err := c.Cookie("nonce")
-	if err != nil || nonce.Value == "" || nonce.Value != c.FormValue("nonce") {
+	nonce := loginNonce(c)
+	if nonce == "" {
 		return echo.NewHTTPError(http.StatusUnauthorized, a.i18n.T("users.invalidRequest"))
 	}
 
@@ -230,7 +234,7 @@ func (a *App) OIDCLogin(c *echo.Context) error {
 	}
 
 	// Preparethe OIDC payload to send to the provider.
-	state := oidcState{Nonce: nonce.Value, Next: next}
+	state := oidcState{Nonce: nonce, Next: next}
 
 	b, err := json.Marshal(state)
 	if err != nil {
@@ -238,7 +242,7 @@ func (a *App) OIDCLogin(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, a.i18n.T("globals.messages.internalError"))
 	}
 
-	authURL, codeVerifier := a.auth.GetOIDCAuthURL(base64.URLEncoding.EncodeToString(b), nonce.Value)
+	authURL, codeVerifier := a.auth.GetOIDCAuthURL(base64.URLEncoding.EncodeToString(b), nonce)
 
 	if authURL == "" {
 		return echo.NewHTTPError(http.StatusInternalServerError, a.i18n.T("globals.messages.internalError"))
@@ -449,6 +453,7 @@ func (a *App) renderLoginPage(c *echo.Context, loginErr error) error {
 	out := loginTpl{
 		Title:            a.i18n.T("globals.buttons.login"),
 		PasswordEnabled:  true,
+		PasskeyEnabled:   a.passkeys != nil,
 		OIDCProvider:     oidcProviderName,
 		OIDCProviderLogo: oidcLogo,
 		NextURI:          next,
@@ -466,13 +471,14 @@ func (a *App) renderLoginPage(c *echo.Context, loginErr error) error {
 	// Generate and set a nonce for preventing CSRF requests that will be validated in the subsequent requests.
 	nonce, err := utils.GenerateRandomString(16)
 	if err != nil {
-		a.log.Printf("error generating OIDC nonce: %v", err)
+		a.log.Printf("error generating login nonce: %v", err)
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("globals.messages.internalError"))
 	}
 	c.SetCookie(&http.Cookie{
 		Name:     "nonce",
 		Value:    nonce,
 		HttpOnly: true,
+		Secure:   strings.HasPrefix(a.urlCfg.RootURL, "https://"),
 		Path:     "/",
 		SameSite: http.SameSiteLaxMode,
 	})
@@ -992,4 +998,14 @@ func validateOIDCSettings(set models.Settings, userRoles []auth.Role, listRoles 
 		return fmt.Errorf("OIDC default list role ID %d does not exist", o.DefaultListRoleID.Int)
 	}
 	return validateOIDCRoles(o.Roles, userRoles, listRoles)
+}
+
+// loginNonce verifies that the request really came from the login form.
+func loginNonce(c *echo.Context) string {
+	nonce, err := c.Cookie("nonce")
+	if err != nil || nonce.Value == "" || nonce.Value != c.Request().PostFormValue("nonce") {
+		return ""
+	}
+
+	return nonce.Value
 }

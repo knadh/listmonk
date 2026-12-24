@@ -163,7 +163,9 @@ func (a *App) ViewUser(c *echo.Context) error {
 type profileView struct {
 	adminView
 
-	User auth.User
+	User           auth.User
+	PasskeyEnabled bool
+	Passkeys       []auth.Passkey
 }
 
 // ViewProfile renders the HTML view for the logged in user's profile.
@@ -176,6 +178,16 @@ func (a *App) ViewProfile(c *echo.Context) error {
 	data := profileView{
 		adminView: newAdminView(c, a.i18n.T("globals.terms.profile"), "", "globals.terms.profile"),
 		User:      user,
+	}
+
+	if a.passkeys != nil && canManagePasskeys(c) {
+		keys, err := a.core.GetPasskeys(user.ID)
+		if err != nil {
+			return err
+		}
+
+		data.PasskeyEnabled = true
+		data.Passkeys = keys
 	}
 
 	return c.Render(http.StatusOK, "admin-profile", data)

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openMenu, confirm, resetDB, resetDBBlank } from '../helpers.js';
+import { openMenu, confirm, psql, resetDB, resetDBBlank } from '../helpers.js';
 
 const USERS = '/admin/users';
 const USER_ROLES = '/admin/users/roles';
@@ -73,6 +73,64 @@ test.describe('First-time user setup', () => {
 test.describe('Users, roles & login', () => {
   test.beforeAll(async ({ browser }) => {
     await resetDB(browser);
+  });
+
+  test('adds, uses and revokes a passkey', async ({ page }) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('WebAuthn.enable');
+    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: {
+      protocol: 'ctap2', transport: 'internal', hasResidentKey: true,
+      hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true,
+    } });
+
+    const dialog = page.getByRole('dialog');
+    const name = page.getByText('Work laptop', { exact: true });
+    const keys = '/api/profile/passkeys';
+    const wrongPassword = { data: { name: 'Work laptop', password: 'incorrect' } };
+    expect((await page.request.post(`${keys}/begin`, wrongPassword)).status()).toBe(403);
+    expect((await page.request.post(keys, { data: {} })).status()).toBe(400);
+
+    await page.goto('/admin/user/profile');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await dialog.getByLabel('Passkey name').fill('Work laptop');
+    await dialog.getByLabel('Current password').fill('listmonk');
+    await dialog.getByRole('button', { name: 'Continue' }).click();
+    await expect(name).toBeVisible();
+
+    const begin = await page.request.post(`${keys}/begin`, { data: { name: 'Another', password: 'listmonk' } });
+    const { data } = await begin.json();
+    expect(data.excludeCredentials).toHaveLength(1);
+    expect(data.authenticatorSelection.userVerification).toBe('required');
+    expect(data.authenticatorSelection.residentKey).toBe('required');
+
+    const signIn = async () => {
+      await page.context().clearCookies();
+      await page.goto('/admin/login?next=/admin/user/profile');
+      await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
+    };
+
+    // A user-verified passkey is multi-factor, so TOTP is skipped.
+    psql("UPDATE users SET twofa_type='totp' WHERE username='admin'");
+    const assertion = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/admin/login'));
+    try {
+      await signIn();
+      await page.waitForURL('**/admin/user/profile');
+    } finally {
+      psql("UPDATE users SET twofa_type='none' WHERE username='admin'");
+    }
+    const replay = await page.request.post('/admin/login', {
+      form: Object.fromEntries(new URLSearchParams((await assertion).postData())), maxRedirects: 0,
+    });
+    expect(await replay.text()).toContain('Could not verify the passkey');
+    expect((await page.request.delete(`${keys}/1`, wrongPassword)).status()).toBe(403);
+    expect((await page.request.delete(`${keys}/999`, { data: { password: 'listmonk' } })).status()).toBe(404);
+    await page.getByRole('button', { name: 'Remove' }).click();
+    await dialog.getByLabel('Current password').fill('listmonk');
+    await dialog.getByRole('button', { name: 'Remove' }).click();
+    await expect(name).toHaveCount(0);
+
+    await signIn();
+    await expect(page.getByRole('alert')).toContainText('Could not verify the passkey');
   });
 
   test('adds user roles', async ({ page }) => {

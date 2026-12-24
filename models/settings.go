@@ -79,6 +79,7 @@ type Settings struct {
 		Roles             []OIDCRoleMapping `json:"roles"`
 	} `json:"security.oidc"`
 
+	SecurityEnablePasskey   bool     `json:"security.enable_passkey"`
 	SecuritySessionDuration string   `json:"security.session_duration"`
 	SecurityTrustedURLs     []string `json:"security.trusted_urls"`
 	SecuritySignedLinks     struct {

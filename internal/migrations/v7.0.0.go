@@ -68,6 +68,19 @@ func V7_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger
         INSERT INTO settings (key, value) VALUES ('upload.max_file_size', '25000')
         ON CONFLICT (key) DO NOTHING;
 
+        -- Passkey login.
+        INSERT INTO settings (key, value) VALUES ('security.enable_passkey', 'true')
+        ON CONFLICT (key) DO NOTHING;
+
+        CREATE TABLE IF NOT EXISTS user_passkeys (
+            id          SERIAL PRIMARY KEY,
+            user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            name        TEXT NOT NULL,
+            credential  JSONB NOT NULL,
+            created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_user_passkeys_credential ON user_passkeys ((credential->>'id'));
+
         -- Login session duration.
         INSERT INTO settings (key, value) VALUES ('security.session_duration', '"7d"')
         ON CONFLICT (key) DO NOTHING;
