@@ -771,6 +771,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#audit-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit log
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#api-users" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1497,6 +1508,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#audit-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit log
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#api-users" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1696,6 +1718,10 @@
 <h2 id="passkeys">Passkeys<a class="headerlink" href="#passkeys" title="Permanent link">&para;</a></h2>
 <p>Passkey login is disabled by default. Enable it under <code>Settings -&gt; Security</code> on an instance running on HTTPS or localhost.</p>
 <p>Users with password login enabled on their accounts can register multiple passkeys. Signing in with a passkey skips TOTP because the device already verifies the user.</p>
+<h2 id="audit-log">Audit log<a class="headerlink" href="#audit-log" title="Permanent link">&para;</a></h2>
+<p>Open <code>Settings -&gt; Audit log</code> to see activity across accounts. The audit tab on a user shows actions by that account. An administrator editing another account appears in the administrator's log. Deleting a user preserves their historical ID and username.</p>
+<p>Reserve <code>users:manage</code> for trusted administrators. It allows viewing and clearing individual users' logs. The global log also requires <code>settings:get</code> to view and <code>settings:manage</code> to clear.</p>
+<p>Entries have no automatic expiry. To remove older entries, use <code>DELETE /api/audit?before=2026-01-01T00:00:00Z</code> or <code>DELETE /api/users/{id}/audit?before=2026-01-01T00:00:00Z</code> with an RFC 3339 timestamp. Omitting <code>before</code> clears the entire selected history, including previous clear records. Each clear records the actor, scope and number of entries removed.</p>
 <h2 id="api-users">API users<a class="headerlink" href="#api-users" title="Permanent link">&para;</a></h2>
 <p>A user account can be of two types, a regular user or an API user. API users are meant for interacting with the listmonk APIs programmatically. API users get an automatically generated secret token.</p>
 <h2 id="subscriberssql_query"><code>subscribers:sql_query</code><a class="headerlink" href="#subscriberssql_query" title="Permanent link">&para;</a></h2>
