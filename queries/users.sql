@@ -100,7 +100,7 @@ FROM users
         AND ($2 = '' OR users.status = $2::user_status)
         AND ($3 = 0 OR users.user_role_id = $3)
         AND ($4 = 0 OR users.list_role_id = $4)
-    ORDER BY %order%;
+    ORDER BY %order%, users.id;
 
 -- name: get-user
 WITH sel AS (
