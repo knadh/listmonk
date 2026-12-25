@@ -20,6 +20,7 @@ type sendgridNotif struct {
 	Email                string `json:"email"`
 	Timestamp            int64  `json:"timestamp"`
 	Event                string `json:"event"`
+	Type                 string `json:"type"`
 	BounceClassification string `json:"bounce_classification"`
 
 	// SendGrid flattens all X-headers and adds them to the bounce
@@ -66,8 +67,12 @@ func (s *Sendgrid) ProcessBounce(sig, timestamp string, b []byte) ([]models.Boun
 			continue
 		}
 
+		// "blocked" is a temporary failure that is sent as a "bounce" event.
+		// Classifications are title-cased, eg: "Technical".
 		typ := models.BounceTypeHard
-		if n.BounceClassification == "technical" || n.BounceClassification == "content" {
+		if n.Type == "blocked" ||
+			strings.EqualFold(n.BounceClassification, "technical") ||
+			strings.EqualFold(n.BounceClassification, "content") {
 			typ = models.BounceTypeSoft
 		}
 
