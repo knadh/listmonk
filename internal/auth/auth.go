@@ -433,14 +433,25 @@ func (o *Auth) Perm(next echo.HandlerFunc, perms ...string) echo.HandlerFunc {
 }
 
 // SaveSession creates and sets a session (post successful login/auth).
-func (o *Auth) SaveSession(u User, oidcToken string, c *echo.Context) error {
+func (o *Auth) SaveSession(u User, method, oidcToken string, c *echo.Context) error {
 	sess, err := o.sess.NewSession(c, c)
 	if err != nil {
 		o.log.Printf("error creating login session: %v", err)
 		return echo.NewHTTPError(http.StatusInternalServerError, "error creating session")
 	}
 
-	if err := sess.SetMulti(map[string]any{"user_id": u.ID, "oidc_token": oidcToken}); err != nil {
+	ua := c.Request().UserAgent()
+	os, browser := parseUA(ua)
+	if err := sess.SetMulti(map[string]any{
+		"user_id":     u.ID,
+		"oidc_token":  oidcToken,
+		"method":      method,
+		"ip":          c.RealIP(),
+		"user_agent":  ua,
+		"os":          os,
+		"browser":     browser,
+		"last_active": time.Now(),
+	}); err != nil {
 		o.log.Printf("error setting login session: %v", err)
 		return echo.NewHTTPError(http.StatusInternalServerError, "error creating session")
 	}
@@ -506,7 +517,7 @@ func (o *Auth) validateSession(c *echo.Context) (*simplesessions.Session, User, 
 	}
 
 	// Get the session variables.
-	vars, err := sess.GetMulti("user_id", "oidc_token")
+	vars, err := sess.GetAll()
 	if err != nil {
 		return nil, User{}, echo.NewHTTPError(http.StatusInternalServerError, err.Error())
 	}
@@ -526,6 +537,16 @@ func (o *Auth) validateSession(c *echo.Context) (*simplesessions.Session, User, 
 
 	if err == nil && user.Status != UserStatusEnabled {
 		return nil, User{}, echo.NewHTTPError(http.StatusForbidden, "user is disabled")
+	}
+
+	// Update the session's last active time (once per minute max).
+	if err == nil {
+		last, _ := vars["last_active"].(string)
+		if t, e := time.Parse(time.RFC3339, last); e != nil || time.Since(t) > lastActiveInterval {
+			if e := sess.Set("last_active", time.Now()); e != nil {
+				o.log.Printf("error updating session last active: %v", e)
+			}
+		}
 	}
 
 	return sess, user, err

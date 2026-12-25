@@ -1467,8 +1467,9 @@ func initTplFuncs(i *i18n.I18n, u *UrlConfig) template.FuncMap {
 				return ""
 			}
 
+			// Sub-second durations round to a meaningless "0s".
 			d := t.Sub(f)
-			if d <= 0 {
+			if d < time.Second {
 				return ""
 			}
 

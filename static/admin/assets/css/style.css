@@ -1837,6 +1837,13 @@ section.users {
     }
 }
 
+td.session-device .user-agent {
+    max-width: 40ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Bounces */
 .bounces {
     tr.details td,

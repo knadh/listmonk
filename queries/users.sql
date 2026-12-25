@@ -174,6 +174,23 @@ DELETE FROM sessions WHERE data->>'user_id' = (SELECT id::TEXT FROM changed) AND
 -- name: delete-user-sessions
 DELETE FROM sessions WHERE data->>'user_id' = $1 AND ($2 = '' OR id != $2);
 
+-- name: get-user-sessions
+-- Session IDs are secrets, so only their hashes are returned.
+SELECT ENCODE(SHA256(CONVERT_TO(id, 'UTF8')), 'hex') AS id,
+    COALESCE(data->>'ip', '') AS ip,
+    COALESCE(data->>'user_agent', '') AS user_agent,
+    COALESCE(data->>'os', '') AS os,
+    COALESCE(data->>'browser', '') AS browser,
+    COALESCE(data->>'method', '') AS method,
+    created_at::TIMESTAMPTZ AS created_at,
+    (data->>'last_active')::TIMESTAMPTZ AS last_active
+FROM sessions WHERE data->>'user_id' = $1 AND created_at >= NOW() - INTERVAL '1 second' * $2
+ORDER BY last_active DESC NULLS LAST, created_at DESC;
+
+-- name: delete-user-session
+-- $2 is the hash of the session ID. $3, the current session ID, is never deleted.
+DELETE FROM sessions WHERE data->>'user_id' = $1 AND ENCODE(SHA256(CONVERT_TO(id, 'UTF8')), 'hex') = $2 AND id != $3;
+
 -- name: update-user-email
 UPDATE users SET email=$3, updated_at=NOW()
     WHERE id=$1 AND email=$2 AND status='enabled' AND password_login=TRUE AND type='user';

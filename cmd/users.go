@@ -41,6 +41,14 @@ type emailChange struct {
 	SessionID string
 }
 
+// userSessionsView is the admin page view for a user's login sessions.
+type userSessionsView struct {
+	adminView
+
+	User     auth.User
+	Sessions []auth.Session
+}
+
 // usersView is the admin page view for the users list page.
 type usersView struct {
 	adminView
@@ -111,6 +119,28 @@ func (a *App) ViewUsers(c *echo.Context) error {
 	return c.Render(http.StatusOK, "admin-users", data)
 }
 
+// ViewUserSessions renders user login sessions.
+func (a *App) ViewUserSessions(c *echo.Context) error {
+	user, err := a.core.GetUser(getID(c), "", "")
+	if err != nil {
+		return err
+	}
+	if user.Type == auth.UserTypeAPI {
+		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.invalidRequest"))
+	}
+
+	sessions, err := a.core.GetUserSessions(user.ID, auth.GetSessionID(c))
+	if err != nil {
+		return err
+	}
+
+	return c.Render(http.StatusOK, "admin-user-sessions", userSessionsView{
+		adminView: newAdminView(c, a.i18n.T("users.sessions"), "", "users.users"),
+		User:      user,
+		Sessions:  sessions,
+	})
+}
+
 // ViewUser renders the HTML add/edit form for a user. It handles both the "new user"
 // (no ID) and the "edit user" (ID in the URI) cases.
 func (a *App) ViewUser(c *echo.Context) error {
@@ -168,6 +198,7 @@ type profileView struct {
 	PasskeyEnabled bool
 	Passkeys       []auth.Passkey
 	TwofaMandatory bool
+	Sessions       []auth.Session
 }
 
 // ViewProfile renders the HTML view for the logged in user's profile.
@@ -193,6 +224,14 @@ func (a *App) ViewProfile(c *echo.Context) error {
 
 		data.PasskeyEnabled = true
 		data.Passkeys = keys
+	}
+
+	if user.Type != auth.UserTypeAPI {
+		sessions, err := a.core.GetUserSessions(user.ID, auth.GetSessionID(c))
+		if err != nil {
+			return err
+		}
+		data.Sessions = sessions
 	}
 
 	return c.Render(http.StatusOK, "admin-profile", data)
@@ -418,6 +457,35 @@ func (a *App) DeleteUserSessions(c *echo.Context) error {
 	}
 
 	if err := a.core.DeleteUserSessions(user.ID, auth.GetSessionID(c)); err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, okResp{true})
+}
+
+// DeleteUserSession destroys a single login session of a user.
+func (a *App) DeleteUserSession(c *echo.Context) error {
+	if err := a.core.DeleteUserSession(getID(c), c.Param("session"), auth.GetSessionID(c)); err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, okResp{true})
+}
+
+// DeleteProfileSessions deletes all of a user's own sessions. The current session is retained.
+func (a *App) DeleteProfileSessions(c *echo.Context) error {
+	user := auth.GetUser(c)
+	if err := a.core.DeleteUserSessions(user.ID, auth.GetSessionID(c)); err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, okResp{true})
+}
+
+// DeleteProfileSession deletes one of a user's own sessions. The current session is retained.
+func (a *App) DeleteProfileSession(c *echo.Context) error {
+	user := auth.GetUser(c)
+	if err := a.core.DeleteUserSession(user.ID, c.Param("session"), auth.GetSessionID(c)); err != nil {
 		return err
 	}
 

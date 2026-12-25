@@ -148,6 +148,8 @@ type Queries struct {
 	GetAPITokens       *sqlx.Stmt `query:"get-api-tokens"`
 	LoginUser          *sqlx.Stmt `query:"login-user"`
 	DeleteUserSessions *sqlx.Stmt `query:"delete-user-sessions"`
+	GetUserSessions    *sqlx.Stmt `query:"get-user-sessions"`
+	DeleteUserSession  *sqlx.Stmt `query:"delete-user-session"`
 
 	GetPasskeys   *sqlx.Stmt `query:"get-passkeys"`
 	GetPasskey    *sqlx.Stmt `query:"get-passkey"`

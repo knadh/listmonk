@@ -114,6 +114,7 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.GET(path.Join(uriAdmin, "/users/roles/lists/:id"), a.adminPage(pm(hasID(a.ViewListRole), auth.PermRolesGet)))
 		g.GET(path.Join(uriAdmin, "/users/roles/:id"), a.adminPage(pm(hasID(a.ViewUserRole), auth.PermRolesGet)))
 		g.GET(path.Join(uriAdmin, "/users/:id"), a.adminPage(pm(hasID(a.ViewUser), auth.PermUsersGet)))
+		g.GET(path.Join(uriAdmin, "/users/:id/sessions"), a.adminPage(pm(hasID(a.ViewUserSessions), auth.PermUsersManage)))
 		g.GET(uriProfile, a.adminPage(a.ViewProfile))
 
 		// Settings.
@@ -257,6 +258,8 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.GET("/api/profile", a.GetUserProfile)
 		g.PUT("/api/profile", a.UpdateUserProfile)
 		g.POST("/api/profile/email", a.RequestEmailChange)
+		g.DELETE("/api/profile/sessions", a.DeleteProfileSessions)
+		g.DELETE("/api/profile/sessions/:session", a.DeleteProfileSession)
 
 		// Passkey / WebAuthn.
 		if a.passkeys != nil {
@@ -273,6 +276,7 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.DELETE("/api/users", pm(a.DeleteUsers, auth.PermUsersManage))
 		g.DELETE("/api/users/:id", pm(hasID(a.DeleteUser), auth.PermUsersManage))
 		g.DELETE("/api/users/:id/sessions", pm(hasID(a.DeleteUserSessions), auth.PermUsersManage))
+		g.DELETE("/api/users/:id/sessions/:session", pm(hasID(a.DeleteUserSession), auth.PermUsersManage))
 		g.DELETE("/api/users/:id/totp", pm(hasID(a.RemoveUserTOTP), auth.PermUsersManage))
 		g.POST("/api/logout", a.Logout)
 

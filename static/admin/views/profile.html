@@ -183,6 +183,16 @@
 			</template>
 		</fieldset>
 		{{- end }}
+
+		{{- if and (ne $u.Type "api") (not $d.TwofaRequired) }}
+		<div class="card float has-table" data-testid="profile-sessions" x-data="sessionsView('/profile/sessions')">
+			<div class="hstack justify-between">
+				<h5 class="title">{{ .L.T "users.sessions" }} ({{ len $d.Sessions }})</h5>
+				{{ template "sessions-clear" dict "Root" . "Sessions" $d.Sessions "Class" "small" }}
+			</div>
+			{{ template "sessions-table" dict "Root" . "Sessions" $d.Sessions }}
+		</div>
+		{{- end }}
 	</div>
 
 	{{- if and $u.PasswordLogin (not $d.TwofaRequired) }}

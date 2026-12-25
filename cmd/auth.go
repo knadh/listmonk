@@ -381,7 +381,7 @@ func (a *App) OIDCFinish(c *echo.Context) error {
 	}
 
 	// Set the session in the DB and cookie.
-	if err := a.auth.SaveSession(user, oidcToken, c); err != nil {
+	if err := a.auth.SaveSession(user, auth.LoginOIDC, oidcToken, c); err != nil {
 		return a.renderLoginPage(c, err)
 	}
 
@@ -674,7 +674,7 @@ func (a *App) finishPasswordLogin(c *echo.Context, user auth.User, next string) 
 	}
 
 	// Set the session in the DB and cookie.
-	if err := a.auth.SaveSession(user, "", c); err != nil {
+	if err := a.auth.SaveSession(user, auth.LoginPassword, "", c); err != nil {
 		return err
 	}
 
@@ -741,7 +741,7 @@ func (a *App) doFirstTimeSetup(c *echo.Context) error {
 	}
 
 	// Set the session in the DB and cookie.
-	if err := a.auth.SaveSession(user, "", c); err != nil {
+	if err := a.auth.SaveSession(user, auth.LoginPassword, "", c); err != nil {
 		return err
 	}
 
@@ -912,7 +912,7 @@ func (a *App) doTwofaVerify(c *echo.Context, token string, userID int, next stri
 		return c.Redirect(http.StatusFound, uriAdmin)
 	}
 
-	if err := a.auth.SaveSession(user, "", c); err != nil {
+	if err := a.auth.SaveSession(user, auth.LoginTOTP, "", c); err != nil {
 		return err
 	}
 

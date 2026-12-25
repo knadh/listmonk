@@ -205,7 +205,7 @@ func (a *App) finishPasskeyLogin(c *echo.Context, credential string) error {
 
 	// The passkey was verified with a biometric or PIN (UserVerification is mandatory).
 	// Skip TOTP even if it's enabled as that satisfies the 2FA requirement.
-	if err := a.auth.SaveSession(user, "", c); err != nil {
+	if err := a.auth.SaveSession(user, auth.LoginPasskey, "", c); err != nil {
 		return err
 	}
 

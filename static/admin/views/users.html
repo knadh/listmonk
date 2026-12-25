@@ -66,8 +66,8 @@
 						</th>
 						<th>{{ .L.T "globals.terms.roles" }}</th>
 						<th>{{ $d.Page.SortLink $base "twofa_type" (.L.T "users.totp") }}</th>
-						<th>{{ $d.Page.SortLink $base "num_passkeys" (.L.T "users.passkeys") }}</th>
-						<th>{{ $d.Page.SortLink $base "num_sessions" (.L.T "users.sessions") }}</th>
+						<th class="align-center">{{ $d.Page.SortLink $base "num_passkeys" (.L.T "users.passkeys") }}</th>
+						<th class="align-center">{{ $d.Page.SortLink $base "num_sessions" (.L.T "users.sessions") }}</th>
 						<th>{{ $d.Page.SortLink $base "created_at" (.L.T "globals.fields.createdAt") }}</th>
 						<th>{{ $d.Page.SortLink $base "updated_at" (.L.T "globals.fields.updatedAt") }}</th>
 						<th>{{ $d.Page.SortLink $base "loggedin_at" (.L.T "globals.fields.lastLogin") }}</th>
@@ -112,15 +112,17 @@
 							</td>
 							{{- if eq .Type "api" }}
 								<td data-label="{{ $.L.T "users.totp" }}"><span class="text-light">&mdash;</span></td>
-								<td data-label="{{ $.L.T "users.passkeys" }}"><span class="text-light">&mdash;</span></td>
-								<td data-label="{{ $.L.T "users.sessions" }}"><span class="text-light">&mdash;</span></td>
+								<td class="align-center" data-label="{{ $.L.T "users.passkeys" }}"><span class="text-light">&mdash;</span></td>
+								<td class="align-center" data-label="{{ $.L.T "users.sessions" }}"><span class="text-light">&mdash;</span></td>
 							{{- else }}
 								<td data-label="{{ $.L.T "users.totp" }}">
 									{{- if eq .TwofaType "totp" }}{{ Badge (list (Dot) ($.L.T "globals.terms.enabled")) "enum status-enabled" }}
 									{{- else }}<span class="text-light">{{ $.L.T "globals.terms.disabled" }}</span>{{ end -}}
 								</td>
-								<td data-label="{{ $.L.T "users.passkeys" }}"{{ if eq .NumPasskeys 0 }} class="text-light"{{ end }}>{{ .NumPasskeys }}</td>
-								<td data-label="{{ $.L.T "users.sessions" }}"{{ if eq .NumSessions 0 }} class="text-light"{{ end }}>{{ .NumSessions }}</td>
+								<td class="align-center{{ if eq .NumPasskeys 0 }} text-light{{ end }}" data-label="{{ $.L.T "users.passkeys" }}">{{ .NumPasskeys }}</td>
+								<td class="align-center{{ if eq .NumSessions 0 }} text-light{{ end }}" data-label="{{ $.L.T "users.sessions" }}">
+									{{- if and (gt .NumSessions 0) ($d.Can "users:manage") }}<a href="{{ URI "/admin/users" }}/{{ .ID }}/sessions">{{ .NumSessions }}</a>{{ else }}{{ .NumSessions }}{{ end -}}
+								</td>
 							{{- end }}
 							<td class="date-stack" data-label="{{ $.L.T "globals.fields.createdAt" }}"><span title="{{ NiceDate .CreatedAt true }}">{{ NiceDate .CreatedAt }}</span></td>
 							<td class="date-stack" data-label="{{ $.L.T "globals.fields.updatedAt" }}"><span title="{{ NiceDate .UpdatedAt true }}">{{ NiceDate .UpdatedAt }}</span></td>
@@ -138,7 +140,7 @@
 												<button type="button" role="menuitem" class="ghost" data-testid="btn-remove-totp" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'totp')">{{ Icon "key" }} {{ $.L.T "users.removeTotp" }}</button>
 											{{- end }}
 											{{- if and (ne .Type "api") (gt .NumSessions (ternary 1 0 $self)) }}
-												<button type="button" role="menuitem" class="ghost" data-testid="btn-clear-sessions" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'sessions')">{{ Icon "log-out" }} {{ $.L.T "users.clearSessions" }}</button>
+												<button type="button" role="menuitem" class="ghost" data-testid="btn-clear-sessions" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'sessions')">{{ Icon "log-out" }} {{ $.L.Tc "users.clearSessions" 2 }}</button>
 											{{- end }}
 											<button type="button" role="menuitem" class="ghost" data-variant="danger" data-testid="btn-delete" :disabled="isLoading('users')" @click.prevent="onDeleteUser({{ .ID }}, {{ ToJSON .Name }})">{{ Icon "trash-2" }} {{ $.L.T "globals.buttons.delete" }}</button>
 										</menu>

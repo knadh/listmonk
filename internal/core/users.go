@@ -1,8 +1,10 @@
 package core
 
 import (
+	"crypto/sha256"
 	"database/sql"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -171,6 +173,34 @@ func (c *Core) SetTwoFA(id int, twofaType, twofaKey, excludeID string) error {
 			c.i18n.Ts("globals.messages.errorUpdating", "name", "{globals.terms.user}", "error", pqErrMsg(err)))
 	}
 
+	return nil
+}
+
+// GetUserSessions returns the active login sessions for a user.
+func (c *Core) GetUserSessions(userID int, currentID string) ([]auth.Session, error) {
+	out := []auth.Session{}
+	if err := c.q.GetUserSessions.Select(&out, strconv.Itoa(userID), c.consts.SessionDuration.Seconds()); err != nil {
+		return nil, echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorFetching", "name", "{users.sessions}", "error", pqErrMsg(err)))
+	}
+
+	var (
+		sum = sha256.Sum256([]byte(currentID))
+		cur = hex.EncodeToString(sum[:])
+	)
+	for n := range out {
+		out[n].IsCurrent = out[n].ID == cur
+	}
+
+	return out, nil
+}
+
+// DeleteUserSession deletes a user's session except for current session.
+func (c *Core) DeleteUserSession(userID int, hash, excludeID string) error {
+	if _, err := c.q.DeleteUserSession.Exec(strconv.Itoa(userID), hash, excludeID); err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorDeleting", "name", "{users.sessions}", "error", pqErrMsg(err)))
+	}
 	return nil
 }
 

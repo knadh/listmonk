@@ -629,6 +629,58 @@ test.describe('User sessions and TOTP', () => {
     await other.close();
   });
 
+  test('lists sessions with login details and clears a single session', async ({ page, browser }) => {
+    const other = await browser.newPage();
+    await login(other, 'admin', 'listmonk');
+    await page.goto(USERS);
+    await userRow(page, 'admin').locator('[data-label="Sessions"] a').click();
+    await expect(page.locator('h1.page-title')).toHaveText('admin / Sessions (2)');
+    const rows = page.getByTestId('session-row');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first().locator('[data-label="Login method"]')).toHaveText('Password');
+    await expect(rows.first().locator('[data-label="IP address"]')).not.toHaveText('—');
+
+    // The current session can't be cleared.
+    const current = rows.filter({ hasText: 'Current session' });
+    await expect(current.getByTestId('btn-clear-session')).toHaveCount(0);
+
+    const row = rows.filter({ hasNotText: 'Current session' });
+    await openMenu(row);
+    await row.getByTestId('btn-clear-session').click();
+    await confirm(page);
+    await expect(rows).toHaveCount(1);
+    expect((await other.request.get('/api/profile')).status()).toBe(403);
+    await other.close();
+  });
+
+  test('lists and clears own sessions on the profile', async ({ page, browser }) => {
+    const other = await browser.newPage();
+    await login(other, 'admin', 'listmonk');
+    await page.goto('/admin/user/profile');
+    const rows = page.getByTestId('profile-sessions').getByTestId('session-row');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: 'Current session' }).getByTestId('btn-clear-session')).toHaveCount(0);
+
+    const row = rows.filter({ hasNotText: 'Current session' });
+    await openMenu(row);
+    await row.getByTestId('btn-clear-session').click();
+    await confirm(page);
+    await expect(rows).toHaveCount(1);
+    expect((await other.request.get('/api/profile')).status()).toBe(403);
+    await expect(page.getByTestId('btn-clear-sessions')).toHaveCount(0);
+
+    // Clear all sessions except the current one.
+    await login(other, 'admin', 'listmonk');
+    await page.reload();
+    await expect(rows).toHaveCount(2);
+    await page.getByTestId('btn-clear-sessions').click();
+    await confirm(page);
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('Current session');
+    expect((await other.request.get('/api/profile')).status()).toBe(403);
+    await other.close();
+  });
+
   test('restricts session clearing and TOTP removal to managers', async ({ page, browser }) => {
     psql(`INSERT INTO roles (name, permissions) VALUES ('Reader', '{users:get,lists:get_all}');
           INSERT INTO users (username, name, email, password_login, password, user_role_id, status)
