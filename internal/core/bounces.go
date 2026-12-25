@@ -91,26 +91,29 @@ func (c *Core) RecordBounce(b models.Bounce) error {
 }
 
 // BlocklistBouncedSubscribers blocklists subscribers matching bounce IDs or filters.
-func (c *Core) BlocklistBouncedSubscribers(ids []int, campID int, source, typ string, allLists bool, listIDs []int) error {
-	if _, err := c.q.BlocklistBouncedSubscribers.Exec(pq.Array(ids), campID, source, typ, allLists, pq.Array(listIDs)); err != nil {
+func (c *Core) BlocklistBouncedSubscribers(ids []int, campID int, source, typ string, allLists bool, listIDs []int) (int64, error) {
+	res, err := c.q.BlocklistBouncedSubscribers.Exec(pq.Array(ids), campID, source, typ, allLists, pq.Array(listIDs))
+	if err != nil {
 		c.log.Printf("error blocklisting bounced subscribers: %v", err)
-		return echo.NewHTTPError(http.StatusInternalServerError, c.i18n.Ts("subscribers.errorBlocklisting", "error", err.Error()))
+		return 0, echo.NewHTTPError(http.StatusInternalServerError, c.i18n.Ts("subscribers.errorBlocklisting", "error", err.Error()))
 	}
 
-	return nil
+	return res.RowsAffected()
 }
 
 // DeleteBounce deletes a bounce record.
 func (c *Core) DeleteBounce(id int, allLists bool, listIDs []int) error {
-	return c.DeleteBounces([]int{id}, false, 0, "", "", allLists, listIDs)
+	_, err := c.DeleteBounces([]int{id}, false, 0, "", "", allLists, listIDs)
+	return err
 }
 
 // DeleteBounces deletes bounce records by IDs or filters.
-func (c *Core) DeleteBounces(ids []int, all bool, campID int, source, typ string, allLists bool, listIDs []int) error {
-	if _, err := c.q.DeleteBounces.Exec(pq.Array(ids), all, campID, source, typ, allLists, pq.Array(listIDs)); err != nil {
+func (c *Core) DeleteBounces(ids []int, all bool, campID int, source, typ string, allLists bool, listIDs []int) (int64, error) {
+	res, err := c.q.DeleteBounces.Exec(pq.Array(ids), all, campID, source, typ, allLists, pq.Array(listIDs))
+	if err != nil {
 		c.log.Printf("error deleting lists: %v", err)
-		return echo.NewHTTPError(http.StatusInternalServerError,
+		return 0, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorDeleting", "name", "{globals.terms.list}", "error", pqErrMsg(err)))
 	}
-	return nil
+	return res.RowsAffected()
 }

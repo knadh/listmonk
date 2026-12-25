@@ -142,6 +142,26 @@ func V7_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger
 		return err
 	}
 
+	// User audit log.
+	if _, err := db.Exec(`
+        CREATE TABLE IF NOT EXISTS user_log (
+            id          BIGSERIAL PRIMARY KEY,
+            user_id     INTEGER NULL,
+            username    TEXT NOT NULL DEFAULT '',
+            event       TEXT NOT NULL,
+            ip          TEXT NOT NULL DEFAULT '',
+            user_agent  TEXT NOT NULL DEFAULT '',
+            meta        JSONB NOT NULL DEFAULT '{}',
+            created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        -- Keep historical actor IDs even when the acting account deletes itself.
+        ALTER TABLE user_log DROP CONSTRAINT IF EXISTS user_log_user_id_fkey;
+        CREATE INDEX IF NOT EXISTS idx_user_log_user_id ON user_log (user_id);
+        CREATE INDEX IF NOT EXISTS idx_user_log_event ON user_log (event);
+	`); err != nil {
+		return err
+	}
+
 	// Media tags field.
 	if _, err := db.Exec(`
         ALTER TABLE media ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}';

@@ -498,29 +498,31 @@ func (c *Core) UpdateSubscriberWithLists(id int, sub models.Subscriber, listIDs 
 }
 
 // BlocklistSubscribers blocklists the given list of subscribers.
-func (c *Core) BlocklistSubscribers(subIDs []int) error {
-	if _, err := c.q.BlocklistSubscribers.Exec(pq.Array(subIDs)); err != nil {
+func (c *Core) BlocklistSubscribers(subIDs []int) (int64, error) {
+	res, err := c.q.BlocklistSubscribers.Exec(pq.Array(subIDs))
+	if err != nil {
 		c.log.Printf("error blocklisting subscribers: %v", err)
-		return echo.NewHTTPError(http.StatusInternalServerError,
+		return 0, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("subscribers.errorBlocklisting", "error", err.Error()))
 	}
 
-	return nil
+	return res.RowsAffected()
 }
 
 // BlocklistSubscribersByQuery blocklists the given list of subscribers.
-func (c *Core) BlocklistSubscribersByQuery(searchStr, queryExp string, listIDs []int, subStatus, subscriberStatus string, permittedListIDs []int) error {
-	if err := c.execSubQueryTpl(searchStr, sanitizeSQLExp(queryExp), c.q.BlocklistSubscribersByQuery, listIDs, subStatus, subscriberStatus, pq.Array(permittedListIDs)); err != nil {
+func (c *Core) BlocklistSubscribersByQuery(searchStr, queryExp string, listIDs []int, subStatus, subscriberStatus string, permittedListIDs []int) (int64, error) {
+	n, err := c.execSubQueryTpl(searchStr, sanitizeSQLExp(queryExp), c.q.BlocklistSubscribersByQuery, listIDs, subStatus, subscriberStatus, pq.Array(permittedListIDs))
+	if err != nil {
 		c.log.Printf("error blocklisting subscribers: %v", err)
-		return echo.NewHTTPError(http.StatusInternalServerError,
+		return 0, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("subscribers.errorBlocklisting", "error", pqErrMsg(err)))
 	}
 
-	return nil
+	return n, nil
 }
 
 // DeleteSubscribers deletes the given list of subscribers.
-func (c *Core) DeleteSubscribers(subIDs []int, subUUIDs []string) error {
+func (c *Core) DeleteSubscribers(subIDs []int, subUUIDs []string) (int64, error) {
 	if subIDs == nil {
 		subIDs = []int{}
 	}
@@ -528,25 +530,26 @@ func (c *Core) DeleteSubscribers(subIDs []int, subUUIDs []string) error {
 		subUUIDs = []string{}
 	}
 
-	if _, err := c.q.DeleteSubscribers.Exec(pq.Array(subIDs), pq.Array(subUUIDs)); err != nil {
+	res, err := c.q.DeleteSubscribers.Exec(pq.Array(subIDs), pq.Array(subUUIDs))
+	if err != nil {
 		c.log.Printf("error deleting subscribers: %v", err)
-		return echo.NewHTTPError(http.StatusInternalServerError,
+		return 0, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorDeleting", "name", "{globals.terms.subscribers}", "error", pqErrMsg(err)))
 	}
 
-	return nil
+	return res.RowsAffected()
 }
 
 // DeleteSubscribersByQuery deletes subscribers by a given arbitrary query expression.
-func (c *Core) DeleteSubscribersByQuery(searchStr, queryExp string, listIDs []int, subStatus, subscriberStatus string, permittedListIDs []int) error {
-	err := c.execSubQueryTpl(searchStr, sanitizeSQLExp(queryExp), c.q.DeleteSubscribersByQuery, listIDs, subStatus, subscriberStatus, pq.Array(permittedListIDs))
+func (c *Core) DeleteSubscribersByQuery(searchStr, queryExp string, listIDs []int, subStatus, subscriberStatus string, permittedListIDs []int) (int64, error) {
+	n, err := c.execSubQueryTpl(searchStr, sanitizeSQLExp(queryExp), c.q.DeleteSubscribersByQuery, listIDs, subStatus, subscriberStatus, pq.Array(permittedListIDs))
 	if err != nil {
 		c.log.Printf("error deleting subscribers: %v", err)
-		return echo.NewHTTPError(http.StatusInternalServerError,
+		return 0, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorDeleting", "name", "{globals.terms.subscribers}", "error", pqErrMsg(err)))
 	}
 
-	return err
+	return n, nil
 }
 
 // UnsubscribeByCampaign unsubscribes a given subscriber from lists in a given campaign.
@@ -756,7 +759,7 @@ func (c *Core) querySubscriberIDs(searchStr, queryExp string, listIDs []int, sub
 // execSubQueryTpl takes an arbitrary WHERE expressions and a subscriber
 // query template that depends on the filter (eg: delete by query, blocklist by query etc.)
 // combines and executes them.
-func (c *Core) execSubQueryTpl(searchStr, queryExp, baseQueryTpl string, listIDs []int, subStatus, subscriberStatus string, args ...any) error {
+func (c *Core) execSubQueryTpl(searchStr, queryExp, baseQueryTpl string, listIDs []int, subStatus, subscriberStatus string, args ...any) (int64, error) {
 	queryExp, subStatus = models.ApplyOrphanFilter(queryExp, subStatus)
 
 	if len(listIDs) == 0 {
@@ -765,10 +768,10 @@ func (c *Core) execSubQueryTpl(searchStr, queryExp, baseQueryTpl string, listIDs
 
 	ids, err := c.querySubscriberIDs(searchStr, queryExp, listIDs, subStatus, subscriberStatus)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	if len(ids) == 0 {
-		return nil
+		return 0, nil
 	}
 
 	// Never interpolate the user expression into a writable statement.
@@ -776,11 +779,12 @@ func (c *Core) execSubQueryTpl(searchStr, queryExp, baseQueryTpl string, listIDs
 	a := append([]any{pq.Array(ids)}, args...)
 
 	// Execute the query on the DB.
-	if _, err := c.db.Exec(stmt, a...); err != nil {
-		return err
+	res, err := c.db.Exec(stmt, a...)
+	if err != nil {
+		return 0, err
 	}
 
-	return nil
+	return res.RowsAffected()
 }
 
 // sendOptinConfirmation throttles opt-in mails sent on public subscriptions.

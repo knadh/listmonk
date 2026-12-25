@@ -213,14 +213,21 @@ func (a *App) TwofaPage(c *echo.Context) error {
 
 // Logout logs a user out.
 func (a *App) Logout(c *echo.Context) error {
-	sess := c.Get(auth.SessionKey).(*simplesessions.Session)
+	sess, ok := c.Get(auth.SessionKey).(*simplesessions.Session)
+	if !ok {
+		return auth.ErrPermDenied
+	}
+
 	token, err := sess.String(sess.Get("oidc_token"))
 	if err != nil {
 		a.log.Printf("error reading OIDC session token: %v", err)
 	}
 
 	// Delete the session from the DB and cookie.
-	_ = sess.Destroy()
+	if err := sess.Destroy(); err != nil {
+		return err
+	}
+	a.audit(c, "auth.logout", nil)
 
 	// There might be an OIDC logout URL to redirect to.
 	var logoutURL string
@@ -348,6 +355,7 @@ func (a *App) OIDCFinish(c *echo.Context) error {
 				return a.renderLoginPage(c, err)
 			}
 			user = u
+			a.auditUser(c, user, "user.created", userLogMeta(user))
 			userErr = nil
 		} else {
 			return a.renderLoginPage(c, userErr)
@@ -362,6 +370,7 @@ func (a *App) OIDCFinish(c *echo.Context) error {
 	// Sync the roles from claims.
 	if a.cfg.Security.OIDC.AutoSyncRoles {
 		userRoleID, listRoleID := resolveOIDCRoles(claims.RawClaims, a.cfg.Security.OIDC.Roles, a.cfg.Security.OIDC.DefaultUserRoleID, a.cfg.Security.OIDC.DefaultListRoleID)
+		prev := user
 		user.UserRoleID = userRoleID
 		user.ListRoleID = nil
 		if listRoleID > 0 {
@@ -372,6 +381,13 @@ func (a *App) OIDCFinish(c *echo.Context) error {
 		user, err = a.core.UpdateUser(user.ID, user)
 		if err != nil {
 			return a.renderLoginPage(c, err)
+		}
+		if prev.UserRole.ID != user.UserRole.ID || !sameListRole(prev.ListRoleID, user.ListRoleID) {
+			meta := userLogMeta(user)
+			meta["previous_user_role_id"] = prev.UserRole.ID
+			meta["previous_list_role_id"] = prev.ListRoleID
+			meta["method"] = auth.LoginOIDC
+			a.auditUser(c, user, "user.updated", meta)
 		}
 	}
 
@@ -384,6 +400,7 @@ func (a *App) OIDCFinish(c *echo.Context) error {
 	if err := a.auth.SaveSession(user, auth.LoginOIDC, oidcToken, c); err != nil {
 		return a.renderLoginPage(c, err)
 	}
+	a.auditUser(c, user, "auth.login", models.JSON{"method": auth.LoginOIDC})
 
 	// Redirect to the next page.
 	return c.Redirect(http.StatusFound, utils.SanitizeURI(state.Next))
@@ -576,6 +593,10 @@ func (a *App) createOIDCUser(claims auth.OIDCclaim, c *echo.Context) (auth.User,
 	return user, err
 }
 
+func sameListRole(a, b *int) bool {
+	return a == b || (a != nil && b != nil && *a == *b)
+}
+
 // doLogin logs a user in with a username and password.
 func (a *App) doLogin(c *echo.Context) error {
 	var (
@@ -616,7 +637,12 @@ func (a *App) verifyPassword(username, password string) (auth.User, error) {
 }
 
 // verifyIdentity reconfirms the current user before changing passkeys or TOTP.
-func (a *App) verifyIdentity(c *echo.Context, req identityRequest) error {
+func (a *App) verifyIdentity(c *echo.Context, req identityRequest) (err error) {
+	defer func() {
+		if err != nil {
+			a.audit(c, "credentials.verification_failed", models.JSON{"action": c.Path()})
+		}
+	}()
 	user := auth.GetUser(c)
 	if !canManageTwofa(user) {
 		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("public.invalidFeature"))
@@ -670,6 +696,7 @@ func (a *App) finishPasswordLogin(c *echo.Context, user auth.User, next string) 
 
 	// When only a passkey is enrolled, a password (including a reset) cannot satisfy 2FA.
 	if a.isTwofaMandatory(user) && a.hasTwofa(user) {
+		a.auditUser(c, user, "auth.login_failed", models.JSON{"method": auth.LoginPassword})
 		return a.renderLoginPage(c, errors.New(a.i18n.T("users.loginPasskey")))
 	}
 
@@ -677,6 +704,7 @@ func (a *App) finishPasswordLogin(c *echo.Context, user auth.User, next string) 
 	if err := a.auth.SaveSession(user, auth.LoginPassword, "", c); err != nil {
 		return err
 	}
+	a.auditUser(c, user, "auth.login", models.JSON{"method": auth.LoginPassword})
 
 	return c.Redirect(http.StatusFound, next)
 }
@@ -730,9 +758,11 @@ func (a *App) doFirstTimeSetup(c *echo.Context) error {
 		UserRoleID:    auth.SuperAdminRoleID,
 		Status:        auth.UserStatusEnabled,
 	}
-	if _, err := a.core.CreateUser(u); err != nil {
+	created, err := a.core.CreateUser(u)
+	if err != nil {
 		return err
 	}
+	a.auditUser(c, created, "user.created", userLogMeta(created))
 
 	// Log the user in directly.
 	user, err := a.core.LoginUser(username, password)
@@ -744,6 +774,7 @@ func (a *App) doFirstTimeSetup(c *echo.Context) error {
 	if err := a.auth.SaveSession(user, auth.LoginPassword, "", c); err != nil {
 		return err
 	}
+	a.auditUser(c, user, "auth.login", models.JSON{"method": auth.LoginPassword})
 
 	return nil
 }
@@ -852,6 +883,8 @@ func (a *App) doResetPassword(c *echo.Context, token string, user auth.User) err
 		return echo.NewHTTPError(http.StatusInternalServerError, a.i18n.T("globals.messages.internalError"))
 	}
 
+	a.auditUser(c, user, "auth.password_reset", nil)
+
 	// Invalidate pending links and all existing sessions after password reset.
 	deleteRecoveryTokens(user.ID, email)
 	if err := a.core.DeleteUserSessions(user.ID, ""); err != nil {
@@ -885,11 +918,6 @@ func (a *App) doTwofaVerify(c *echo.Context, token string, userID int, next stri
 
 	totpCode := strings.TrimSpace(c.FormValue("totp_code"))
 
-	// Validate.
-	if !strHasLen(totpCode, 6, 6) {
-		return a.renderTwofaPage(c, token, next, a.i18n.T("globals.messages.invalidValue"))
-	}
-
 	// Get the user.
 	user, err := a.core.GetUser(userID, "", "")
 	if err != nil {
@@ -902,8 +930,9 @@ func (a *App) doTwofaVerify(c *echo.Context, token string, userID int, next stri
 	}
 
 	// Verify the TOTP code.
-	valid := totp.Validate(totpCode, user.TwofaKey.String)
+	valid := strHasLen(totpCode, 6, 6) && totp.Validate(totpCode, user.TwofaKey.String)
 	if !valid {
+		a.auditUser(c, user, "auth.login_failed", models.JSON{"method": auth.LoginTOTP})
 		return a.renderTwofaPage(c, token, next, a.i18n.T("globals.messages.invalidValue"))
 	}
 
@@ -915,6 +944,7 @@ func (a *App) doTwofaVerify(c *echo.Context, token string, userID int, next stri
 	if err := a.auth.SaveSession(user, auth.LoginTOTP, "", c); err != nil {
 		return err
 	}
+	a.auditUser(c, user, "auth.login", models.JSON{"method": auth.LoginTOTP})
 
 	// Redirect to the next page.
 	return c.Redirect(http.StatusFound, next)

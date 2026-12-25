@@ -218,11 +218,11 @@ DELETE FROM subscribers a WHERE NOT EXISTS
 
 -- name: blocklist-subscribers
 WITH b AS (
-    UPDATE subscribers SET status='blocklisted', updated_at=NOW()
-    WHERE id = ANY($1::INT[])
+    UPDATE subscriber_lists SET status='unsubscribed', updated_at=NOW()
+    WHERE subscriber_id = ANY($1::INT[])
 )
-UPDATE subscriber_lists SET status='unsubscribed', updated_at=NOW()
-    WHERE subscriber_id = ANY($1::INT[]);
+UPDATE subscribers SET status='blocklisted', updated_at=NOW()
+    WHERE id = ANY($1::INT[]);
 
 -- name: add-subscribers-to-lists
 INSERT INTO subscriber_lists (subscriber_id, list_id, status)
@@ -404,11 +404,11 @@ WITH subs AS (
     )
 ),
 b AS (
-    UPDATE subscribers SET status='blocklisted', updated_at=NOW()
-    WHERE id = ANY(SELECT id FROM subs)
+    UPDATE subscriber_lists SET status='unsubscribed', updated_at=NOW()
+    WHERE subscriber_id = ANY(SELECT id FROM subs)
 )
-UPDATE subscriber_lists SET status='unsubscribed', updated_at=NOW()
-    WHERE subscriber_id = ANY(SELECT id FROM subs);
+UPDATE subscribers SET status='blocklisted', updated_at=NOW()
+    WHERE id = ANY(SELECT id FROM subs);
 
 -- name: add-subscribers-to-lists-by-query
 -- raw: true

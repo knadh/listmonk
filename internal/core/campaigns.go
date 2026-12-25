@@ -290,15 +290,8 @@ func (c *Core) UpdateCampaignStatus(id int, status string) (models.Campaign, err
 		return models.Campaign{}, echo.NewHTTPError(http.StatusBadRequest, errMsg)
 	}
 
-	res, err := c.q.UpdateCampaignStatus.Exec(cm.ID, status)
-	if err != nil {
-		c.log.Printf("error updating campaign status: %v", err)
-
-		return models.Campaign{}, echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorUpdating", "name", "{globals.terms.campaign}", "error", pqErrMsg(err)))
-	}
-
-	if n, _ := res.RowsAffected(); n == 0 {
+	err = c.q.UpdateCampaignStatus.Get(&cm.Status, cm.ID, status)
+	if err == sql.ErrNoRows {
 		if status == models.CampaignStatusRunning || status == models.CampaignStatusScheduled {
 			return models.Campaign{}, echo.NewHTTPError(http.StatusBadRequest, c.i18n.T("campaigns.fieldInvalidListIDs"))
 		}
@@ -307,7 +300,11 @@ func (c *Core) UpdateCampaignStatus(id int, status string) (models.Campaign, err
 			c.i18n.Ts("globals.messages.notFound", "name", "{globals.terms.campaign}", "error", pqErrMsg(err)))
 	}
 
-	cm.Status = status
+	if err != nil {
+		c.log.Printf("error updating campaign status: %v", err)
+		return models.Campaign{}, echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorUpdating", "name", "{globals.terms.campaign}", "error", pqErrMsg(err)))
+	}
 	return cm, nil
 }
 
@@ -342,7 +339,7 @@ func (c *Core) DeleteCampaign(id int) error {
 }
 
 // DeleteCampaigns deletes multiple campaigns by IDs or by query.
-func (c *Core) DeleteCampaigns(ids []int, query string, statuses, tags []string, typ string, hasAllPerm bool, permittedLists []int) error {
+func (c *Core) DeleteCampaigns(ids []int, query string, statuses, tags []string, typ string, hasAllPerm bool, permittedLists []int) (int64, error) {
 	var queryStr string
 
 	if len(ids) > 0 {
@@ -351,13 +348,14 @@ func (c *Core) DeleteCampaigns(ids []int, query string, statuses, tags []string,
 		queryStr = makeSearchString(query)
 	}
 
-	if _, err := c.q.DeleteCampaigns.Exec(pq.Array(ids), queryStr, hasAllPerm, pq.Array(permittedLists), pq.Array(statuses), pq.Array(tags), typ); err != nil {
+	res, err := c.q.DeleteCampaigns.Exec(pq.Array(ids), queryStr, hasAllPerm, pq.Array(permittedLists), pq.Array(statuses), pq.Array(tags), typ)
+	if err != nil {
 		c.log.Printf("error deleting campaigns: %v", err)
-		return echo.NewHTTPError(http.StatusInternalServerError,
+		return 0, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorDeleting", "name", "{globals.terms.campaigns}", "error", pqErrMsg(err)))
 	}
 
-	return nil
+	return res.RowsAffected()
 }
 
 // CampaignHasLists checks for a permitted list, optionally requiring all lists to be permitted.

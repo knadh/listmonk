@@ -45,6 +45,14 @@ Passkey login is disabled by default. Enable it under `Settings -> Security` on 
 
 Users with password login enabled on their accounts can register multiple passkeys. Signing in with a passkey skips TOTP because the device already verifies the user.
 
+## Audit log
+
+Open `Settings -> Audit log` to see activity across accounts. The audit tab on a user shows actions by that account. An administrator editing another account appears in the administrator's log. Deleting a user preserves their historical ID and username.
+
+Reserve `users:manage` for trusted administrators. It allows viewing and clearing individual users' logs. The global log also requires `settings:get` to view and `settings:manage` to clear.
+
+Entries have no automatic expiry. To remove older entries, use `DELETE /api/audit?before=2026-01-01T00:00:00Z` or `DELETE /api/users/{id}/audit?before=2026-01-01T00:00:00Z` with an RFC 3339 timestamp. Omitting `before` clears the entire selected history, including previous clear records. Each clear records the actor, scope and number of entries removed.
+
 ## API users
 
 A user account can be of two types, a regular user or an API user. API users are meant for interacting with the listmonk APIs programmatically. API users get an automatically generated secret token.

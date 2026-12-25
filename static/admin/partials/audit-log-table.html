@@ -1,0 +1,59 @@
+{{ define "audit-log-table" -}}
+{{- $logs := .Logs -}}
+{{- $page := .Page -}}
+{{- $base := .Base -}}
+{{- $root := .Root -}}
+{{- with .Root -}}
+<div class="card page-content has-table">
+	<div class="table-wrapper">
+		<table>
+			<thead>
+				<tr>
+					<th>{{ .L.Tc "globals.terms.user" 1 }}</th>
+					<th>{{ .L.T "users.event" }}</th>
+					<th>{{ .L.T "users.ipAddress" }}</th>
+					<th>{{ .L.T "globals.fields.createdAt" }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{{- range $logs }}
+					<tr data-testid="audit-log-row">
+						<td data-label="{{ $root.L.Tc "globals.terms.user" 1 }}">
+							{{- if .Username }}
+								{{- $name := or .UserName.String .Username }}
+								{{- $disabled := eq .UserStatus.String "disabled" }}
+								<div class="avatar{{ if $disabled }} disabled{{ end }}">
+									{{- if .UserStatus.Valid }}
+										{{ template "avatar-icon" dict "Kind" "user" "Name" $name "URL" .UserAvatar.String "Href" (printf "%s/%d/audit" (URI "/admin/users") .UserID.Int) "Title" (printf "%s %s" ($root.L.T "globals.buttons.view") $name) }}
+										<div class="avatar-label">
+											<a href="{{ URI "/admin/users" }}/{{ .UserID.Int }}/audit" class="unstyled{{ if $disabled }} text-light{{ end }}">{{ .Username }}</a>
+											{{- if and .UserName.String (ne .UserName.String .Username) }}<div class="text-light text-8">{{ .UserName.String }}</div>{{ end }}
+										</div>
+									{{- else }}
+										{{ template "avatar-icon" dict "Kind" "user" "Name" $name }}
+										<div class="avatar-label text-light">{{ .Username }}</div>
+									{{- end }}
+								</div>
+							{{- else }}<span class="text-light">&mdash;</span>{{ end }}
+						</td>
+						<td data-label="{{ $root.L.T "users.event" }}">
+							<a href="{{ $base }}?event={{ .Event }}" class="unstyled" title="{{ $root.L.T "globals.buttons.filter" }} {{ .Event }}">{{ Badge .Event }}</a>
+							{{- with printf "%s" .Meta }}{{ if ne . "{}" }}<div class="text-light text-8">{{ . }}</div>{{ end }}{{ end }}
+						</td>
+						<td data-label="{{ $root.L.T "users.ipAddress" }}">
+							{{- with .IP }}{{ . }} <a href="https://ipinfo.io/{{ . }}" target="_blank" rel="noopener noreferrer" class="text-light" title="ipinfo.io" aria-label="ipinfo.io">{{ Icon "external-link" }}</a>{{ else }}<span class="text-light">&mdash;</span>{{ end }}
+							{{- with .UserAgent }}<div class="user-agent text-light text-8" title="{{ . }}">{{ . }}</div>{{ end }}
+						</td>
+						<td class="date-stack" data-label="{{ $root.L.T "globals.fields.createdAt" }}">{{ NiceDate .CreatedAt true }}</td>
+					</tr>
+				{{- else }}
+					{{ template "empty-state" 4 }}
+				{{- end }}
+			</tbody>
+		</table>
+
+		{{ template "pagination" $page.Pagination }}
+	</div>
+</div>
+{{- end }}
+{{- end }}

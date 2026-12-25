@@ -480,7 +480,7 @@ WHERE id = $1 AND (
     $2 NOT IN ('running', 'scheduled') OR EXISTS (
         SELECT 1 FROM campaign_lists WHERE campaign_id = campaigns.id AND list_id IS NOT NULL
     )
-);
+) RETURNING status;
 
 -- name: update-campaign-archive
 UPDATE campaigns SET

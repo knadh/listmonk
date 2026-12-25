@@ -20,6 +20,7 @@ import (
 
 	"github.com/gofrs/uuid/v5"
 	"github.com/knadh/koanf/v2"
+	"github.com/knadh/listmonk/internal/utils"
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v5"
 	"golang.org/x/net/idna"
@@ -501,6 +502,18 @@ func settingsDuration(value string) (time.Duration, error) {
 
 // settingsVals returns a map of JSON raw messages for each setting in the given Settings struct.
 func settingsVals(s models.Settings) (map[string]json.RawMessage, error) {
+	// Persist empty collections as arrays, not JSON null.
+	s.AppFromEmail = utils.NilToSlice(s.AppFromEmail)
+	s.AppNotifyEmails = utils.NilToSlice(s.AppNotifyEmails)
+	s.PrivacyExportable = utils.NilToSlice(s.PrivacyExportable)
+	s.DomainBlocklist = utils.NilToSlice(s.DomainBlocklist)
+	s.DomainAllowlist = utils.NilToSlice(s.DomainAllowlist)
+	s.SecurityTrustedURLs = utils.NilToSlice(s.SecurityTrustedURLs)
+	s.UploadExtensions = utils.NilToSlice(s.UploadExtensions)
+	s.SMTP = utils.NilToSlice(s.SMTP)
+	s.Messengers = utils.NilToSlice(s.Messengers)
+	s.BounceBoxes = utils.NilToSlice(s.BounceBoxes)
+
 	b, err := json.Marshal(s)
 	if err != nil {
 		return nil, err

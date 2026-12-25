@@ -1837,7 +1837,7 @@ section.users {
     }
 }
 
-td.session-device .user-agent {
+td .user-agent {
     max-width: 40ch;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -51,7 +51,7 @@ UPDATE users SET
 WITH u AS (
     SELECT COUNT(*) AS num FROM users WHERE NOT(id = ANY($1)) AND user_role_id=1 AND type='user' AND status='enabled'
 )
-DELETE FROM users WHERE id = ANY($1) AND (SELECT num FROM u) > 0;
+DELETE FROM users WHERE id = ANY($1) AND (SELECT num FROM u) > 0 RETURNING id, username, type;
 
 -- name: get-users
 WITH ur AS (
@@ -172,7 +172,8 @@ WITH changed AS (
 DELETE FROM sessions WHERE data->>'user_id' = (SELECT id::TEXT FROM changed) AND id != $4;
 
 -- name: delete-user-sessions
-DELETE FROM sessions WHERE data->>'user_id' = $1 AND ($2 = '' OR id != $2);
+DELETE FROM sessions WHERE data->>'user_id' = $1 AND id != $2
+    AND ($3 = '' OR ENCODE(SHA256(CONVERT_TO(id, 'UTF8')), 'hex') = $3);
 
 -- name: get-user-sessions
 -- Session IDs are secrets, so only their hashes are returned.
@@ -187,9 +188,35 @@ SELECT ENCODE(SHA256(CONVERT_TO(id, 'UTF8')), 'hex') AS id,
 FROM sessions WHERE data->>'user_id' = $1 AND created_at >= NOW() - INTERVAL '1 second' * $2
 ORDER BY last_active DESC NULLS LAST, created_at DESC;
 
--- name: delete-user-session
--- $2 is the hash of the session ID. $3, the current session ID, is never deleted.
-DELETE FROM sessions WHERE data->>'user_id' = $1 AND ENCODE(SHA256(CONVERT_TO(id, 'UTF8')), 'hex') = $2 AND id != $3;
+-- name: insert-user-log
+INSERT INTO user_log (user_id, username, event, ip, user_agent, meta)
+    VALUES (NULLIF($1::INT, 0), $2, $3, $4, $5, $6);
+
+-- name: query-user-log
+-- Count separately so only the requested page is joined to the current user details.
+WITH page AS (
+    SELECT * FROM user_log
+    WHERE ($1 = 0 OR user_id = $1) AND ($2 = '' OR event = $2)
+    ORDER BY id DESC OFFSET $3 LIMIT $4
+)
+SELECT (SELECT COUNT(*) FROM user_log
+        WHERE ($1 = 0 OR user_id = $1) AND ($2 = '' OR event = $2)) AS total,
+    page.*, users.name AS user_name, users.avatar AS user_avatar, users.status AS user_status
+FROM page LEFT JOIN users ON users.id = page.user_id
+ORDER BY page.id DESC;
+
+-- name: delete-user-log
+-- Record the scope and actual count in the same statement as the deletion.
+WITH cleared AS (
+    DELETE FROM user_log WHERE ($1 = 0 OR user_id = $1)
+        AND ($2::TIMESTAMPTZ IS NULL OR created_at < $2)
+    RETURNING 1
+)
+INSERT INTO user_log (user_id, username, event, ip, user_agent, meta)
+SELECT $3, $4, 'audit.cleared', $5, $6,
+    JSONB_STRIP_NULLS(JSONB_BUILD_OBJECT('user_id', $1::INT, 'before', $2::TIMESTAMPTZ, 'count', COUNT(*)))
+FROM cleared
+    RETURNING (meta->>'count')::INT;
 
 -- name: update-user-email
 UPDATE users SET email=$3, updated_at=NOW()

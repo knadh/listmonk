@@ -46,6 +46,16 @@ function setupAlpine() {
       }
     },
 
+    // Clear (DELETE) everything at an API path, eg: sessions, audit log, and reload the page.
+    async clearAll(uri, message) {
+      if (!(await u.confirm(message))) {
+        return;
+      }
+
+      await api('clear', uri, 'DELETE');
+      u.reload({ message: i18n.t('globals.messages.done') });
+    },
+
     // Trigger an app restart (from the "needs restart" notice), then poll the
     // health endpoint until the app is back up and reload the page.
     async restartApp() {

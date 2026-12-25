@@ -166,12 +166,7 @@ func (a *App) UpdateSettings(c *echo.Context) error {
 		return err
 	}
 
-	// Update the settings in the DB.
-	if err := a.core.UpdateSettings(set); err != nil {
-		return err
-	}
-
-	return a.handleSettingsRestart(c)
+	return a.saveSettings(c, cur, set, "")
 }
 
 // prepareSettings preserves omitted secrets before validating the effective configuration.
@@ -412,12 +407,33 @@ func (a *App) UpdateSettingsByKey(c *echo.Context) error {
 		return err
 	}
 
+	return a.saveSettings(c, cur, set, key)
+}
+
+// Compare normalized values so omitted defaults and empty secrets don't count as edits.
+func (a *App) saveSettings(c *echo.Context, cur, set models.Settings, key string) error {
+	prev, err := settingsVals(cur)
+	if err != nil {
+		return err
+	}
 	values, err := settingsVals(set)
 	if err != nil {
 		return err
 	}
-	if err := a.core.UpdateSettingsByKey(key, values[key]); err != nil {
+	for k, v := range values {
+		if (key != "" && key != k) || bytes.Equal(prev[k], v) {
+			delete(values, k)
+		}
+	}
+	if len(values) == 0 {
+		return c.JSON(http.StatusOK, okResp{true})
+	}
+	keys, err := a.core.UpdateSettings(values)
+	if err != nil {
 		return err
+	}
+	if len(keys) > 0 {
+		a.audit(c, "settings.updated", models.JSON{"keys": keys})
 	}
 
 	return a.handleSettingsRestart(c)
@@ -550,6 +566,7 @@ func (a *App) TestSMTPSettings(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
 	}
 
+	a.audit(c, "settings.smtp_tested", nil)
 	return c.JSON(http.StatusOK, okResp{a.bufLog.Lines()})
 }
 

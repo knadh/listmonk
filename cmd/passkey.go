@@ -146,17 +146,20 @@ func (a *App) CreatePasskey(c *echo.Context) error {
 	data, _ := tmptokens.Get("passkey-register:" + auth.GetSessionID(c))
 	reg, ok := data.(passkeyRegistration)
 	if !ok {
+		a.audit(c, "credentials.verification_failed", models.JSON{"action": c.Path(), "method": auth.LoginPasskey})
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.invalidRequest"))
 	}
 
 	key, err := a.passkeys.FinishRegistration(auth.PasskeyUser{User: user}, *reg.session, c.Request())
 	if err != nil {
+		a.audit(c, "credentials.verification_failed", models.JSON{"action": c.Path(), "method": auth.LoginPasskey})
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.passkeyError"))
 	}
 
 	if err := a.core.CreatePasskey(user.ID, reg.name, key); err != nil {
 		return err
 	}
+	a.audit(c, "credentials.passkey_added", models.JSON{"name": reg.name})
 
 	return a.finishTwofaChange(c)
 }
@@ -175,6 +178,7 @@ func (a *App) DeletePasskey(c *echo.Context) error {
 	if err := a.core.DeletePasskey(user.ID, getID(c), keepOne); err != nil {
 		return err
 	}
+	a.audit(c, "credentials.passkey_removed", models.JSON{"id": getID(c)})
 
 	return a.finishTwofaChange(c)
 }
@@ -208,6 +212,7 @@ func (a *App) finishPasskeyLogin(c *echo.Context, credential string) error {
 	if err := a.auth.SaveSession(user, auth.LoginPasskey, "", c); err != nil {
 		return err
 	}
+	a.auditUser(c, user, "auth.login", models.JSON{"method": auth.LoginPasskey})
 
 	return c.Redirect(http.StatusFound, utils.SanitizeURI(c.FormValue("next")))
 }

@@ -135,12 +135,13 @@
 										</button>
 										<menu popover id="user-actions-{{ .ID }}">
 											<a href="{{ URI "/admin/users" }}/{{ .ID }}" role="menuitem" class="button ghost" data-testid="btn-edit">{{ Icon "edit-2" }} {{ $.L.T "globals.buttons.edit" }}</a>
+											<a href="{{ URI "/admin/users" }}/{{ .ID }}/audit" role="menuitem" class="button ghost" data-testid="btn-audit-log">{{ Icon "activity" }} {{ $.L.T "users.auditLog" }}</a>
 											{{- $self := eq .ID $d.Profile.ID }}
 											{{- if and (ne .Type "api") (eq .TwofaType "totp") (not $self) }}
 												<button type="button" role="menuitem" class="ghost" data-testid="btn-remove-totp" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'totp')">{{ Icon "key" }} {{ $.L.T "users.removeTotp" }}</button>
 											{{- end }}
 											{{- if and (ne .Type "api") (gt .NumSessions (ternary 1 0 $self)) }}
-												<button type="button" role="menuitem" class="ghost" data-testid="btn-clear-sessions" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'sessions')">{{ Icon "log-out" }} {{ $.L.Tc "users.clearSessions" 2 }}</button>
+												<button type="button" role="menuitem" class="ghost" data-testid="btn-clear-sessions" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'sessions', {{ ToJSON (printf "%s · %s?" (ternary ($.L.T "users.clearOtherSessions") ($.L.Tc "users.clearSessions" 2) $self) .Username) }})">{{ Icon "log-out" }} {{ $.L.Tc "users.clearSessions" 2 }}</button>
 											{{- end }}
 											<button type="button" role="menuitem" class="ghost" data-variant="danger" data-testid="btn-delete" :disabled="isLoading('users')" @click.prevent="onDeleteUser({{ .ID }}, {{ ToJSON .Name }})">{{ Icon "trash-2" }} {{ $.L.T "globals.buttons.delete" }}</button>
 										</menu>

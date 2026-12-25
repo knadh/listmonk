@@ -63,6 +63,7 @@ func (a *App) GCSubscribers(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "subscribers.purged", models.JSON{"type": typ, "count": n})
 	return c.JSON(http.StatusOK, okResp{struct {
 		Count int `json:"count"`
 	}{n}})
@@ -82,6 +83,7 @@ func (a *App) GCSubscriptions(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "subscriptions.purged", models.JSON{"before": t, "count": n})
 	return c.JSON(http.StatusOK, okResp{struct {
 		Count int `json:"count"`
 	}{n}})
@@ -113,6 +115,7 @@ func (a *App) GCCampaignAnalytics(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "analytics.purged", models.JSON{"type": c.Param("type"), "before": t})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -139,6 +142,7 @@ func (a *App) ExportCampaignAnalytics(c *echo.Context) error {
 	hdr.Set(echo.HeaderContentType, "text/csv")
 	hdr.Set(echo.HeaderContentDisposition, "attachment; filename=campaign_"+typ+".csv")
 	hdr.Set("Cache-Control", "no-cache")
+	a.audit(c, "analytics.exported", models.JSON{"type": typ, "since": since})
 
 	switch typ {
 	case models.AnalyticsTypeViews:
@@ -158,8 +162,7 @@ func (a *App) ExportCampaignAnalytics(c *echo.Context) error {
 					strconv.Itoa(r.SubscriberID), r.SubscriberUUID, r.Email, r.SubscriberName,
 					r.CreatedAt.Format(time.RFC3339),
 				}); err != nil {
-					a.log.Printf("error streaming CSV: %v", err)
-					return nil
+					return err
 				}
 			}
 			wr.Flush()
@@ -182,15 +185,15 @@ func (a *App) ExportCampaignAnalytics(c *echo.Context) error {
 					strconv.Itoa(r.SubscriberID), r.SubscriberUUID, r.Email, r.SubscriberName, r.URL,
 					r.CreatedAt.Format(time.RFC3339),
 				}); err != nil {
-					a.log.Printf("error streaming CSV: %v", err)
-					return nil
+					return err
 				}
 			}
 			wr.Flush()
 		}
 	}
 
-	return nil
+	wr.Flush()
+	return wr.Error()
 }
 
 // RunDBVacuum runs a full VACUUM on the PostgreSQL database.

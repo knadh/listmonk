@@ -53,6 +53,11 @@ type subQueryReq struct {
 	All                bool   `json:"all"`
 }
 
+func (q subQueryReq) auditFilters(listIDs []int) models.JSON {
+	return models.JSON{"search": q.Search != "", "query": q.Query != "", "list_ids": listIDs, "all": q.All,
+		"subscription_status": q.SubscriptionStatus, "status": q.SubscriberStatus}
+}
+
 // subOptin contains the data that's passed to the double opt-in e-mail template.
 type subOptin struct {
 	models.Subscriber
@@ -406,6 +411,7 @@ func (a *App) DeleteSubscriberActivity(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "subscriber.activity_deleted", models.JSON{"id": id, "type": c.Param("type")})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -499,6 +505,8 @@ func (a *App) ExportSubscribers(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.audit(c, "subscribers.exported", models.JSON{"selected": len(subIDs) > 0, "search": searchStr != "", "query": query != "",
+		"list_ids": listIDs, "subscription_status": subStatus, "status": c.QueryParam("status")})
 
 	var (
 		hdr = c.Response().Header()
@@ -514,7 +522,6 @@ func (a *App) ExportSubscribers(c *echo.Context) error {
 		return err
 	}
 
-	// Iterate in batches until there are no more subscribers to export.
 	for {
 		out, err := exp()
 		if err != nil {
@@ -747,10 +754,12 @@ func (a *App) BlocklistSubscriber(c *echo.Context) error {
 		return err
 	}
 
-	if err := a.core.BlocklistSubscribers([]int{id}); err != nil {
+	n, err := a.core.BlocklistSubscribers([]int{id})
+	if err != nil {
 		return err
 	}
 
+	a.audit(c, "subscribers.blocklisted", models.JSON{"id": id, "count": n})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -773,10 +782,12 @@ func (a *App) BlocklistSubscribers(c *echo.Context) error {
 	}
 
 	// Update the subscribers in the DB.
-	if err := a.core.BlocklistSubscribers(req.SubscriberIDs); err != nil {
+	n, err := a.core.BlocklistSubscribers(req.SubscriberIDs)
+	if err != nil {
 		return err
 	}
 
+	a.audit(c, "subscribers.blocklisted", models.JSON{"count": n})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -847,6 +858,7 @@ func (a *App) ManageSubscriberLists(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "subscriptions.updated", models.JSON{"action": req.Action, "target_list_ids": listIDs, "requested_count": len(subIDs)})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -860,10 +872,12 @@ func (a *App) DeleteSubscriber(c *echo.Context) error {
 		return err
 	}
 
-	if err := a.core.DeleteSubscribers([]int{id}, nil); err != nil {
+	n, err := a.core.DeleteSubscribers([]int{id}, nil)
+	if err != nil {
 		return err
 	}
 
+	a.audit(c, "subscribers.deleted", models.JSON{"id": id, "count": n})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -887,10 +901,12 @@ func (a *App) DeleteSubscribers(c *echo.Context) error {
 	}
 
 	// Delete the subscribers from the DB.
-	if err := a.core.DeleteSubscribers(ids, nil); err != nil {
+	n, err := a.core.DeleteSubscribers(ids, nil)
+	if err != nil {
 		return err
 	}
 
+	a.audit(c, "subscribers.deleted", models.JSON{"count": n})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -923,10 +939,14 @@ func (a *App) DeleteSubscribersByQuery(c *echo.Context) error {
 	listIDs := user.GetPermittedListIDs(auth.PermTypeManage, req.ListIDs)
 
 	// Delete the subscribers from the DB.
-	if err := a.core.DeleteSubscribersByQuery(req.Search, req.Query, listIDs, req.SubscriptionStatus, req.SubscriberStatus, user.GetPermittedListIDs(auth.PermTypeManage, nil)); err != nil {
+	n, err := a.core.DeleteSubscribersByQuery(req.Search, req.Query, listIDs, req.SubscriptionStatus, req.SubscriberStatus, user.GetPermittedListIDs(auth.PermTypeManage, nil))
+	if err != nil {
 		return err
 	}
 
+	meta := req.auditFilters(listIDs)
+	meta["count"] = n
+	a.audit(c, "subscribers.deleted", meta)
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -958,10 +978,14 @@ func (a *App) BlocklistSubscribersByQuery(c *echo.Context) error {
 	listIDs := user.GetPermittedListIDs(auth.PermTypeManage, req.ListIDs)
 
 	// Update the subscribers in the DB.
-	if err := a.core.BlocklistSubscribersByQuery(req.Search, req.Query, listIDs, req.SubscriptionStatus, req.SubscriberStatus, user.GetPermittedListIDs(auth.PermTypeManage, nil)); err != nil {
+	n, err := a.core.BlocklistSubscribersByQuery(req.Search, req.Query, listIDs, req.SubscriptionStatus, req.SubscriberStatus, user.GetPermittedListIDs(auth.PermTypeManage, nil))
+	if err != nil {
 		return err
 	}
 
+	meta := req.auditFilters(listIDs)
+	meta["count"] = n
+	a.audit(c, "subscribers.blocklisted", meta)
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -1018,6 +1042,9 @@ func (a *App) ManageSubscriberListsByQuery(c *echo.Context) error {
 		return err
 	}
 
+	meta := req.auditFilters(sourceListIDs)
+	meta["action"], meta["target_list_ids"] = req.Action, targetListIDs
+	a.audit(c, "subscriptions.updated", meta)
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -1035,6 +1062,7 @@ func (a *App) DeleteSubscriberBounces(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "subscriber.bounces_deleted", models.JSON{"id": id})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -1065,6 +1093,7 @@ func (a *App) ExportSubscriberData(c *echo.Context) error {
 	// Set headers to force the browser to prompt for download.
 	c.Response().Header().Set("Cache-Control", "no-cache")
 	c.Response().Header().Set("Content-Disposition", `attachment; filename="data.json"`)
+	a.audit(c, "subscribers.exported", models.JSON{"id": id})
 	return c.Blob(http.StatusOK, "application/json", b)
 }
 

@@ -20,8 +20,8 @@ function usersView() {
       u.reload({ message: i18n.ts('globals.messages.deleted', { name }) });
     },
 
-    async onClear(id, field) {
-      if (!(await u.confirm())) {
+    async onClear(id, field, message) {
+      if (!(await u.confirm(message))) {
         return;
       }
 

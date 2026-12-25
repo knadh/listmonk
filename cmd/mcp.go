@@ -2,9 +2,11 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -14,6 +16,8 @@ import (
 	"github.com/knadh/listmonk/internal/auth"
 	"github.com/labstack/echo/v5"
 )
+
+type mcpRequestKey struct{}
 
 // MCP (Model Context Protocol) server implementing a simple stateless "Streamable HTTP"
 // (JSON responses, no SSE). Each toolcall maps to an existing `/api/*` route and the tool
@@ -564,11 +568,14 @@ func (a *App) mcpCall(c *echo.Context, t mcpTool, args map[string]any) (any, *mc
 		body = bytes.NewReader(b)
 	}
 
-	r, err := http.NewRequestWithContext(c.Request().Context(), t.Method, uri, body)
+	ctx := context.WithValue(c.Request().Context(), mcpRequestKey{}, true)
+	r, err := http.NewRequestWithContext(ctx, t.Method, uri, body)
 	if err != nil {
 		return nil, &mcpErr{mcpErrInvalidParams, err.Error()}
 	}
 
+	r.RemoteAddr = net.JoinHostPort(c.RealIP(), "0")
+	r.Header.Set("User-Agent", c.Request().UserAgent())
 	r.Header.Set("Authorization", c.Request().Header.Get("Authorization"))
 	r.Header.Set("Content-Type", "application/json")
 

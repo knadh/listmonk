@@ -124,9 +124,8 @@ type Queries struct {
 	GetLinkURL        *sqlx.Stmt `query:"get-link-url"`
 	RegisterLinkClick *sqlx.Stmt `query:"register-link-click"`
 
-	GetSettings         *sqlx.Stmt `query:"get-settings"`
-	UpdateSettings      *sqlx.Stmt `query:"update-settings"`
-	UpdateSettingsByKey *sqlx.Stmt `query:"update-settings-by-key"`
+	GetSettings    *sqlx.Stmt `query:"get-settings"`
+	UpdateSettings *sqlx.Stmt `query:"update-settings"`
 
 	// GetStats *sqlx.Stmt `query:"get-stats"`
 	RecordBounce                *sqlx.Stmt `query:"record-bounce"`
@@ -149,7 +148,10 @@ type Queries struct {
 	LoginUser          *sqlx.Stmt `query:"login-user"`
 	DeleteUserSessions *sqlx.Stmt `query:"delete-user-sessions"`
 	GetUserSessions    *sqlx.Stmt `query:"get-user-sessions"`
-	DeleteUserSession  *sqlx.Stmt `query:"delete-user-session"`
+
+	InsertUserLog *sqlx.Stmt `query:"insert-user-log"`
+	QueryUserLog  *sqlx.Stmt `query:"query-user-log"`
+	DeleteUserLog *sqlx.Stmt `query:"delete-user-log"`
 
 	GetPasskeys   *sqlx.Stmt `query:"get-passkeys"`
 	GetPasskey    *sqlx.Stmt `query:"get-passkey"`

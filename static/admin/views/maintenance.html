@@ -120,6 +120,28 @@
 			{{- end }}
 		</fieldset>
 
+		{{- if and ($d.Can "users:manage") ($d.Can "settings:manage") }}
+		<!-- Audit log -->
+		<fieldset class="card" data-testid="maintenance-audit-log">
+			<legend>{{ .L.T "users.auditLog" }}</legend>
+			<div class="row">
+				<div class="col-4">
+					<label data-field>
+						{{ .L.T "globals.fields.olderThan" }}
+						<input type="date" x-model="auditDate" required />
+					</label>
+				</div>
+				<div class="col-8 col-end hstack justify-end">
+					<button type="button" data-variant="danger"
+						:disabled="isLoading('maintenance') || !auditDate" :aria-busy="isLoading('maintenance')" data-spinner="small"
+						@click="deleteAuditLog">
+						{{ Icon "trash-2" }} {{ .L.T "globals.buttons.delete" }}
+					</button>
+				</div>
+			</div>
+		</fieldset>
+		{{- end }}
+
 		{{- if $d.Can "settings:manage" }}
 		<!-- Database -->
 		<form @submit.prevent="onUpdateDBSettings">

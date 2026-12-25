@@ -115,11 +115,13 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.GET(path.Join(uriAdmin, "/users/roles/:id"), a.adminPage(pm(hasID(a.ViewUserRole), auth.PermRolesGet)))
 		g.GET(path.Join(uriAdmin, "/users/:id"), a.adminPage(pm(hasID(a.ViewUser), auth.PermUsersGet)))
 		g.GET(path.Join(uriAdmin, "/users/:id/sessions"), a.adminPage(pm(hasID(a.ViewUserSessions), auth.PermUsersManage)))
+		g.GET(path.Join(uriAdmin, "/users/:id/audit"), a.adminPage(pm(hasID(a.ViewAuditLog), auth.PermUsersManage)))
 		g.GET(uriProfile, a.adminPage(a.ViewProfile))
 
 		// Settings.
 		g.GET(path.Join(uriAdmin, "/settings"), a.adminPage(pm(a.ViewSettings, auth.PermSettingsGet)))
 		g.GET(path.Join(uriAdmin, "/settings/logs"), a.adminPage(pm(a.ViewLogs, auth.PermSettingsGet)))
+		g.GET(path.Join(uriAdmin, "/settings/audit"), a.adminPage(pm(pm(a.ViewAuditLog, auth.PermUsersManage), auth.PermSettingsGet)))
 		g.GET(path.Join(uriAdmin, "/settings/maintenance"), a.adminPage(pm(a.ViewMaintenance, auth.PermSettingsMaintain)))
 	}
 
@@ -259,7 +261,7 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.PUT("/api/profile", a.UpdateUserProfile)
 		g.POST("/api/profile/email", a.RequestEmailChange)
 		g.DELETE("/api/profile/sessions", a.DeleteProfileSessions)
-		g.DELETE("/api/profile/sessions/:session", a.DeleteProfileSession)
+		g.DELETE("/api/profile/sessions/:session", a.DeleteProfileSessions)
 
 		// Passkey / WebAuthn.
 		if a.passkeys != nil {
@@ -276,8 +278,10 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.DELETE("/api/users", pm(a.DeleteUsers, auth.PermUsersManage))
 		g.DELETE("/api/users/:id", pm(hasID(a.DeleteUser), auth.PermUsersManage))
 		g.DELETE("/api/users/:id/sessions", pm(hasID(a.DeleteUserSessions), auth.PermUsersManage))
-		g.DELETE("/api/users/:id/sessions/:session", pm(hasID(a.DeleteUserSession), auth.PermUsersManage))
+		g.DELETE("/api/users/:id/sessions/:session", pm(hasID(a.DeleteUserSessions), auth.PermUsersManage))
 		g.DELETE("/api/users/:id/totp", pm(hasID(a.RemoveUserTOTP), auth.PermUsersManage))
+		g.DELETE("/api/users/:id/audit", pm(hasID(a.DeleteAuditLog), auth.PermUsersManage))
+		g.DELETE("/api/audit", pm(pm(a.DeleteAuditLog, auth.PermUsersManage), auth.PermSettingsManage))
 		g.POST("/api/logout", a.Logout)
 
 		// TOTP endpoints are only for the logged-in user's own account,

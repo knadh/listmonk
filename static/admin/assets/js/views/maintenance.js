@@ -30,6 +30,7 @@ function component() {
     subscriptionDate: daysAgo(7),
     analyticsDate: daysAgo(7),
     exportDate: daysAgo(30),
+    auditDate: daysAgo(90),
 
     dbSettings: {
       vacuum: false,
@@ -81,6 +82,19 @@ function component() {
       const since = encodeURIComponent(toRFC3339(this.analyticsDate));
       await api('maintenance', `/maintenance/analytics/${this.analyticsType}?before_date=${since}`, 'DELETE');
       u.toast(i18n.t('globals.messages.done'));
+    },
+
+    async deleteAuditLog() {
+      if (!(await u.confirm())) {
+        return;
+      }
+
+      const before = encodeURIComponent(toRFC3339(this.auditDate));
+      const data = await api('maintenance', `/audit?before=${before}`, 'DELETE');
+      u.toast(i18n.ts('globals.messages.deletedCount', {
+        name: i18n.t('users.auditLog'),
+        num: data.count,
+      }));
     },
 
     async onUpdateDBSettings() {

@@ -547,6 +547,7 @@ func (a *App) CreateCampaign(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.audit(c, "campaign.created", models.JSON{"id": out.ID, "name": out.Name})
 
 	return c.JSON(http.StatusOK, okResp{out})
 }
@@ -603,6 +604,7 @@ func (a *App) UpdateCampaign(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.audit(c, "campaign.updated", models.JSON{"id": out.ID, "name": out.Name})
 
 	return c.JSON(http.StatusOK, okResp{out})
 }
@@ -629,6 +631,7 @@ func (a *App) UpdateCampaignStatus(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.audit(c, "campaign."+out.Status, models.JSON{"id": out.ID, "name": out.Name})
 
 	// If the campaign is being stopped, send the signal to the manager to stop it in flight.
 	if req.Status == models.CampaignStatusPaused || req.Status == models.CampaignStatusCancelled {
@@ -680,6 +683,7 @@ func (a *App) UpdateCampaignArchive(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "campaign.archive_updated", models.JSON{"id": id, "archive": req.Archive})
 	return c.JSON(http.StatusOK, okResp{req})
 }
 
@@ -698,6 +702,7 @@ func (a *App) DeleteCampaign(c *echo.Context) error {
 	if err := a.core.DeleteCampaign(id); err != nil {
 		return err
 	}
+	a.audit(c, "campaign.deleted", models.JSON{"id": id})
 
 	return c.JSON(http.StatusOK, okResp{true})
 }
@@ -745,10 +750,13 @@ func (a *App) DeleteCampaigns(c *echo.Context) error {
 	}
 
 	// Delete the campaigns from the DB.
-	if err := a.core.DeleteCampaigns(ids, query, c.QueryParams()["status"], c.QueryParams()["tag"], c.QueryParam("type"), hasAllPerm, permittedLists); err != nil {
+	n, err := a.core.DeleteCampaigns(ids, query, c.QueryParams()["status"], c.QueryParams()["tag"], c.QueryParam("type"), hasAllPerm, permittedLists)
+	if err != nil {
 		return err
 	}
 
+	a.audit(c, "campaign.deleted", models.JSON{"count": n, "requested_ids": ids, "search": query != "", "all": all,
+		"status": c.QueryParams()["status"], "tag": c.QueryParams()["tag"], "type": c.QueryParam("type")})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -877,6 +885,12 @@ func (a *App) TestCampaign(c *echo.Context) error {
 	}
 
 	// Send the test messages.
+	queued := 0
+	defer func() {
+		if queued > 0 {
+			a.audit(c, "campaign.test_queued", models.JSON{"id": id, "count": queued})
+		}
+	}()
 	for _, s := range subs {
 		sub := s
 
@@ -885,6 +899,7 @@ func (a *App) TestCampaign(c *echo.Context) error {
 			return echo.NewHTTPError(http.StatusInternalServerError,
 				a.i18n.Ts("campaigns.errorSendTest", "error", err.Error()))
 		}
+		queued++
 	}
 
 	return c.JSON(http.StatusOK, okResp{true})

@@ -634,7 +634,8 @@ test.describe('User sessions and TOTP', () => {
     await login(other, 'admin', 'listmonk');
     await page.goto(USERS);
     await userRow(page, 'admin').locator('[data-label="Sessions"] a').click();
-    await expect(page.locator('h1.page-title')).toHaveText('admin / Sessions (2)');
+    await expect(page.locator('h1.page-title')).toHaveText('admin');
+    await expect(page.getByRole('tab', { name: 'Sessions' })).toHaveAttribute('aria-selected', 'true');
     const rows = page.getByTestId('session-row');
     await expect(rows).toHaveCount(2);
     await expect(rows.first().locator('[data-label="Login method"]')).toHaveText('Password');
@@ -667,13 +668,13 @@ test.describe('User sessions and TOTP', () => {
     await confirm(page);
     await expect(rows).toHaveCount(1);
     expect((await other.request.get('/api/profile')).status()).toBe(403);
-    await expect(page.getByTestId('btn-clear-sessions')).toHaveCount(0);
+    await expect(page.getByTestId('profile-sessions').getByTestId('btn-clear-all')).toHaveCount(0);
 
     // Clear all sessions except the current one.
     await login(other, 'admin', 'listmonk');
     await page.reload();
     await expect(rows).toHaveCount(2);
-    await page.getByTestId('btn-clear-sessions').click();
+    await page.getByTestId('profile-sessions').getByTestId('btn-clear-all').click();
     await confirm(page);
     await expect(rows).toHaveCount(1);
     await expect(rows).toContainText('Current session');

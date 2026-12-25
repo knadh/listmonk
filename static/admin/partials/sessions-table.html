@@ -1,0 +1,73 @@
+{{/* The sessions table and its actions need a parent x-data="sessionsView(url)",
+where url is the API path of the sessions. */}}
+{{ define "sessions-table" -}}
+{{- $sessions := .Sessions -}}
+{{- $root := .Root -}}
+{{- with .Root -}}
+<div class="table-wrapper">
+	<table>
+		<thead>
+			<tr>
+				<th>{{ .L.T "users.device" }}</th>
+				<th>{{ .L.T "users.ipAddress" }}</th>
+				<th>{{ .L.T "users.loginMethod" }}</th>
+				<th>{{ .L.T "globals.fields.createdAt" }}</th>
+				<th>{{ .L.T "users.lastActive" }}</th>
+				<th class="actions align-right"></th>
+			</tr>
+		</thead>
+		<tbody>
+			{{- range $sessions }}
+				<tr data-testid="session-row">
+					<td class="session-device" data-label="{{ $root.L.T "users.device" }}">
+						<div>
+							{{- if or .OS .Browser }}{{ .OS }}{{ if and .OS .Browser }}, {{ end }}{{ .Browser }}{{ else }}<span class="text-light">&mdash;</span>{{ end }}
+							{{- if .IsCurrent }} {{ Badge (list (Dot) ($root.L.T "users.currentSession")) "enum status-enabled" }}{{ end }}
+						</div>
+						{{- with .UserAgent }}<div class="user-agent text-light text-8" title="{{ . }}">{{ . }}</div>{{ end }}
+					</td>
+					<td data-label="{{ $root.L.T "users.ipAddress" }}">{{ with .IP }}{{ . }} <a href="https://ipinfo.io/{{ . }}" target="_blank" rel="noopener noreferrer" class="text-light" title="ipinfo.io" aria-label="ipinfo.io">{{ Icon "external-link" }}</a>{{ else }}<span class="text-light">&mdash;</span>{{ end }}</td>
+					<td data-label="{{ $root.L.T "users.loginMethod" }}">
+						{{- if eq .Method "password" }}{{ $root.L.T "globals.fields.password" }}
+						{{- else if eq .Method "totp" }}{{ $root.L.T "globals.fields.password" }} + {{ $root.L.T "users.totp" }}
+						{{- else if eq .Method "passkey" }}{{ $root.L.T "users.passkey" }}
+						{{- else if eq .Method "oidc" }}OIDC
+						{{- else }}<span class="text-light">&mdash;</span>{{ end -}}
+					</td>
+					<td class="date-stack" data-label="{{ $root.L.T "globals.fields.createdAt" }}">{{ NiceDate .CreatedAt }}</td>
+					<td class="date-stack" data-label="{{ $root.L.T "users.lastActive" }}">
+						{{- if .LastActive.Valid }}{{ NiceDate .LastActive true }}{{ with Duration .CreatedAt .LastActive }} <span class="text-light">({{ . }})</span>{{ end }}{{ else }}<span class="text-light">&mdash;</span>{{ end -}}
+					</td>
+					<td class="actions align-right">
+						{{- if not .IsCurrent }}
+							<ot-dropdown>
+								<button popovertarget="session-actions-{{ .ID }}" type="button" class="ghost more icon" aria-label="{{ $root.L.T "globals.buttons.more" }}">
+									{{ Icon "more-vertical" }}
+								</button>
+								<menu popover id="session-actions-{{ .ID }}">
+									<button type="button" role="menuitem" class="ghost" data-variant="danger" data-testid="btn-clear-session" :disabled="isLoading('sessions')" @click.prevent="onClearSession({{ ToJSON .ID }})">{{ Icon "log-out" }} {{ $root.L.Tc "users.clearSessions" 1 }}</button>
+								</menu>
+							</ot-dropdown>
+						{{- end }}
+					</td>
+				</tr>
+			{{- else }}
+				{{ template "empty-state" 6 }}
+			{{- end }}
+		</tbody>
+	</table>
+</div>
+<script type="module" src="{{ URI "/admin/static/js/views/sessions.js" }}?v={{ .AssetVersion }}" defer></script>
+{{- end }}
+{{- end }}
+
+{{/* Button that clears all sessions (at URL) except the current one. */}}
+{{ define "sessions-clear" -}}
+{{- $n := 0 -}}
+{{- range .Sessions }}{{ if not .IsCurrent }}{{ $n = add1 $n }}{{ end }}{{ end -}}
+{{- if gt $n 0 -}}
+{{- $action := .Root.L.Tc "users.clearSessions" 2 -}}
+{{- if lt $n (len .Sessions) }}{{ $action = .Root.L.T "users.clearOtherSessions" }}{{ end -}}
+{{ template "clear-all" dict "Message" (printf "%s (%d)?" $action $n) "Root" .Root "URL" .URL "Class" .Class "Icon" "log-out" }}
+{{- end -}}
+{{- end }}

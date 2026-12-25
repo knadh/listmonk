@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
@@ -195,37 +196,67 @@ func (c *Core) GetUserSessions(userID int, currentID string) ([]auth.Session, er
 	return out, nil
 }
 
-// DeleteUserSession deletes a user's session except for current session.
-func (c *Core) DeleteUserSession(userID int, hash, excludeID string) error {
-	if _, err := c.q.DeleteUserSession.Exec(strconv.Itoa(userID), hash, excludeID); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorDeleting", "name", "{users.sessions}", "error", pqErrMsg(err)))
-	}
-	return nil
-}
-
-// DeleteUserSessions deletes all sessions for a given user ID, optionally
-// excluding a specific session ID (to keep the current session alive).
-func (c *Core) DeleteUserSessions(userID int, excludeID string) error {
-	if _, err := c.q.DeleteUserSessions.Exec(strconv.Itoa(userID), excludeID); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorDeleting", "name", "{users.sessions}", "error", pqErrMsg(err)))
-	}
-	return nil
-}
-
-// DeleteUsers deletes a given user.
-func (c *Core) DeleteUsers(ids []int) error {
-	res, err := c.q.DeleteUsers.Exec(pq.Array(ids))
+// ClearSessions removes one session by hash or all sessions, except the current one.
+func (c *Core) ClearSessions(userID int, hash, excludeID string) (int64, error) {
+	res, err := c.q.DeleteUserSessions.Exec(strconv.Itoa(userID), excludeID, hash)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError,
+		return 0, echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorDeleting", "name", "{users.sessions}", "error", pqErrMsg(err)))
+	}
+	return res.RowsAffected()
+}
+
+// DeleteUserSessions invalidates sessions after credential changes.
+func (c *Core) DeleteUserSessions(userID int, excludeID string) error {
+	_, err := c.ClearSessions(userID, "", excludeID)
+	return err
+}
+
+// DeleteUsers deletes the given users and returns them (id, username, type).
+func (c *Core) DeleteUsers(ids []int) ([]auth.User, error) {
+	var out []auth.User
+	if err := c.q.DeleteUsers.Select(&out, pq.Array(ids)); err != nil {
+		return nil, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorDeleting", "name", "{globals.terms.user}", "error", pqErrMsg(err)))
 	}
-	if num, err := res.RowsAffected(); err != nil || num == 0 {
-		return echo.NewHTTPError(http.StatusBadRequest, c.i18n.T("users.needSuper"))
+	if len(out) == 0 {
+		return nil, echo.NewHTTPError(http.StatusBadRequest, c.i18n.T("users.needSuper"))
 	}
 
-	return nil
+	return out, nil
+}
+
+// InsertUserLog records an audit log entry.
+func (c *Core) InsertUserLog(userID int, username, event, ip, userAgent string, meta models.JSON) error {
+	_, err := c.q.InsertUserLog.Exec(userID, username, event, ip, userAgent, meta)
+	return err
+}
+
+// DeleteUserLog deletes audit log entries, or only those of a user if userID > 0.
+func (c *Core) DeleteUserLog(userID int, before *time.Time, actor auth.User, ip, ua string) (int, error) {
+	var n int
+	if err := c.q.DeleteUserLog.Get(&n, userID, before, actor.ID, actor.Username, ip, ua); err != nil {
+		return 0, echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorDeleting", "name", "{users.auditLog}", "error", pqErrMsg(err)))
+	}
+
+	return n, nil
+}
+
+// QueryUserLog returns paginated audit log entries, optionally filtered by user and event.
+func (c *Core) QueryUserLog(userID int, event string, offset, limit int) ([]models.UserLog, int, error) {
+	out := []models.UserLog{}
+	if err := c.q.QueryUserLog.Select(&out, userID, event, offset, limit); err != nil {
+		return nil, 0, echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorFetching", "name", "{users.auditLog}", "error", pqErrMsg(err)))
+	}
+
+	total := 0
+	if len(out) > 0 {
+		total = out[0].Total
+	}
+
+	return out, total, nil
 }
 
 // LoginUser attempts to log the given user_id in by matching the password.
