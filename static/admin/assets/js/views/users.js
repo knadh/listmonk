@@ -20,6 +20,24 @@ function usersView() {
       u.reload({ message: i18n.ts('globals.messages.deleted', { name }) });
     },
 
+    async onClearSessions(id) {
+      if (!(await u.confirm(i18n.t('globals.messages.confirm')))) {
+        return;
+      }
+
+      await api('users', `/users/${id}/sessions`, 'DELETE');
+      u.reload({ message: i18n.t('globals.messages.done') });
+    },
+
+    async onRemoveTOTP(id) {
+      if (!(await u.confirm(i18n.t('globals.messages.confirm')))) {
+        return;
+      }
+
+      await api('users', `/users/${id}/totp`, 'DELETE');
+      u.reload({ message: i18n.t('globals.messages.done') });
+    },
+
     async onDeleteSelected(count, params) {
       if (count === 0 || !(await u.confirm(i18n.ts('globals.messages.confirmDelete', {
         num: count,

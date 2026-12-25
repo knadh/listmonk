@@ -84,7 +84,9 @@ SELECT
     ur.permissions AS user_role_permissions,
     lp.list_role_id,
     lr.name AS list_role_name,
-    lp.list_role_perms
+    lp.list_role_perms,
+    (SELECT COUNT(*) FROM user_passkeys WHERE user_id = users.id) AS num_passkeys,
+    (SELECT COUNT(*) FROM sessions WHERE data->>'user_id' = users.id::TEXT) AS num_sessions
 FROM users
     LEFT JOIN ur ON users.user_role_id = ur.id
     LEFT JOIN lp ON users.list_role_id = lp.list_role_id

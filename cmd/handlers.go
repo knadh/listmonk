@@ -271,6 +271,8 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.PUT("/api/users/:id", pm(hasID(a.UpdateUser), auth.PermUsersManage))
 		g.DELETE("/api/users", pm(a.DeleteUsers, auth.PermUsersManage))
 		g.DELETE("/api/users/:id", pm(hasID(a.DeleteUser), auth.PermUsersManage))
+		g.DELETE("/api/users/:id/sessions", pm(hasID(a.DeleteUserSessions), auth.PermUsersManage))
+		g.DELETE("/api/users/:id/totp", pm(hasID(a.RemoveUserTOTP), auth.PermUsersManage))
 		g.POST("/api/logout", a.Logout)
 
 		// TOTP endpoints are only for the logged-in user's own account.

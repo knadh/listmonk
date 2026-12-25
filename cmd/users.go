@@ -404,6 +404,47 @@ func (a *App) DeleteUser(c *echo.Context) error {
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
+// DeleteUserSessions destroys all login sessions of a user. The active session
+// of the admin (if they clear their own) is retained.
+func (a *App) DeleteUserSessions(c *echo.Context) error {
+	id := getID(c)
+
+	exclID := ""
+	if id == auth.GetUser(c).ID {
+		exclID = auth.GetSessionID(c)
+	}
+
+	if err := a.core.DeleteUserSessions(id, exclID); err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError,
+			a.i18n.Ts("globals.messages.errorDeleting", "name", "{users.sessions}", "error", err.Error()))
+	}
+
+	return c.JSON(http.StatusOK, okResp{true})
+}
+
+// RemoveUserTOTP removes TOTP 2FA from a user (admins can do this for users who have lost it and need to set it up again).
+func (a *App) RemoveUserTOTP(c *echo.Context) error {
+	id := getID(c)
+	if id == auth.GetUser(c).ID {
+		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.invalidRequest"))
+	}
+
+	user, err := a.core.GetUser(id, "", "")
+	if err != nil {
+		return err
+	}
+
+	if user.TwofaType != models.TwofaTypeTOTP {
+		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("users.twoFANotEnabled"))
+	}
+
+	if err := a.core.SetTwoFA(id, models.TwofaTypeNone, ""); err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, okResp{true})
+}
+
 // DeleteUsers handles user deletion, either a single one (ID in the URI), or a list.
 func (a *App) DeleteUsers(c *echo.Context) error {
 	ids, err := getQueryInts("id", c.QueryParams())
