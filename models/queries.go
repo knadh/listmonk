@@ -153,6 +153,7 @@ type Queries struct {
 	GetPasskey    *sqlx.Stmt `query:"get-passkey"`
 	CreatePasskey *sqlx.Stmt `query:"create-passkey"`
 	DeletePasskey *sqlx.Stmt `query:"delete-passkey"`
+	UpdatePasskey *sqlx.Stmt `query:"update-passkey"`
 	LoginPasskey  *sqlx.Stmt `query:"login-passkey"`
 
 	CreateRole            *sqlx.Stmt `query:"create-role"`

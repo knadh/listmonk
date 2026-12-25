@@ -14,6 +14,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-webauthn/webauthn/protocol"
+	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/knadh/listmonk/internal/auth"
 	"github.com/knadh/listmonk/internal/i18n"
 	"github.com/knadh/listmonk/internal/notifs"
@@ -36,6 +38,13 @@ const (
 	// Length of reset and 2FA auth tokens.
 	tmpAuthTokenLen = 64
 )
+
+// identityRequest is used for reconfirming an action with either the
+// existing password or a passkey.
+type identityRequest struct {
+	Password string          `json:"password"`
+	Passkey  json.RawMessage `json:"passkey"`
+}
 
 type loginTpl struct {
 	Title       string
@@ -606,6 +615,37 @@ func (a *App) verifyPassword(username, password string) (auth.User, error) {
 	return a.core.LoginUser(username, password)
 }
 
+// verifyIdentity reconfirms the current user before changing passkeys or TOTP.
+func (a *App) verifyIdentity(c *echo.Context, req identityRequest) error {
+	user := auth.GetUser(c)
+	if !canManageTwofa(user) {
+		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("public.invalidFeature"))
+	}
+
+	if len(req.Passkey) == 0 {
+		_, err := a.verifyPassword(user.Username, req.Password)
+
+		return err
+	}
+
+	// The challenge is only valid if passkeys are enabled (BeginPasskeyVerify).
+	var (
+		invalid = echo.NewHTTPError(http.StatusForbidden, a.i18n.T("users.passkeyError"))
+		data, _ = tmptokens.Get(passkeyVerifyPrefix + auth.GetSessionID(c))
+	)
+	sess, ok := data.(*webauthn.SessionData)
+	if !ok {
+		return invalid
+	}
+
+	assertion, err := protocol.ParseCredentialRequestResponseBytes(req.Passkey)
+	if err != nil {
+		return invalid
+	}
+
+	return a.core.VerifyPasskey(a.passkeys, *sess, assertion, user.ID)
+}
+
 // finishPasswordLogin handles the last step after a password has been auth'd.
 // If 2FA is enabled, that's prompted, otherwise, the session is set and the user
 // is redirected to the next page.
@@ -858,7 +898,7 @@ func (a *App) doTwofaVerify(c *echo.Context, token string, userID int, next stri
 
 	// Verify that TOTP is actually enabled for the user.
 	if user.TwofaType != models.TwofaTypeTOTP {
-		return a.renderTwofaPage(c, token, next, a.i18n.T("users.twoFANotEnabled"))
+		return a.renderTwofaPage(c, token, next, a.i18n.T("users.totpNotEnabled"))
 	}
 
 	// Verify the TOTP code.

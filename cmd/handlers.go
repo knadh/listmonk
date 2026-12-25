@@ -260,6 +260,7 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 
 		// Passkey / WebAuthn.
 		if a.passkeys != nil {
+			g.POST("/api/profile/passkeys/verify", a.BeginPasskeyVerify)
 			g.POST("/api/profile/passkeys/begin", a.BeginPasskeyRegistration)
 			g.POST("/api/profile/passkeys", a.CreatePasskey)
 			g.DELETE("/api/profile/passkeys/:id", hasID(a.DeletePasskey))
@@ -275,11 +276,12 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.DELETE("/api/users/:id/totp", pm(hasID(a.RemoveUserTOTP), auth.PermUsersManage))
 		g.POST("/api/logout", a.Logout)
 
-		// TOTP endpoints are only for the logged-in user's own account.
+		// TOTP endpoints are only for the logged-in user's own account,
+		// and only when password login (which TOTP guards) is enabled.
 		totp := g.Group("/api/users/:id/twofa", func(next echo.HandlerFunc) echo.HandlerFunc {
 			return func(c *echo.Context) error {
 				u := auth.GetUser(c)
-				if !canManageTwofa(u) || c.Param("id") != strconv.Itoa(u.ID) {
+				if !a.cfg.Security.EnablePasswordLogin || !canManageTwofa(u) || c.Param("id") != strconv.Itoa(u.ID) {
 					return echo.ErrForbidden
 				}
 				return next(c)

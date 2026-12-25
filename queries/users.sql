@@ -86,8 +86,13 @@ SELECT
     lr.name AS list_role_name,
     lp.list_role_perms,
     (SELECT COUNT(*) FROM user_passkeys WHERE user_id = users.id) AS num_passkeys,
-    (SELECT COUNT(*) FROM sessions WHERE data->>'user_id' = users.id::TEXT) AS num_sessions
+    COALESCE(s.num_sessions, 0) AS num_sessions
 FROM users
+    LEFT JOIN (
+        SELECT data->>'user_id' AS user_id, COUNT(*) AS num_sessions
+        FROM sessions WHERE created_at >= NOW() - INTERVAL '1 second' * $5
+        GROUP BY 1
+    ) s ON s.user_id = users.id::TEXT
     LEFT JOIN ur ON users.user_role_id = ur.id
     LEFT JOIN lp ON users.list_role_id = lp.list_role_id
     LEFT JOIN lr ON lp.list_role_id = lr.id
@@ -159,7 +164,12 @@ UPDATE users SET name=$2,
 UPDATE users SET loggedin_at=NOW(), avatar=NULLIF($2, '') WHERE id=$1;
 
 -- name: set-user-twofa
-UPDATE users SET twofa_type=$2::twofa_type, twofa_key=$3, updated_at=NOW() WHERE id=$1;
+-- Update 2FA and revoke all of the user's sessions except $4 atomically.
+WITH changed AS (
+    UPDATE users SET twofa_type=$2::twofa_type, twofa_key=$3, updated_at=NOW()
+    WHERE id=$1 RETURNING id
+)
+DELETE FROM sessions WHERE data->>'user_id' = (SELECT id::TEXT FROM changed) AND id != $4;
 
 -- name: delete-user-sessions
 DELETE FROM sessions WHERE data->>'user_id' = $1 AND ($2 = '' OR id != $2);
@@ -186,6 +196,10 @@ WITH keys AS (
 )
 DELETE FROM user_passkeys WHERE user_id=$1 AND id=$2
     AND (NOT $3 OR (SELECT COUNT(*) FROM keys) > 1);
+
+-- name: update-passkey
+-- Save a credential's updated sign count after the owner re-verifies with it.
+UPDATE user_passkeys SET credential=$3 WHERE id=$1 AND user_id=$2;
 
 -- name: login-passkey
 -- Save the credential's updated sign count and log its owner in.

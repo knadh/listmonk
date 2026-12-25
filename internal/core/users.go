@@ -27,7 +27,7 @@ func (c *Core) GetUsers(typ, status string, userRoleID, listRoleID int, orderBy,
 		out     = []auth.User{}
 		_, stmt = makeSearchQuery("", orderBy, order, c.q.GetUsers, userQuerySortFields)
 	)
-	if err := c.db.Select(&out, stmt, typ, status, userRoleID, listRoleID); err != nil {
+	if err := c.db.Select(&out, stmt, typ, status, userRoleID, listRoleID, c.consts.SessionDuration.Seconds()); err != nil {
 		return nil, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorFetching", "name", "{globals.terms.users}", "error", pqErrMsg(err)))
 	}
@@ -164,9 +164,9 @@ func (c *Core) UpdateUserEmail(id int, oldEmail, email string) error {
 	return nil
 }
 
-// SetTwoFA sets or clears the 2FA configuration for a user.
-func (c *Core) SetTwoFA(id int, twofaType, twofaKey string) error {
-	if _, err := c.q.SetUserTwoFA.Exec(id, twofaType, twofaKey); err != nil {
+// SetTwoFA updates TOTP and revokes all sessions except the given one.
+func (c *Core) SetTwoFA(id int, twofaType, twofaKey, excludeID string) error {
+	if _, err := c.q.SetUserTwoFA.Exec(id, twofaType, twofaKey, excludeID); err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorUpdating", "name", "{globals.terms.user}", "error", pqErrMsg(err)))
 	}
@@ -178,7 +178,8 @@ func (c *Core) SetTwoFA(id int, twofaType, twofaKey string) error {
 // excluding a specific session ID (to keep the current session alive).
 func (c *Core) DeleteUserSessions(userID int, excludeID string) error {
 	if _, err := c.q.DeleteUserSessions.Exec(strconv.Itoa(userID), excludeID); err != nil {
-		return err
+		return echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorDeleting", "name", "{users.sessions}", "error", pqErrMsg(err)))
 	}
 	return nil
 }
@@ -321,10 +322,49 @@ func (c *Core) DeletePasskey(userID, pkId int, keepOne bool) error {
 
 // LoginPasskey verifies a discoverable credential and returns its active owner.
 func (c *Core) LoginPasskey(w *webauthn.WebAuthn, sess webauthn.SessionData, assertion *protocol.ParsedCredentialAssertionData) (auth.User, error) {
-	var (
-		out auth.User
-		id  int
-	)
+	var out auth.User
+
+	id, b, err := c.validatePasskey(w, sess, assertion)
+	if err != nil {
+		return out, err
+	}
+
+	if err := c.q.LoginPasskey.Get(&out, id, b); err != nil {
+		if err != sql.ErrNoRows {
+			c.log.Printf("error logging in with passkey: %v", err)
+		}
+
+		return out, echo.NewHTTPError(http.StatusForbidden, c.i18n.T("users.passkeyError"))
+	}
+
+	return out, nil
+}
+
+// VerifyPasskey reconfirms the current user's identity with one of their existing keys.
+func (c *Core) VerifyPasskey(w *webauthn.WebAuthn, sess webauthn.SessionData, assertion *protocol.ParsedCredentialAssertionData, userID int) error {
+	id, b, err := c.validatePasskey(w, sess, assertion)
+	if err != nil {
+		return err
+	}
+
+	// The update matches only if the key belongs to the user.
+	invalid := echo.NewHTTPError(http.StatusForbidden, c.i18n.T("users.passkeyError"))
+	res, err := c.q.UpdatePasskey.Exec(id, userID, b)
+	if err != nil {
+		c.log.Printf("error updating passkey: %v", err)
+		return invalid
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return invalid
+	}
+
+	return nil
+}
+
+// validatePasskey verifies a passkey assertion and returns the
+// key's ID and the credential with its updated sign count.
+func (c *Core) validatePasskey(w *webauthn.WebAuthn, sess webauthn.SessionData, assertion *protocol.ParsedCredentialAssertionData) (int, []byte, error) {
+	var id int
 
 	// Look up only the asserted credential. WebAuthn checks the supplied user
 	// handle against the owner returned by the database.
@@ -344,21 +384,13 @@ func (c *Core) LoginPasskey(w *webauthn.WebAuthn, sess webauthn.SessionData, ass
 
 	_, key, err := w.ValidatePasskeyLogin(lookup, sess, assertion)
 	if err != nil || key.Authenticator.CloneWarning {
-		return out, echo.NewHTTPError(http.StatusForbidden, c.i18n.T("users.passkeyError"))
+		return 0, nil, echo.NewHTTPError(http.StatusForbidden, c.i18n.T("users.passkeyError"))
 	}
 
 	b, err := json.Marshal(key)
 	if err != nil {
-		return out, err
+		return 0, nil, err
 	}
 
-	if err := c.q.LoginPasskey.Get(&out, id, b); err != nil {
-		if err != sql.ErrNoRows {
-			c.log.Printf("error logging in with passkey: %v", err)
-		}
-
-		return out, echo.NewHTTPError(http.StatusForbidden, c.i18n.T("users.passkeyError"))
-	}
-
-	return out, nil
+	return id, b, nil
 }

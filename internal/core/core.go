@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/knadh/listmonk/internal/i18n"
@@ -46,6 +47,7 @@ type Constants struct {
 		Action string
 	}
 	CacheSlowQueries bool
+	SessionDuration  time.Duration
 }
 
 // Hooks contains external function hooks that are required by the core package.

@@ -99,7 +99,7 @@ globals.messages.invalidFields
 globals.fields.password
 users.passkeyError
 users.passkeyExists
-users.twoFAEnabled
+users.totpEnabled
 
 # Dynamic campaign status messages.
 globals.terms.cancelled

@@ -6,8 +6,13 @@ import {
 import * as u from '../utils.js';
 
 // profileView is the logged in user's own profile page.
-function profileView() {
+function profileView(hasPasskeys) {
   const user = window._user || {};
+  const canVerifyPasskey = hasPasskeys && !!window.PublicKeyCredential?.parseRequestOptionsFromJSON;
+  const defaultAuth = canVerifyPasskey ? 'passkey' : 'password';
+
+  // Keep the passkey dialog and the inline TOTP forms independent.
+  const identityForm = () => ({ authMethod: defaultAuth, authPassword: '' });
 
   return {
     form: {
@@ -27,53 +32,66 @@ function profileView() {
       this.emailSent = true;
     },
 
-    passkeySupported: !!window.PublicKeyCredential?.parseCreationOptionsFromJSON,
-    passkeyID: 0,
-    passkeyName: '',
-    passkeyPassword: '',
-    passkeyBusy: false,
+    ...identityForm(),
+    identityForm,
+    canVerifyPasskey,
+    verifying: false,
 
-    openPasskey(id = 0, name = '') {
-      this.passkeyID = id;
-      this.passkeyName = name;
-      this.$nextTick(() => this.$refs.passkeyDialog.showModal());
-    },
-
-    async savePasskey() {
-      this.passkeyBusy = true;
-      const password = this.passkeyPassword;
-      this.passkeyPassword = '';
+    async verifyIdentity(action) {
+      if (this.verifying) return;
+      this.verifying = true;
+      const password = this.authPassword;
+      this.authPassword = '';
 
       try {
-        if (this.passkeyID) {
-          await api('profile.passkey', `/profile/passkeys/${this.passkeyID}`, 'DELETE', { password });
+        const auth = {};
+        if (this.authMethod === 'password') {
+          auth.password = password;
         } else {
-          const data = await api('profile.passkey', '/profile/passkeys/begin', 'POST', { name: this.passkeyName, password });
-          const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(data);
-          const key = await navigator.credentials.create({ publicKey });
-          await api('profile.passkey', '/profile/passkeys', 'POST', key);
+          const opts = await api('profile.passkey', '/profile/passkeys/verify', 'POST');
+          const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(opts);
+          auth.passkey = await navigator.credentials.get({ publicKey });
         }
-        u.reload({ message: i18n.ts(this.passkeyID ? 'globals.messages.deleted' : 'globals.messages.created', { name: this.passkeyName }) });
+        await action.call(this, auth);
       } catch (e) {
         // api() already displays server errors.
         if ((e instanceof DOMException || e instanceof TypeError) && e.name !== 'NotAllowedError') {
           u.toast(i18n.t(e.name === 'InvalidStateError' ? 'users.passkeyExists' : 'users.passkeyError'), 'danger');
         }
       } finally {
-        this.passkeyBusy = false;
+        this.verifying = false;
       }
     },
 
-    // TOTP enable flow.
+    passkeySupported: !!window.PublicKeyCredential?.parseCreationOptionsFromJSON,
+    passkeyID: 0,
+    passkeyName: '',
+
+    openPasskey(id = 0, name = '') {
+      this.passkeyID = id;
+      this.passkeyName = name;
+      this.authMethod = defaultAuth;
+      this.$nextTick(() => this.$refs.passkeyDialog.showModal());
+    },
+
+    async savePasskey(auth) {
+      if (this.passkeyID) {
+        await api('profile.passkey', `/profile/passkeys/${this.passkeyID}`, 'DELETE', auth);
+      } else {
+        const data = await api('profile.passkey', '/profile/passkeys/begin', 'POST', { name: this.passkeyName, ...auth });
+        const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(data);
+        const key = await navigator.credentials.create({ publicKey });
+        await api('profile.passkey', '/profile/passkeys', 'POST', key);
+      }
+      u.reload({ message: i18n.ts(this.passkeyID ? 'globals.messages.deleted' : 'globals.messages.created', { name: this.passkeyName }) });
+    },
+
+    // TOTP setup and removal.
     showTotpSetup: false,
     totpQR: null,
     totpSecret: null,
     totpCode: '',
-    totpPassword: '',
-
-    // TOTP disable flow.
     showDisableTotp: false,
-    disablePassword: '',
 
     async onSubmit() {
       const data = await api('profile.save', '/profile', 'PUT', { name: this.form.name });
@@ -108,23 +126,14 @@ function profileView() {
         const data = await api('profile.totp', `/users/${user.id}/twofa/totp`, 'GET');
         this.totpQR = data.qr;
         this.totpSecret = data.secret;
-        this.$nextTick(() => this.$refs.totpCode && this.$refs.totpCode.focus());
       } catch (e) {
         this.cancelTotp();
       }
     },
 
-    async confirmTotp() {
-      if (!this.totpCode || this.totpCode.length !== 6) {
-        u.toast(i18n.t('globals.messages.invalidValue'), 'danger');
-        return;
-      }
-
-      await api('profile.totp', `/users/${user.id}/twofa`, 'PUT', {
-        code: this.totpCode,
-        password: this.totpPassword,
-      });
-      u.reload({ message: i18n.t('users.twoFAEnabled') });
+    async confirmTotp(auth) {
+      await api('profile.totp', `/users/${user.id}/twofa`, 'PUT', { code: this.totpCode, ...auth });
+      u.reload({ message: i18n.t('users.totpEnabled') });
     },
 
     cancelTotp() {
@@ -132,22 +141,11 @@ function profileView() {
       this.totpQR = null;
       this.totpSecret = null;
       this.totpCode = '';
-      this.totpPassword = '';
     },
 
-    async confirmDisableTotp() {
-      if (!this.disablePassword) {
-        u.toast(i18n.ts('globals.messages.invalidFields', { name: i18n.t('globals.fields.password') }), 'danger');
-        return;
-      }
-
-      await api('profile.totp', `/users/${user.id}/twofa`, 'DELETE', { password: this.disablePassword });
+    async confirmDisableTotp(auth) {
+      await api('profile.totp', `/users/${user.id}/twofa`, 'DELETE', auth);
       u.reload({ message: i18n.t('globals.messages.done') });
-    },
-
-    cancelDisableTotp() {
-      this.showDisableTotp = false;
-      this.disablePassword = '';
     },
   };
 }

@@ -88,10 +88,6 @@ var sessPruneInterval = time.Hour * 12
 
 // New returns an initialize Auth instance.
 func New(cfg Config, db *sql.DB, cb *Callbacks, lo *log.Logger) (*Auth, error) {
-	if cfg.SessionDuration < time.Second {
-		cfg.SessionDuration = 7 * 24 * time.Hour
-	}
-
 	a := &Auth{
 		cfg: cfg,
 		cb:  cb,
@@ -119,10 +115,12 @@ func New(cfg Config, db *sql.DB, cb *Callbacks, lo *log.Logger) (*Auth, error) {
 
 	// Prune dead sessions from the DB periodically.
 	go func() {
-		if err := st.Prune(); err != nil {
-			lo.Printf("error pruning login sessions: %v", err)
+		for {
+			if err := st.Prune(); err != nil {
+				lo.Printf("error pruning login sessions: %v", err)
+			}
+			time.Sleep(sessPruneInterval)
 		}
-		time.Sleep(sessPruneInterval)
 	}()
 
 	return a, nil

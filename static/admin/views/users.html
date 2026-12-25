@@ -58,7 +58,12 @@
 						{{- if $d.Can "users:manage" }}
 							<th width="5%"><input type="checkbox" aria-label="{{ .L.T "globals.buttons.toggleSelect" }}"></th>
 						{{- end }}
-						<th>{{ $d.Page.SortLink $base "username" (.L.T "globals.fields.username") }}</th>
+						<th>
+							<div class="hstack gap-2">
+								{{ $d.Page.SortLink $base "username" (.L.T "globals.fields.username") }}
+								{{ $d.Page.SortLink $base "email" (.L.T "globals.fields.email") }}
+							</div>
+						</th>
 						<th>{{ .L.T "globals.terms.roles" }}</th>
 						<th>{{ $d.Page.SortLink $base "twofa_type" (.L.T "users.totp") }}</th>
 						<th>{{ $d.Page.SortLink $base "num_passkeys" (.L.T "users.passkeys") }}</th>
@@ -86,7 +91,7 @@
 										{{- end }}
 										{{- if eq .Type "api" }}<a href="{{ $base }}?type=api" title="{{ $.L.T "globals.buttons.filter" }} {{ $.L.T "users.type.api" }}">{{ Badge (list (Icon "code") ($.L.T "users.type.api")) "tag" }}</a>{{ end }}
 										{{- if eq .Status "disabled" }}<a href="{{ $base }}?status=disabled" title="{{ $.L.T "globals.buttons.filter" }} {{ $.L.T "globals.terms.disabled" }}">{{ Badge (list (Dot) ($.L.T "globals.terms.disabled")) "enum status-disabled" }}</a>{{ end }}
-										{{- if .Name }}<div class="text-light text-8">{{ .Name }}</div>{{ end }}
+										{{- if and .Name (ne .Name .Username) }}<div class="text-light text-8">{{ .Name }}</div>{{ end }}
 										{{- if .Email.Valid }}<div class="text-light text-8">{{ .Email.String }}</div>{{ end }}
 									</div>
 								</div>
@@ -128,11 +133,12 @@
 										</button>
 										<menu popover id="user-actions-{{ .ID }}">
 											<a href="{{ URI "/admin/users" }}/{{ .ID }}" role="menuitem" class="button ghost" data-testid="btn-edit">{{ Icon "edit-2" }} {{ $.L.T "globals.buttons.edit" }}</a>
-											{{- if and (eq .TwofaType "totp") (ne .ID $d.Profile.ID) }}
-												<button type="button" role="menuitem" class="ghost" data-testid="btn-remove-totp" :disabled="isLoading('users')" @click.prevent="onRemoveTOTP({{ .ID }})">{{ Icon "key" }} {{ $.L.T "users.removeTotp" }}</button>
+											{{- $self := eq .ID $d.Profile.ID }}
+											{{- if and (ne .Type "api") (eq .TwofaType "totp") (not $self) }}
+												<button type="button" role="menuitem" class="ghost" data-testid="btn-remove-totp" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'totp')">{{ Icon "key" }} {{ $.L.T "users.removeTotp" }}</button>
 											{{- end }}
-											{{- if and (ne .Type "api") (gt .NumSessions 0) }}
-												<button type="button" role="menuitem" class="ghost" data-testid="btn-clear-sessions" :disabled="isLoading('users')" @click.prevent="onClearSessions({{ .ID }})">{{ Icon "log-out" }} {{ $.L.T "users.clearSessions" }}</button>
+											{{- if and (ne .Type "api") (gt .NumSessions (ternary 1 0 $self)) }}
+												<button type="button" role="menuitem" class="ghost" data-testid="btn-clear-sessions" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'sessions')">{{ Icon "log-out" }} {{ $.L.T "users.clearSessions" }}</button>
 											{{- end }}
 											<button type="button" role="menuitem" class="ghost" data-variant="danger" data-testid="btn-delete" :disabled="isLoading('users')" @click.prevent="onDeleteUser({{ .ID }}, {{ ToJSON .Name }})">{{ Icon "trash-2" }} {{ $.L.T "globals.buttons.delete" }}</button>
 										</menu>

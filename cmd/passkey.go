@@ -15,7 +15,10 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-const passkeyTTL = 5 * time.Minute
+const (
+	passkeyTTL          = 5 * time.Minute
+	passkeyVerifyPrefix = "passkey-verify:"
+)
 
 type passkeyRegistration struct {
 	name    string
@@ -78,10 +81,18 @@ func (a *App) BeginPasskeyLogin(c *echo.Context) error {
 
 // BeginPasskeyRegistration issues a registration challenge for the current user.
 func (a *App) BeginPasskeyRegistration(c *echo.Context) error {
-	name, err := a.verifyPasskeyRequest(c)
-	if err != nil {
+	var req struct {
+		identityRequest
+		Name string `json:"name"`
+	}
+	if err := c.Bind(&req); err != nil {
 		return err
 	}
+	if err := a.verifyIdentity(c, req.identityRequest); err != nil {
+		return err
+	}
+
+	name := strings.TrimSpace(req.Name)
 	if !strHasLen(name, 1, stdInputMaxLen) {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("globals.messages.invalidFields", "name", "{users.passkeyName}"))
 	}
@@ -102,6 +113,26 @@ func (a *App) BeginPasskeyRegistration(c *echo.Context) error {
 	}
 
 	tmptokens.Set("passkey-register:"+auth.GetSessionID(c), passkeyTTL, passkeyRegistration{name, session})
+	return c.JSON(http.StatusOK, okResp{opts.Response})
+}
+
+// BeginPasskeyVerify issues a challenge for the current user to reconfirm their identity.
+func (a *App) BeginPasskeyVerify(c *echo.Context) error {
+	user := auth.GetUser(c)
+	if !canManageTwofa(user) {
+		return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("public.invalidFeature"))
+	}
+
+	if !a.throttle.SetWithTTL(passkeyVerifyPrefix+user.Username, maxLoginAttemptsTTL, maxLoginAttemptsPerTTL) {
+		return echo.NewHTTPError(http.StatusTooManyRequests, http.StatusText(http.StatusTooManyRequests))
+	}
+
+	opts, session, err := a.passkeys.BeginDiscoverableLogin()
+	if err != nil {
+		return err
+	}
+	tmptokens.Set(passkeyVerifyPrefix+auth.GetSessionID(c), passkeyTTL, session)
+
 	return c.JSON(http.StatusOK, okResp{opts.Response})
 }
 
@@ -132,7 +163,11 @@ func (a *App) CreatePasskey(c *echo.Context) error {
 
 // DeletePasskey removes one passkey from the current user's profile.
 func (a *App) DeletePasskey(c *echo.Context) error {
-	if _, err := a.verifyPasskeyRequest(c); err != nil {
+	var req identityRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := a.verifyIdentity(c, req); err != nil {
 		return err
 	}
 	user := auth.GetUser(c)
@@ -175,26 +210,4 @@ func (a *App) finishPasskeyLogin(c *echo.Context, credential string) error {
 	}
 
 	return c.Redirect(http.StatusFound, utils.SanitizeURI(c.FormValue("next")))
-}
-
-// verifyPasskeyRequest checks the current password before adding or removing a key.
-func (a *App) verifyPasskeyRequest(c *echo.Context) (string, error) {
-	user := auth.GetUser(c)
-	if !canManageTwofa(user) {
-		return "", echo.NewHTTPError(http.StatusForbidden, a.i18n.T("public.invalidFeature"))
-	}
-
-	var req struct {
-		Name     string `json:"name"`
-		Password string `json:"password"`
-	}
-	if err := c.Bind(&req); err != nil {
-		return "", err
-	}
-
-	if _, err := a.verifyPassword(user.Username, req.Password); err != nil {
-		return "", err
-	}
-
-	return strings.TrimSpace(req.Name), nil
 }

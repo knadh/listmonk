@@ -12,7 +12,7 @@ function usersView() {
     // ===============
     // Table actions.
     async onDeleteUser(id, name) {
-      if (!(await u.confirm(i18n.t('globals.messages.confirm')))) {
+      if (!(await u.confirm())) {
         return;
       }
 
@@ -20,21 +20,12 @@ function usersView() {
       u.reload({ message: i18n.ts('globals.messages.deleted', { name }) });
     },
 
-    async onClearSessions(id) {
-      if (!(await u.confirm(i18n.t('globals.messages.confirm')))) {
+    async onClear(id, field) {
+      if (!(await u.confirm())) {
         return;
       }
 
-      await api('users', `/users/${id}/sessions`, 'DELETE');
-      u.reload({ message: i18n.t('globals.messages.done') });
-    },
-
-    async onRemoveTOTP(id) {
-      if (!(await u.confirm(i18n.t('globals.messages.confirm')))) {
-        return;
-      }
-
-      await api('users', `/users/${id}/totp`, 'DELETE');
+      await api('users', `/users/${id}/${field}`, 'DELETE');
       u.reload({ message: i18n.t('globals.messages.done') });
     },
 
