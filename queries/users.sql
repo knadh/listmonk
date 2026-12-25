@@ -151,7 +151,7 @@ UPDATE users SET loggedin_at = NOW()
 -- name: update-user-profile
 UPDATE users SET name=$2,
     password=(CASE WHEN $3 = TRUE THEN (CASE WHEN $4 != '' THEN CRYPT($4, GEN_SALT('bf')) ELSE password END) ELSE NULL END)
-    WHERE id=$1;
+    WHERE id=$1 AND status='enabled';
 
 -- name: update-user-login
 UPDATE users SET loggedin_at=NOW(), avatar=NULLIF($2, '') WHERE id=$1;

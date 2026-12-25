@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openMenu, confirm, psql, resetDB, resetDBBlank } from '../helpers.js';
+import { openMenu, confirm, getMail, psql, resetDB, resetDBBlank } from '../helpers.js';
 
 const USERS = '/admin/users';
 const USER_ROLES = '/admin/users/roles';
@@ -68,6 +68,39 @@ test.describe('First-time user setup', () => {
     await Promise.all([page.waitForURL('**/admin/users/*'), row.getByTestId('btn-edit').click()]);
     await expect(page.locator('select[name=user_role]')).toHaveValue('1');
   });
+});
+
+test('rejects password resets for disabled accounts', async ({ browser, page }) => {
+  await resetDB(browser);
+  await page.context().clearCookies();
+  const email = 'reset@example.org';
+  const forgot = () => page.request.post('/admin/forgot', { form: { email } });
+  psql(`UPDATE users SET email='${email}' WHERE username='admin'`);
+  const previous = (await getMail())[0]?.ID;
+  const active = await forgot();
+  await expect.poll(async () => (await getMail())[0]?.ID).not.toBe(previous);
+  const [mail] = await getMail();
+  expect(mail.Content.Headers.To[0]).toContain(email);
+  const body = mail.Content.Body.replace(/=\r?\n/g, '').replace(/=3D/g, '=');
+  const token = body.match(/reset\?token=([\w-]+)/)[1];
+  const link = `/admin/reset?token=${token}&email=${email}`;
+
+  // Disable directly to keep the issued token valid past the normal admin cleanup.
+  psql("UPDATE users SET status='disabled' WHERE username='admin'");
+  const disabled = await forgot();
+  expect(disabled.status()).toBe(200);
+  expect(await disabled.text()).toEqual(await active.text());
+  expect((await getMail())[0].ID).toBe(mail.ID);
+
+  const form = { password: 'newpassword', password2: 'newpassword' };
+  for (const response of [await page.request.get(link), await page.request.post(link, { form, maxRedirects: 0 })]) {
+    expect(response.status()).toBe(403);
+    expect(await response.text()).toContain('Invalid login or password');
+  }
+
+  psql("UPDATE users SET status='enabled' WHERE username='admin'");
+  expect((await page.request.get('/api/profile')).status()).toBe(403);
+  await login(page, 'admin', 'listmonk');
 });
 
 test.describe('Passkeys', () => {
