@@ -284,6 +284,8 @@ func (c *Core) UpdateCampaignStatus(id int, status string) (models.Campaign, err
 		if cm.Status != models.CampaignStatusRunning && cm.Status != models.CampaignStatusPaused {
 			errMsg = c.i18n.T("campaigns.onlyActiveCancel")
 		}
+	default:
+		errMsg = c.i18n.Ts("globals.messages.invalidFields", "name", "status")
 	}
 
 	if len(errMsg) > 0 {

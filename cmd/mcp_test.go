@@ -191,7 +191,8 @@ func TestMCPArgumentsBeforeDispatch(t *testing.T) {
 	f(`{"name":"create_subscriber","arguments":{"email":"test@example.invalid"}}`, false)
 	f(`{"name":"delete_subscribers","arguments":{"id":[42,"43"]}}`, false)
 	f(`{"name":"create_subscriber","arguments":{"email":"test@example.invalid","name":"test","attribs":[]}}`, false)
-	f(`{"name":"get_lists","arguments":{"minimal":"true"}}`, false)
+	f(`{"name":"get_lists","arguments":{"minimal":true}}`, false)
+	f(`{"name":"get_campaigns","arguments":{"no_body":"true"}}`, false)
 }
 
 func TestMCPToolAnnotations(t *testing.T) {

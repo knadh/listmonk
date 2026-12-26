@@ -185,7 +185,6 @@ var mcpTools = []mcpTool{
 			{"tag", "[]string", "Filter by tags", false},
 			{"type", "string", "public|private", false},
 			{"status", "string", "active|archived", false},
-			{"minimal", "boolean", "Return all lists with minimal fields (no pagination)", false},
 		}, mcpArgPage...), mcpArgOrder...),
 	},
 	{
