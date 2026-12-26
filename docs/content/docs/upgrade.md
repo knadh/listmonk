@@ -88,7 +88,7 @@ Restore your pre-upgrade DB (required) _(be careful, this will wipe your existin
 3. Restore the backup from the shell.
 
    ```shell
-   psql -h 127.0.0.1 -p 5432 -U listmonk -W listmonk < listmonk-preupgrade-db.sql
+   psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5432 -U listmonk -W listmonk < listmonk-preupgrade-db.sql
    ```
 
 4. Set the app image in `docker-compose.yml` to the matching release, for example `listmonk/listmonk:v2.4.0`.
