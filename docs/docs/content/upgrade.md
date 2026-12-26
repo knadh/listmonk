@@ -60,9 +60,8 @@ create schema public;
 \q
 psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5432 -U listmonk -W listmonk < listmonk-preupgrade-db.sql
 ```
-`-v ON_ERROR_STOP=1` makes `psql` stop at the first error and exit with a non-zero code. Without it, `psql` prints the errors, carries on, and still exits with `0`, which can leave a partially restored database. If the restore fails, fix the cause and repeat this step before restarting listmonk.
 
-Before restarting, check that the restore worked: the `pgcrypto` extension exists (`\dx` in `psql`; `drop schema public cascade` removes it) and your tables, such as `settings` and `subscribers`, have the expected rows. On startup, the docker setup runs `./listmonk --install --idempotent`, which installs a fresh, empty database if the `settings` table is missing.
+Ensure the restore completes successfully before restarting listmonk.
 
 3. Edit the `docker-compose.yml`:
 ```
