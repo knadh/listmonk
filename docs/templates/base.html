@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/static/style.css">
   {% block head %}{% endblock head %}
 </head>
-{% set logo %}<a href="/" class="logo" aria-label="listmonk home">{{ load_data(path="static/static/images/logo.svg", format="plain") | safe }}</a>{% endset %}
+{% set logo = load_data(path="static/static/images/logo.svg", format="plain") %}
 <body{% block layout %}{% endblock layout %}>
 {% block content %}{% endblock content %}
 </body>

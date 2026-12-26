@@ -1,3 +1,23 @@
+const themeButtons = document.querySelectorAll('.theme-switch button');
+
+function setTheme(theme) {
+  document.documentElement.style.colorScheme = theme;
+  for (const button of themeButtons) {
+    button.setAttribute('aria-pressed', button.value === theme);
+  }
+}
+
+setTheme(document.documentElement.style.colorScheme);
+for (const button of themeButtons) {
+  button.onclick = () => {
+    setTheme(button.value);
+    try {
+      if (button.value) localStorage.setItem('theme', button.value);
+      else localStorage.removeItem('theme');
+    } catch {}
+  };
+}
+
 const search = document.querySelector('input[type="search"]');
 const results = document.querySelector('#results');
 const menu = document.querySelector('[data-sidebar] nav');

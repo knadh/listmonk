@@ -4,7 +4,7 @@
 {% set release = load_data(path="data/github.json") %}
 <nav data-topnav>
   <div class="container hstack justify-between">
-    {{ logo | safe }}
+    <a href="/" class="logo" aria-label="listmonk home">{{ logo | safe }}</a>
     <div class="hstack gap-6">
       <a href="/#download">Download</a>
       <a href="/#hosting">Hosting</a>

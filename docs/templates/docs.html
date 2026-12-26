@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 
 {% block head %}
+  <script>
+    // Apply the saved theme before the page renders.
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.style.colorScheme = theme;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="/static/docs.css">
   <script defer src="https://unpkg.com/@knadh/oat/oat.min.js"></script>
   <script defer src="/search_index.en.js"></script>
@@ -13,14 +20,27 @@
 {% set docs = get_section(path="docs/_index.md") %}
 <nav data-topnav>
   <button class="outline" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
-  {{ logo | safe }}
-  <a href="/docs/">Docs</a>
-  <a class="home" href="/">Home</a>
-  <a href="https://github.com/knadh/listmonk">GitHub&nbsp;↗</a>
+  <a href="/docs/" class="logo" aria-label="listmonk docs">{{ logo | safe }}</a>
+  <div class="hstack gap-6">
+    <a href="/">Home</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/knadh/listmonk">GitHub&nbsp;↗</a>
+  </div>
 </nav>
 <aside data-sidebar>
   <header>
     <input type="search" placeholder="Search docs" aria-label="Search docs">
+    <div class="theme-switch hstack gap-1 mt-2" role="group" aria-label="Theme">
+      <button class="ghost small" value="" title="System" aria-label="System">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+      </button>
+      <button class="ghost small" value="light" title="Light" aria-label="Light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="ghost small" value="dark" title="Dark" aria-label="Dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
   </header>
   <nav aria-label="Documentation">
     <ul>
