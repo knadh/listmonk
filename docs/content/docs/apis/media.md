@@ -1,9 +1,12 @@
 +++
 title = "Media"
 weight = 230
+extra.toc_depth = 2
 +++
 
 # API / Media
+
+[Upload a file](#post-apimedia) and use the returned `uri` in your campaign. You can [organise files with tags](#put-apimediamedia_id) and search by name or tag.
 
 Method | Endpoint                                             | Description
 -------|------------------------------------------------------|---------------------------------
@@ -14,20 +17,19 @@ POST   | [/api/media](#post-apimedia)                         | Upload media fil
 PUT    | [/api/media/{media_id}](#put-apimediamedia_id)          | Update media tags
 DELETE | [/api/media/{media_id}](#delete-apimediamedia_id)    | Delete uploaded media file
 
-______________________________________________________________________
+---
 
-#### GET /api/media {#get-apimedia}
+## GET /api/media {#get-apimedia}
 
 Get uploaded media. The optional `query` parameter searches filenames and tags. Repeat the `tag` parameter to filter by exact tags.
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/media' \
---header 'Content-Type: multipart/form-data; boundary=--------------------------093715978792575906250298'
+curl -u 'api_user:token' 'http://localhost:9000/api/media'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -43,19 +45,20 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/media' \
     ]
 }
 ```
-______________________________________________________________________
 
-#### GET /api/media/tags {#get-apimediatags}
+---
+
+## GET /api/media/tags {#get-apimediatags}
 
 Get all tags and item count for each tag for a given provider.
 
-##### Example Request
+### Example request
 
 ```shell
 curl -u 'api_user:token' 'http://localhost:9000/api/media/tags'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -66,29 +69,29 @@ curl -u 'api_user:token' 'http://localhost:9000/api/media/tags'
 }
 ```
 
-______________________________________________________________________
+---
 
-#### GET /api/media/{media_id} {#get-apimediamedia_id}
+## GET /api/media/{media_id} {#get-apimediamedia_id}
 
-Retrieve a specific media.
+Retrieve a specific media item.
 
-##### Parameters
+### Parameters
 
-| Name          | Type      | Required | Description      |
-|:--------------|:----------|:---------|:-----------------|
-| media_id      | Number    | Yes      | Media ID.        |
+| Name       | Type   | Required | Description |
+| ---------- | ------ | -------- | ----------- |
+| `media_id` | number | Yes      | Media ID.   |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' 'http://localhost:9000/api/media/7' 
+curl -u 'api_user:token' 'http://localhost:9000/api/media/7'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
-  "data": 
+  "data":
     {
         "id": 7,
         "uuid": "62e32e97-d6ca-4441-923f-b62607000dd1",
@@ -102,28 +105,28 @@ curl -u 'api_username:access_token' 'http://localhost:9000/api/media/7'
     }
 }
 ```
-______________________________________________________________________
 
-#### POST /api/media {#post-apimedia}
+---
+
+## POST /api/media {#post-apimedia}
 
 Upload a media file.
 
-##### Parameters
+### Parameters
 
-| Field | Type      | Required | Description         |
-|-------|-----------|----------|---------------------|
-| file  | File      | Yes      | Media file to upload|
-| tags  | String    | No       | Tag to assign. Repeat this multipart field for multiple tags. |
+| Field  | Type   | Required | Description                                                   |
+| ------ | ------ | -------- | ------------------------------------------------------------- |
+| `file` | file   | Yes      | Media file to upload.                                         |
+| `tags` | string | No       | Tag to assign. Repeat this multipart field for multiple tags. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X POST 'http://localhost:9000/api/media' \
---header 'Content-Type: multipart/form-data; boundary=--------------------------183679989870526937212428' \
---form 'file=@/path/to/image.jpg'
+curl -u 'api_user:token' 'http://localhost:9000/api/media' \
+    -F 'file=@/path/to/image.jpg'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -138,39 +141,39 @@ curl -u "api_user:token" -X POST 'http://localhost:9000/api/media' \
 }
 ```
 
-______________________________________________________________________
+---
 
-#### PUT /api/media/{media_id} {#put-apimediamedia_id}
+## PUT /api/media/{media_id} {#put-apimediamedia_id}
 
 Update a media item's tags.
 
 ```shell
 curl -u 'api_user:token' -X PUT 'http://localhost:9000/api/media/1' \
---header 'Content-Type: application/json' \
---data '{"tags": ["newsletter", "summer-sale"]}'
+    -H 'Content-Type: application/json' \
+    --data '{"tags": ["newsletter", "summer-sale"]}'
 ```
 
 Returns the updated media item.
 
-______________________________________________________________________
+---
 
-#### DELETE /api/media/{media_id} {#delete-apimediamedia_id}
+## DELETE /api/media/{media_id} {#delete-apimediamedia_id}
 
 Delete an uploaded media file.
 
-##### Parameters
+### Parameters
 
-| Field    | Type      | Required | Description             |
-|----------|-----------|----------|-------------------------|
-| media_id | number    | Yes      | ID of media file to delete |
+| Field      | Type   | Required | Description                 |
+| ---------- | ------ | -------- | --------------------------- |
+| `media_id` | number | Yes      | ID of media file to delete. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X DELETE 'http://localhost:9000/api/media/1'
+curl -u 'api_user:token' -X DELETE 'http://localhost:9000/api/media/1'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {

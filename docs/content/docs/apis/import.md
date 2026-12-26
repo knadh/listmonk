@@ -1,9 +1,12 @@
 +++
 title = "Import"
 weight = 210
+extra.toc_depth = 2
 +++
 
 # API / Import
+
+[Upload a subscriber file](#post-apiimportsubscribers), then check [progress](#get-apiimportsubscribers) and [logs](#get-apiimportsubscriberslogs) while it runs.
 
 Method   | Endpoint                                        | Description
 ---------|-------------------------------------------------|------------------------------------------------
@@ -12,19 +15,19 @@ GET      | [/api/import/subscribers/logs](#get-apiimportsubscriberslogs) | Retri
 POST     | [/api/import/subscribers](#post-apiimportsubscribers) | Upload a file for bulk subscriber import.
 DELETE   | [/api/import/subscribers](#delete-apiimportsubscribers) | Stop and remove an import.
 
-______________________________________________________________________
+---
 
-#### GET /api/import/subscribers {#get-apiimportsubscribers}
+## GET /api/import/subscribers {#get-apiimportsubscribers}
 
 Retrieve the status of an ongoing import.
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/import/subscribers'
+curl -u 'api_user:token' 'http://localhost:9000/api/import/subscribers'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -37,19 +40,20 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/import/subscribers'
 }
 ```
 
-______________________________________________________________________
+---
 
-#### GET /api/import/subscribers/logs {#get-apiimportsubscriberslogs}
+## GET /api/import/subscribers/logs {#get-apiimportsubscriberslogs}
 
 Retrieve logs from an ongoing import.
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/import/subscribers/logs'
+curl -u 'api_user:token' \
+    'http://localhost:9000/api/import/subscribers/logs'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -57,60 +61,70 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/import/subscribers/lo
 }
 ```
 
-______________________________________________________________________
+---
 
-#### POST /api/import/subscribers {#post-apiimportsubscribers}
+## POST /api/import/subscribers {#post-apiimportsubscribers}
 
-Send a CSV (optionally ZIP compressed) file to import subscribers. Use a multipart form POST.
+Send a CSV (optionally ZIP compressed) file to import subscribers. Use a multipart form POST. The import runs in the background. For ZIP files, listmonk reads only the first CSV.
 
-##### Parameters
+### Parameters
 
-| Name   | Type        | Required | Description                              |
-|:-------|:------------|:---------|:-----------------------------------------|
-| params | JSON string | Yes      | Stringified JSON with import parameters. |
-| file   | file        | Yes      | File for upload.                         |
+| Name     | Type        | Required | Description                              |
+| -------- | ----------- | -------- | ---------------------------------------- |
+| `params` | JSON string | Yes      | Stringified JSON with import parameters. |
+| `file`   | file        | Yes      | File for upload.                         |
 
+### `params` (JSON string)
 
-#### `params` (JSON string)
-| Name      | Type     | Required | Description                                                                                                                        |
-|:----------|:---------|:---------|:-----------------------------------------------------------------------------------------------------------------------------------|
-| mode      | string   | Yes      | `subscribe` or `blocklist`                                                                                                         |
-| delim     | string   | Yes      | Single character indicating delimiter used in the CSV file, eg: `,`                                                                |
-| lists     | []number |          | Array of list IDs to subscribe to.                                                                                                 |
-| overwrite | bool     |          | Whether to overwrite the subscriber parameters including subscriptions or ignore records that are already present in the database. |
+| Name                  | Type     | Required | Description                                                          |
+| --------------------- | -------- | -------- | -------------------------------------------------------------------- |
+| `mode`                | string   | Yes      | `subscribe` or `blocklist`.                                          |
+| `delim`               | string   | Yes      | Single character indicating delimiter used in the CSV file, eg: `,`  |
+| `lists`               | number[] | No       | Array of list IDs to subscribe to.                                   |
+| `subscription_status` | string   | No       | `unconfirmed` (default for `subscribe`), `confirmed` or `unsubscribed` (default for `blocklist`). |
+| `overwrite`           | boolean  | No       | Whether to overwrite the subscriber parameters including subscriptions or ignore records that are already present in the database. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X POST 'http://localhost:9000/api/import/subscribers' \
-  -F 'params={"mode":"subscribe", "subscription_status":"confirmed", "delim":",", "lists":[1, 2], "overwrite": true}' \
-  -F "file=@/path/to/subs.csv"
+curl -u 'api_user:token' 'http://localhost:9000/api/import/subscribers' \
+    -F 'params={
+        "mode": "subscribe",
+        "subscription_status": "confirmed",
+        "delim": ",",
+        "lists": [1, 2],
+        "overwrite": true
+    }' \
+    -F 'file=@/path/to/subs.csv'
 ```
 
-##### Example Response
+### Example response
 
 ```json
-    {
-        "mode": "subscribe", // subscribe or blocklist
-        "delim": ",",        // delimiter in the uploaded file
-        "lists":[1],         // array of list IDs to import into
-        "overwrite": true    // overwrite existing entries or skip them?
+{
+    "data": {
+        "name": "subs.csv",
+        "total": 0,
+        "imported": 0,
+        "status": "importing"
     }
+}
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/import/subscribers {#delete-apiimportsubscribers}
+## DELETE /api/import/subscribers {#delete-apiimportsubscribers}
 
 Stop and delete an ongoing import.
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X DELETE 'http://localhost:9000/api/import/subscribers' 
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/import/subscribers'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {

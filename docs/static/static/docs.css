@@ -3,10 +3,10 @@ h1, h2, h3, h4, h5 {
 }
 
 hr {
-  margin: var(--space-16) 0;
+  margin: var(--space-10) 0;
 }
 
-[data-topnav] > a:last-child, [rel="next"] { margin-inline-start: auto; }
+[data-topnav] > .home, [rel="next"] { margin-inline-start: auto; }
 
 [data-sidebar] nav {
   overflow-wrap: anywhere;
@@ -22,17 +22,31 @@ hr {
 main { scroll-padding-top: var(--space-6); }
 
 main .container {
-  gap: var(--space-12);
-  padding-inline: clamp(1rem, 3vw, 3rem);
+  --container-max: 80rem;
+  gap: var(--space-8);
+  padding-inline: clamp(1rem, 2vw, 2rem);
 }
 
 article {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+  > p, > ul, > ol { line-height: 1.65; }
+  > h2 { font-size: var(--text-3); margin-block: var(--space-12) var(--space-3); }
+  > h3 { font-size: var(--text-4); margin-block: var(--space-8) var(--space-3); }
+  > h4 { font-size: var(--text-5); margin-block: var(--space-8) var(--space-2); }
+  > h5 { font-size: var(--text-6); margin-block-start: var(--space-6); }
+  > h1 + h2 { margin-block-start: var(--space-6); }
+  td:first-child > code { white-space: nowrap; }
+  td { vertical-align: top; }
 }
 
-.table { min-width: 0; }
+.table {
+  min-width: 0;
+  border: 1px solid var(--border);
+
+  thead { background: var(--muted); }
+}
 
 .toc {
   position: sticky;
@@ -51,8 +65,11 @@ article {
   .toc { display: none; }
 }
 
-pre button {
-  position: sticky;
-  right: 0;
-  float: right;
+pre {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: start;
+  gap: var(--space-3);
+
+  code { flex: 1; overflow-x: auto; }
 }

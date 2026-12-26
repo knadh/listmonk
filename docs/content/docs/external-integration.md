@@ -9,7 +9,16 @@ In many environments, a mailing list manager's subscriber database is not run in
 
 ## Using APIs
 
-The [subscriber APIs](@/docs/apis/subscribers.md) offers several APIs to manipulate the subscribers database, like addition, updation, and deletion. For bulk synchronisation, a CSV can be generated (and optionally zipped) and posted to the import API.
+The [subscriber APIs](@/docs/apis/subscribers.md) offer several APIs to manipulate the subscribers database, like addition, updation, and deletion. For bulk synchronisation, a CSV can be generated (and optionally zipped) and posted to the import API.
+
+| Task | API |
+| --- | --- |
+| Add a subscriber when a customer signs up | [Create a subscriber](@/docs/apis/subscribers.md#post-apisubscribers) |
+| Update selected fields without replacing subscriptions | [Patch a subscriber](@/docs/apis/subscribers.md#patch-apisubscriberssubscriber_id) |
+| Remove a subscriber | [Delete a subscriber](@/docs/apis/subscribers.md#delete-apisubscriberssubscriber_id) |
+| Synchronise many records at once | [Import a CSV file](@/docs/apis/import.md#post-apiimportsubscribers), optionally compressed as a ZIP |
+
+Create an [API user](@/docs/apis/apis.md#auth) with permissions for the operations you need.
 
 ## Interacting directly with the DB
 

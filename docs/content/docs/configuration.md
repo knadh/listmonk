@@ -5,17 +5,23 @@ weight = 30
 
 # Configuration
 
-### TOML Configuration file
+## TOML configuration file
+
+To generate a new sample configuration file, run:
+
+```shell
+./listmonk --new-config
+```
+
 One or more TOML files can be read by passing `--config config.toml` multiple times. Apart from a few low level configuration variables and the database configuration, all other settings can be managed from the `Settings` dashboard on the admin UI.
 
-To generate a new sample configuration file, run `listmonk --new-config`
+## Environment variables
 
-### Environment variables
-Variables defined in config.toml can also be provided as environment variables prefixed by `LISTMONK_` with periods replaced by `__` (double underscore). To start listmonk purely with environment variables without a configuration file, set the environment variables and pass the config flag as `--config=""`.
+Variables defined in `config.toml` can also be provided as environment variables prefixed by `LISTMONK_` with periods replaced by `__` (double underscore). To start listmonk purely with environment variables without a configuration file, set the environment variables and pass the config flag as `--config=""`.
 
 Supported variables:
 
-| **Environment variable**       | Example value  |
+| Environment variable       | Example value  |
 | ------------------------------ | -------------- |
 | `LISTMONK_app__address`        | "0.0.0.0:9000" |
 | `LISTMONK_db__host`            | db             |
@@ -29,24 +35,25 @@ Supported variables:
 | `LISTMONK_db__max_lifetime`    | 300s           |
 | `LISTMONK_db__params`          | "application_name=listmonk" |
 
+## Customizing system templates
 
-### Customizing system templates
 See [system templates](@/docs/templating.md#system-templates).
 
+---
 
-### HTTP routes
+## HTTP routes
+
 When configuring auth proxies and web application firewalls, use this table.
 
-#### Private admin endpoints.
+### Private admin endpoints
 
 | Methods | Route              | Description             |
 | ------- | ------------------ | ----------------------- |
-| `*`     | `/api/*`           | Admin APIs              |
+| `*`     | `/api/*`           | Admin APIs, excluding the public routes below |
 | `GET`   | `/admin/*`         | Admin UI and HTML pages |
 | `POST`  | `/webhooks/bounce` | Admin bounce webhook    |
 
-
-#### Public endpoints to expose to the internet.
+### Public endpoints {#public-endpoints-to-expose-to-the-internet}
 
 | Methods     | Route                        | Description                                   |
 | ----------- | ---------------------------- | --------------------------------------------- |
@@ -56,126 +63,126 @@ When configuring auth proxies and web application firewalls, use this table.
 | `GET`       | `/public/*`                  | Static files for HTML subscription pages      |
 | `POST`      | `/webhooks/service/*`        | Bounce webhook endpoints for SES, Azure ACS, Sendgrid, and other supported providers |
 | `GET`       | `/uploads/*`                 | The file upload path configured in media settings |
-| `GET`       | `/api/public/captcha/altcha` | (if using altcha captcha) The api endpoint for altcha |
+| `GET`       | `/api/public/lists`          | Active public lists                           |
+| `POST`      | `/api/public/subscription`   | Public signups, if enabled                    |
+| `GET`       | `/api/public/archive`        | Public campaign archive, if enabled           |
+| `GET`       | `/api/public/captcha/altcha` | CAPTCHA challenge when using ALTCHA           |
 
+## Secret key
 
-#### Secret key
 listmonk generates and stores a secret key in the settings table (`internal.secret_key`) when it's first set up. This secret is used to sign links.
 
-To rotate the key, run the following SQL and restart listmonk. This invalidates all previously sent signed links.
+To rotate the key, run the following SQL and restart listmonk. **This invalidates all previously sent signed links.**
+
 ```sql
 UPDATE settings SET value = TO_JSONB(ENCODE(GEN_RANDOM_BYTES(32), 'hex')) WHERE key = 'internal.secret_key';
 ```
 
-------------
+---
 
 ## Media uploads
 
-#### Using filesystem
+### Using filesystem
 
-When configuring `docker` volume mounts for using filesystem media uploads, you can follow either of two approaches. [The second option may be necessary if](https://github.com/knadh/listmonk/issues/1169#issuecomment-1674475945) your setup requires you to use `sudo` for docker commands. 
+When configuring Docker volume mounts for using filesystem media uploads, you can follow either of two approaches. [The second option may be necessary if](https://github.com/knadh/listmonk/issues/1169#issuecomment-1674475945) your setup requires you to use `sudo` for docker commands.
 
-After making any changes you will need to run `sudo docker compose stop ; sudo docker compose up`. 
+After making any changes you will need to run `docker compose up -d`.
 
-And under `https://listmonk.mysite.com/admin/settings` you put `/listmonk/uploads`. 
+And under **Settings → Media** you put `/listmonk/uploads`.
 
-#### Using volumes
+### Using volumes
 
 Using `docker volumes`, you can specify the name of volume and destination for the files to be uploaded inside the container.
 
-
-```yml
-app:
+```yaml
+services:
+  app:
     volumes:
-      - type: volume
-        source: listmonk-uploads
-        target: /listmonk/uploads
+      - listmonk-uploads:/listmonk/uploads
 
 volumes:
   listmonk-uploads:
 ```
 
-<div role="alert" class="flex-col gap-1 mb-4">
-  <strong>Note</strong>
-
 This volume is managed by `docker` itself, and you can find the host path with `docker volume inspect listmonk_listmonk-uploads`.
 
-</div>
+### Using bind mounts
 
-#### Using bind mounts
-
-```yml
-  app:
-    volumes:
-      - ./path/on/your/host/:/path/inside/container
-```
-Eg:
-```yml
+```yaml
+services:
   app:
     volumes:
       - ./data/uploads:/listmonk/uploads
 ```
-The files will be available inside `/data/uploads` directory on the host machine.
 
-To use the default `uploads` folder:
-```yml
-  app:
-    volumes:
-      - ./uploads:/listmonk/uploads
-```
+The files will be available inside `./data/uploads` directory on the host machine.
 
-------------
+To use the default `uploads` directory, change the mapping to `./uploads:/listmonk/uploads`.
+
+---
 
 ## Logs
 
+**Settings → Logs** in admin shows the last 5000 lines of the standard log output but gets erased when listmonk is restarted.
+
 ### Docker
 
-https://docs.docker.com/engine/reference/commandline/logs/
+Use [Docker logs](https://docs.docker.com/engine/reference/commandline/logs/) to follow the app or inspect database output. These commands use the container names in the sample Compose file.
+
+```shell
+docker logs -f listmonk_app
+docker logs -t listmonk_db
 ```
-sudo docker logs -f
-sudo docker logs listmonk_app -t
-sudo docker logs listmonk_db -t
-sudo docker logs --help
-```
-Container info: `sudo docker inspect listmonk_listmonk`
+
+Container info: `sudo docker inspect listmonk_app`
 
 Docker logs to `/dev/stdout` and `/dev/stderr`. The logs are collected by the docker daemon and stored in your node's host path (by default). The same can be configured (/etc/docker/daemon.json) in your docker daemon settings to setup other logging drivers, logrotate policy and more, which you can read about [here](https://docs.docker.com/config/containers/logging/configure/).
 
 ### Binary
 
-listmonk logs to `stdout`, which is usually not saved to any file. To save listmonk logs to a file use `./listmonk > listmonk.log`.
+listmonk logs to `stdout`, which is usually not saved to any file. To save listmonk logs to a file use:
 
-Settings -> Logs in admin shows the last 5000 lines of the standard log output but gets erased when listmonk is restarted.
+```shell
+./listmonk > listmonk.log
+```
 
-For the [service file](https://github.com/knadh/listmonk/blob/master/listmonk%40.service), you can use `ExecStart=/bin/bash -ce "exec /usr/bin/listmonk --config /etc/listmonk/config.toml --static-dir /etc/listmonk/static >>/etc/listmonk/listmonk.log 2>&1"` to create a log file that persists after restarts. [More info](https://github.com/knadh/listmonk/issues/1462#issuecomment-1868501606).
+For the [service file](https://github.com/knadh/listmonk/blob/master/listmonk%40.service), you can use the following to create a log file that persists after restarts. [More info](https://github.com/knadh/listmonk/issues/1462#issuecomment-1868501606).
 
+```ini
+ExecStart=/bin/bash -ce "exec /usr/bin/listmonk --config /etc/listmonk/config.toml --static-dir /etc/listmonk/static >>/etc/listmonk/listmonk.log 2>&1"
+```
 
 ## Time zone
 
-To change listmonk's time zone (logs, etc.) edit `docker-compose.yml`:
-```
-environment:
-    - TZ=Etc/UTC
-```
-with any Timezone listed [here](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Then run `sudo docker-compose stop ; sudo docker-compose up` after making changes.
+To change listmonk's time zone (logs, etc.) edit `docker-compose.yml` with any time zone listed [here](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Then run `docker compose up -d` after making changes.
 
-------------
+```yaml
+environment:
+  TZ: Etc/UTC
+```
+
+---
 
 ## SMTP
 
-#### Retries
-The `Settings -> SMTP -> Retries` denotes the number of times a message that fails at the moment of sending is retried silently using different connections from the SMTP pool. The messages that fail even after retries are the ones that are logged as errors and ignored.
+### Retries
 
-#### SMTP ports
+The **Settings → SMTP → Retries** denotes the number of times a message that fails at the moment of sending is retried silently using different connections from the SMTP pool. The messages that fail even after retries are the ones that are logged as errors and ignored.
+
+### SMTP ports
+
 Some server hosts block outgoing SMTP ports (25, 465). You may have to contact your host to unblock them before being able to send e-mails. Eg: [Hetzner](https://docs.hetzner.com/cloud/servers/faq/#why-can-i-not-send-any-mails-from-my-server).
 
-#### HELO hostname
+### HELO hostname
+
 By default, listmonk will auto-generate a hostname and advertise that to the SMTP server. Certain hosts such as Google Workspace SMTP and relay require it to be set to a valid hostname (FQDN).
 
-------------
+---
 
 ## Performance
 
 ### Batch size
 
 The batch size parameter is useful when working with very large lists with millions of subscribers for maximising throughput. It is the number of subscribers that are fetched from the database sequentially in a single cycle (~5 seconds) when a campaign is running. Increasing the batch size uses more memory, but reduces the round trip to the database.
+
+For slow dashboards or subscriber counts, see [Performance](@/docs/maintenance/performance.md).

@@ -1,43 +1,46 @@
 +++
 title = "Bounces"
 weight = 260
+extra.toc_depth = 2
 +++
 
 # API / Bounces
 
+[Configure bounce processing](@/docs/bounces.md) before querying records. To record new events, use the [bounce webhook](@/docs/bounces.md#webhook-api).
+
 Method   | Endpoint                                                | Description
 ---------|---------------------------------------------------------|------------------------------------------------
 GET      | [/api/bounces](#get-apibounces)                         | Retrieve bounce records.
-DELETE   | [/api/bounces](#delete-apibounces)                      | Delete all/multiple bounce records.
+DELETE   | [/api/bounces?all=true](#delete-apibounces)             | Delete all bounce records.
+DELETE   | [/api/bounces?id=…](#delete-apibounces_1)               | Delete selected bounce records.
 DELETE   | [/api/bounces/{bounce_id}](#delete-apibouncesbounce_id) | Delete specific bounce record.
 
+---
 
-______________________________________________________________________
+## GET /api/bounces {#get-apibounces}
 
-#### GET /api/bounces {#get-apibounces}
+Retrieve the bounce records. Filter by campaign, source or bounce type. This example retrieves the two most recent records for campaign `1`.
 
-Retrieve the bounce records.
+### Parameters
 
-##### Parameters
+| Name          | Type   | Required | Description                                                 |
+| ------------- | ------ | -------- | ----------------------------------------------------------- |
+| `campaign_id` | number | No       | Filter by campaign ID.                                      |
+| `source`      | string | No       | Filter by the source that reported the bounce.              |
+| `type`        | string | No       | Filter by bounce type.                                      |
+| `page`        | number | No       | Page number for pagination.                                 |
+| `per_page`    | number | No       | Results per page. Set to `all` to return all results.       |
+| `order_by`    | string | No       | Sort by `email`, `campaign_name`, `source` or `created_at`. |
+| `order`       | string | No       | Sort in `asc` or `desc` order.                              |
 
-| Name       | Type     | Required | Description                                                      |
-|:-----------|:---------|:---------|:-----------------------------------------------------------------|
-| campaign_id| number   |          | Bounce record retrieval for particular campaign id               |
-| page       | number   |          | Page number for pagination.                                      |
-| per_page   | number   |          | Results per page. Set to 'all' to return all results.            |
-| source     | string   |          |                                |
-| order_by   | string   |          | Fields by which bounce records are ordered. Options:"email", "campaign_name", "source", "created_at".        |
-| order      | number   |          | Sorts the result. Allowed values: 'asc','desc'                   |
-
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/bounces?campaign_id=1&page=1&per_page=2' \ 
-    -H 'accept: application/json' -H 'Content-Type: application/x-www-form-urlencoded' \
-    --data '{"source":"demo","order_by":"created_at","order":"asc"}'
+curl -u 'api_user:token' -G 'http://localhost:9000/api/bounces' \
+    -d 'campaign_id=1&page=1&per_page=2&order_by=created_at&order=desc'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -84,25 +87,26 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/bounces?campaign_id=1
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/bounces {#delete-apibounces}
+## DELETE /api/bounces?all=true {#delete-apibounces}
 
-To delete all bounces.
+Delete all bounces.
 
-##### Parameters
+### Parameters
 
-| Name    | Type      | Required | Description                          |
-|:--------|:----------|:---------|:-------------------------------------|
-| all     | bool      | Yes      | Bool to confirm deleting all bounces |
+| Name  | Type    | Required | Description                        |
+| ----- | ------- | -------- | ---------------------------------- |
+| `all` | boolean | Yes      | Set to `true` to confirm deletion. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/bounces?all=true'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/bounces?all=true'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -110,25 +114,26 @@ curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/bounces
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/bounces {#delete-apibounces_1}
+## DELETE /api/bounces?id=… {#delete-apibounces_1}
 
-To delete multiple bounce records.
+Delete multiple bounce records. Repeat `id` for each record to delete.
 
-##### Parameters
+### Parameters
 
-| Name    | Type      | Required | Description                          |
-|:--------|:----------|:---------|:-------------------------------------|
-| id      | number    | Yes      | Id's of bounce records to delete.    |
+| Name | Type   | Required | Description       |
+| ---- | ------ | -------- | ----------------- |
+| `id` | number | Yes      | Bounce record ID. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/bounces?id=840965&id=840168&id=840879'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/bounces?id=840965&id=840168&id=840879'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -136,19 +141,20 @@ curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/bounces
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/bounces/{bounce_id} {#delete-apibouncesbounce_id}
+## DELETE /api/bounces/{bounce_id} {#delete-apibouncesbounce_id}
 
-To delete specific bounce id.
+Delete a specific bounce record by ID.
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/bounces/840965'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/bounces/840965'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {

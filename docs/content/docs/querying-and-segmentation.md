@@ -5,7 +5,13 @@ weight = 80
 
 # Querying and segmenting subscribers
 
-listmonk allows the writing of partial Postgres SQL expressions to query, filter, and segment subscribers.
+listmonk allows the writing of partial Postgres SQL expressions to query, filter, and segment subscribers. Enter just the condition in the subscriber query box. For example, to find everyone with an address at `domain.com`, use the following expression.
+
+```sql
+subscribers.email LIKE '%@domain.com'
+```
+
+The [subscriber API](@/docs/apis/subscribers.md#get-apisubscribers) accepts the same expression in the `query` parameter. See the [SQL query permission](@/docs/roles-and-permissions.md#subscriberssql_query) before granting access.
 
 ## Database fields
 
@@ -39,69 +45,68 @@ Here's a sample JSON map of attributes assigned to an imaginary subscriber.
 }
 ```
 
-![listmonk screenshot](/docs/images/edit-subscriber.png)
+![Editing a subscriber’s JSON attributes](/docs/images/edit-subscriber.png)
 
 ## Sample SQL query expressions
 
-![listmonk](/docs/images/query-subscribers.png)
+![Filtering subscribers with a SQL expression](/docs/images/query-subscribers.png)
 
-#### Find a subscriber by e-mail
+### Find a subscriber by e-mail
+
+Use `=` for a single address or `LIKE` for a pattern.
 
 ```sql
--- Exact match
 subscribers.email = 'some@domain.com'
-
--- Partial match to find e-mails that end in @domain.com.
-subscribers.email LIKE '%@domain.com'
-
 ```
 
-#### Find a subscriber by name
+### Find a subscriber by name
+
+Find all subscribers whose name starts with John.
 
 ```sql
--- Find all subscribers whose name starts with John.
-subscribers.email LIKE 'John%'
-
+subscribers.name LIKE 'John%'
 ```
 
-#### Multiple conditions
+### Multiple conditions
+
+Find all Johns who have been blocklisted.
 
 ```sql
--- Find all Johns who have been blocklisted.
-subscribers.email LIKE 'John%' AND subscribers.status = 'blocklisted'
+subscribers.name LIKE 'John%' AND subscribers.status = 'blocklisted'
 ```
 
-#### Querying subscribers who viewed the campaign email
+### Querying subscribers who viewed the campaign email
+
+Find all subscribers who viewed the campaign email. Replace `123` with the campaign ID.
 
 ```sql
--- Find all subscribers who viewed the campaign email.
-EXISTS(SELECT 1 FROM campaign_views WHERE campaign_views.subscriber_id=subscribers.id AND campaign_views.campaign_id=<put_id_of_campaign>)
+EXISTS (
+    SELECT 1 FROM campaign_views
+    WHERE campaign_views.subscriber_id = subscribers.id
+      AND campaign_views.campaign_id = 123
+)
 ```
 
-#### Querying attributes
+### Querying attributes
+
+The `->>` operator returns the value as text. Find all subscribers who live in Bengaluru and have done more than 3 projects. Here `projects` is cast into an integer so that we can apply the numerical operator `>`.
 
 ```sql
--- The ->> operator returns the value as text. Find all subscribers
--- who live in Bengaluru and have done more than 3 projects.
--- Here 'projects' is cast into an integer so that we can apply the
--- numerical operator >
 subscribers.attribs->>'city' = 'Bengaluru' AND
     (subscribers.attribs->>'projects')::INT > 3
 ```
 
-#### Querying nested attributes
+### Querying nested attributes
+
+Find all blocklisted subscribers who like to drink tea, can code Python and prefer coding Go.
+
+The `->` operator returns the value as a structure. The `?` operator checks for the existence of a value in a list.
 
 ```sql
--- Find all blocklisted subscribers who like to drink tea, can code Python
--- and prefer coding Go.
---
--- The -> operator returns the value as a structure. Here, the "languages" field
--- The ? operator checks for the existence of a value in a list.
 subscribers.status = 'blocklisted' AND
     (subscribers.attribs->>'likes_tea')::BOOLEAN = true AND
     subscribers.attribs->'stack'->'languages' ? 'python' AND
     subscribers.attribs->'stack'->>'preferred_language' = 'go'
-
 ```
 
 To learn how to write SQL expressions to do advanced querying on JSON attributes, refer to the Postgres [JSONB documentation](https://www.postgresql.org/docs/11/functions-json.html).

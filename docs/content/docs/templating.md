@@ -10,18 +10,31 @@ A template is a re-usable HTML design that can be used across campaigns and tran
 
 listmonk supports [Go template](https://pkg.go.dev/text/template) expressions that let you create powerful, dynamic HTML templates. It also integrates 100+ useful [Sprig template functions](https://masterminds.github.io/sprig/).
 
-<div role="alert" data-variant="warning" class="flex-col gap-1 mb-4">
-  <strong>Warning</strong>
-
-Sprig template functions are powerful and Turing-complete, allowing programming of complex behaviour in templates. This means that it is also possible to program undesired behaviour, such as overloading memory on the host by concatenating large strings in a loop. Ensure that templating (campaigns, templates) permissions are given only to trusted users.
-
-</div>
-
 ## Campaign templates
-Campaign templates are used in e-mail campaigns. These templates are created and managed on the UI under `Campaigns -> Templates`, and are selected when creating new campaigns.
+
+Campaign templates are used in e-mail campaigns. These templates are created and managed on the UI under **Campaigns → Templates**, and are selected when creating new campaigns.
+
+The expression `{{ template "content" . }}` should appear exactly once in every template denoting the spot where an e-mail's content is inserted.
+
+```html
+<p>Hello {{ .Subscriber.FirstName }},</p>
+
+{{ template "content" . }}
+
+<a href="{{ UnsubscribeURL }}">Unsubscribe</a>
+```
+
+For use with plaintext campaigns, create a template with no HTML content and just the placeholder `{{ template "content" . }}`.
 
 ## Transactional templates
-Transactional templates are used for sending arbitrary transactional messages using the transactional API. These templates are created and managed on the UI under `Campaigns -> Templates`.
+
+Transactional templates are used for sending arbitrary transactional messages using the [transactional API](@/docs/apis/transactional.md). These templates are created and managed on the UI under **Campaigns → Templates**.
+
+Write the entire message in the template. Pass values in the `data` field of a transactional API request and read them with `.Tx.Data`.
+
+With `{"order_id": 42}`, the template `Order {{ .Tx.Data.order_id }} has shipped.` produces **Order 42 has shipped.**
+
+---
 
 ## Template expressions
 
@@ -48,7 +61,7 @@ There are several template functions and expressions that can be used in campaig
 | `{{ .Subscriber.CreatedAt }}` | Timestamp when the subscriber was first added                                                |
 | `{{ .Subscriber.UpdatedAt }}` | Timestamp when the subscriber was modified                                                   |
 
-### Campaigns
+### Campaign fields {#campaigns}
 
 | Expression            | Description                                              |
 | --------------------- | -------------------------------------------------------- |
@@ -61,7 +74,7 @@ There are several template functions and expressions that can be used in campaig
 
 | Function                             | Description                                                                                                                                           |
 |--------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `{{ Date "2006-01-01" }}`            | Prints the current datetime for the given format expressed as a [Go date layout](https://yourbasic.org/golang/format-parse-string-time-date-example/) |
+| `{{ Date "2006-01-02" }}`            | Prints the current datetime for the given format expressed as a [Go date layout](https://yourbasic.org/golang/format-parse-string-time-date-example/) |
 | `{{ TrackLink "https://link.com" }}` | Takes a URL and generates a tracking URL over it. For use in campaign bodies and templates.                                                           |
 | `https://link.com@TrackLink`         | Shorthand for `TrackLink`. Eg: `<a href="https://link.com@TrackLink">Link</a>`                                                                        |
 | `{{ TrackView }}`                    | Inserts a single tracking pixel. Should only be used once, ideally in the template footer.                                                            |
@@ -72,14 +85,24 @@ There are several template functions and expressions that can be used in campaig
 | `{{ OptinURL }}`                     | URL to the double opt-in confirmation page. With signed links enabled, tied to the campaign's target lists; empty without target lists.              |
 | `{{ Safe "<!-- comment -->" }}`      | Add any HTML code as it is.                                                                                                                           |
 
-
 ### Sprig functions
+
 listmonk integrates the Sprig library that offers 100+ utility functions for working with strings, numbers, dates etc. that can be used in templating. Refer to the [Sprig documentation](https://masterminds.github.io/sprig/) for the full list of functions.
 
+<div role="alert" data-variant="warning" class="flex-col gap-1 mb-4">
+  <strong>Limit template editing to trusted users</strong>
+
+Sprig template functions are powerful and Turing-complete, allowing programming of complex behaviour in templates. This means that it is also possible to program undesired behaviour, such as overloading memory on the host by concatenating large strings in a loop. Ensure that templating (campaigns, templates) permissions are given only to trusted users.
+
+</div>
+
+---
+
+## Examples
 
 ### Example template
 
-The expression `{{ template "content" . }}` should appear exactly once in every template denoting the spot where an e-mail's content is inserted. Here's a sample HTML e-mail that has a fixed header and footer that inserts the content in the middle.
+Here's a sample HTML e-mail that has a fixed header and footer that inserts the content in the middle.
 
 ```html
 <!DOCTYPE html>
@@ -129,30 +152,21 @@ The expression `{{ template "content" . }}` should appear exactly once in every 
 </html>
 ```
 
-<div role="alert" class="flex-col gap-1 mb-4">
-  <strong>Note</strong>
-
-For use with plaintext campaigns, create a template with no HTML content and just the placeholder `{{ template "content" . }}`
-
-</div>
-
 ### Example campaign body
 
 Campaign bodies can be composed using the built-in WYSIWYG editor or as raw HTML documents. Assuming that the subscriber has a set of [attributes defined](@/docs/querying-and-segmentation.md#sample-attributes), this example shows how to render those values in a campaign.
 
-```
+```html
 Hey, did you notice how the template showed your first name?
-Your last name is {{.Subscriber.LastName }}.
+Your last name is {{ .Subscriber.LastName }}.
 
 You have done {{ .Subscriber.Attribs.projects }} projects.
-
 
 {{ if eq .Subscriber.Attribs.city "Bengaluru" }}
   You live in Bangalore!
 {{ else }}
   Where do you live?
 {{ end }}
-
 
 Here is a link for you to click that will be tracked.
 <a href="{{ TrackLink "https://google.com" }}">Google</a>
@@ -161,18 +175,25 @@ Here is a link for you to click that will be tracked.
 
 The above example uses an `if` condition to show one of two messages depending on the value of a subscriber attribute. Many such dynamic expressions are possible with Go templating expressions.
 
+---
+
 ## System templates
+
 System templates are used for rendering public user-facing pages such as the subscription management page, and in automatically generated system e-mails such as the opt-in confirmation e-mail. These are bundled into listmonk but can be customized by copying the [static directory](https://github.com/knadh/listmonk/tree/master/static) locally, and passing its path to listmonk with the `./listmonk --static-dir=your/custom/path` flag.
 
-You can fetch the static files with:<br>
-`mkdir -p /home/ubuntu/listmonk/static ; wget -O - https://github.com/knadh/listmonk/archive/master.tar.gz | tar xz -C /home/ubuntu/listmonk/static --strip=2 "listmonk-master/static"`
+You can fetch the static files with:
+
+```shell
+mkdir -p /home/ubuntu/listmonk/static
+wget -O - https://github.com/knadh/listmonk/archive/master.tar.gz | \
+  tar xz -C /home/ubuntu/listmonk/static --strip=2 "listmonk-master/static"
+```
 
 [Docker example](https://yasoob.me/posts/setting-up-listmonk-opensource-newsletter-mailing/#custom-static-files), [binary example](https://github.com/knadh/listmonk/blob/master/listmonk-simple.service).
 
-
 ### Public pages
 
-| /static/public/        |                                                          |
+| File in `static/public/templates/` | Purpose |
 |------------------------|--------------------------------------------------------------------|
 | `index.html`             | Base template with the header and footer that all pages use.        |
 | `home.html`              | Landing page on the root domain with the login button.              |
@@ -181,16 +202,13 @@ You can fetch the static files with:<br>
 | `subscription.html`      | Subscription management page with options for data export and wipe. |
 | `subscription-form.html` | List selection and subscription form page.                          |
 
+To edit the appearance of the public pages using CSS and JavaScript, head to **Settings → Appearance → Public**:
 
-To edit the appearance of the public pages using CSS and Javascript, head to Settings > Appearance > Public:
-
-![image](https://user-images.githubusercontent.com/55474996/153739792-93074af6-d1dd-40aa-8cde-c02ea4bbb67b.png)
-
-
+![Custom CSS and JavaScript settings for public pages](https://user-images.githubusercontent.com/55474996/153739792-93074af6-d1dd-40aa-8cde-c02ea4bbb67b.png)
 
 ### System e-mails
 
-| /static/email-templates/         |                                                                                                                                    |
+| File in `static/email-templates/` | Purpose |
 |----------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
 | `base.html`                      | Base template with the header and footer that all system generated e-mails use.                                               |
 | `campaign-status.html`           | E-mail notification that is sent to admins on campaign start, completion etc.                                                      |
@@ -198,12 +216,12 @@ To edit the appearance of the public pages using CSS and Javascript, head to Set
 | `subscriber-data.html`           | E-mail that is sent to subscribers when they request a full dump of their private data.                                            |
 | `subscriber-optin.html`          | Automatic opt-in confirmation e-mail that is sent to an unconfirmed subscriber when they are added.                                |
 | `subscriber-optin-campaign.html` | E-mail content that's inserted into a campaign body when starting an opt-in campaign from the lists page.                          |
-| `default.tpl`                    | Default campaign template that is created in Campaigns -> Templates when listmonk is first installed. This is not used after that. |
+| `default.tpl`                    | Default campaign template that is created in **Campaigns → Templates** when listmonk is first installed. This is not used after that. |
 
 <div role="alert" class="flex-col gap-1 mb-4">
   <strong>Note</strong>
 
-To turn system e-mail templates to plaintext, remove `<!doctype html>` from base.html and remove all HTML tags from the templates while retaining the Go templating code.
+To turn system e-mail templates to plaintext, remove `<!doctype html>` from `base.html` and remove all HTML tags from the templates while retaining the Go templating code.
 
 </div>
 

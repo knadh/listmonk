@@ -1,68 +1,79 @@
 +++
 title = "Subscribers"
 weight = 190
+extra.toc_depth = 2
 +++
 
 # API / Subscribers
 
-| Method | Endpoint                                                                                | Description                                    |
-| ------ | --------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| GET    | [/api/subscribers](#get-apisubscribers)                                                 | Query and retrieve subscribers.                |
-| GET    | [/api/subscribers/{subscriber_id}](#get-apisubscriberssubscriber_id)                    | Retrieve a specific subscriber.                |
-| GET    | [/api/subscribers/{subscriber_id}/export](#get-apisubscriberssubscriber_idexport)       | Export a specific subscriber.                  |
-| GET    | [/api/subscribers/{subscriber_id}/bounces](#get-apisubscriberssubscriber_idbounces)     | Retrieve a subscriber's bounce records.        |
-| POST   | [/api/subscribers](#post-apisubscribers)                                                | Create a new subscriber.                       |
-| POST   | [/api/subscribers/{subscriber_id}/optin](#post-apisubscriberssubscriber_idoptin)        | Sends opt-in confirmation email to subscribers. |
-| POST   | [/api/public/subscription](#post-apipublicsubscription)                                 | Create a public subscription.                  |
-| PUT    | [/api/subscribers/lists](#put-apisubscriberslists)                                      | Modify subscriber list memberships.            |
-| PUT    | [/api/subscribers/query/lists](#put-apisubscribersquerylists)                           | Bulk modify list memberships using SQL/Search queries. |
-| PUT    | [/api/subscribers/{subscriber_id}](#put-apisubscriberssubscriber_id)                    | Update a specific subscriber.                  |
-| PATCH  | [/api/subscribers/{subscriber_id}](#patch-apisubscriberssubscriber_id)                  | Partially update a specific subscriber.        |
-| PUT    | [/api/subscribers/{subscriber_id}/blocklist](#put-apisubscriberssubscriber_idblocklist) | Blocklist a specific subscriber.               |
-| PUT    | [/api/subscribers/blocklist](#put-apisubscribersblocklist)                              | Blocklist one or many subscribers.             |
-| PUT    | [/api/subscribers/query/blocklist](#put-apisubscribersqueryblocklist)                   | Blocklist subscribers based on SQL expression. |
-| DELETE | [/api/subscribers/{subscriber_id}](#delete-apisubscriberssubscriber_id)                 | Delete a specific subscriber.                  |
-| DELETE | [/api/subscribers/{subscriber_id}/bounces](#delete-apisubscriberssubscriber_idbounces)  | Delete a specific subscriber's bounce records. |
+[Create a subscriber](#post-apisubscribers) with their list memberships or [import a CSV](@/docs/apis/import.md#post-apiimportsubscribers) for a bulk upload. Use [PATCH](#patch-apisubscriberssubscriber_id) to update individual fields.
+
+| Method | Endpoint                                                                                            | Description                                         |
+| ------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| GET    | [/api/subscribers](#get-apisubscribers)                                                             | Query and retrieve subscribers.                     |
+| GET    | [/api/subscribers/{subscriber_id}](#get-apisubscriberssubscriber_id)                                | Retrieve a specific subscriber.                     |
+| GET    | [/api/subscribers/{subscriber_id}/export](#get-apisubscriberssubscriber_idexport)                   | Export a specific subscriber.                       |
+| GET    | [/api/subscribers/{subscriber_id}/bounces](#get-apisubscriberssubscriber_idbounces)                 | Retrieve a subscriber's bounce records.             |
+| POST   | [/api/subscribers](#post-apisubscribers)                                                            | Create a new subscriber.                            |
+| POST   | [/api/subscribers/{subscriber_id}/optin](#post-apisubscriberssubscriber_idoptin)                    | Send an opt-in confirmation e-mail.                 |
+| POST   | [/api/public/subscription](#post-apipublicsubscription)                                             | Create a public subscription.                       |
+| PUT    | [/api/subscribers/lists](#put-apisubscriberslists)                                                  | Modify subscriber list memberships.                 |
+| PUT    | [/api/subscribers/query/lists](#put-apisubscribersquerylists)                                       | Change list memberships by query.                   |
+| PUT    | [/api/subscribers/{subscriber_id}](#put-apisubscriberssubscriber_id)                                | Update a specific subscriber.                       |
+| PATCH  | [/api/subscribers/{subscriber_id}](#patch-apisubscriberssubscriber_id)                              | Partially update a specific subscriber.             |
+| PUT    | [/api/subscribers/{subscriber_id}/blocklist](#put-apisubscriberssubscriber_idblocklist)             | Blocklist a specific subscriber.                    |
+| PUT    | [/api/subscribers/blocklist](#put-apisubscribersblocklist)                                          | Blocklist one or many subscribers.                  |
+| PUT    | [/api/subscribers/query/blocklist](#put-apisubscribersqueryblocklist)                               | Blocklist subscribers matching a SQL expression.    |
+| DELETE | [/api/subscribers/{subscriber_id}](#delete-apisubscriberssubscriber_id)                             | Delete a specific subscriber.                       |
+| DELETE | [/api/subscribers/{subscriber_id}/bounces](#delete-apisubscriberssubscriber_idbounces)              | Delete a specific subscriber's bounce records.      |
 | DELETE | [/api/subscribers/{subscriber_id}/activity/{type}](#delete-apisubscriberssubscriber_idactivitytype) | Clear a subscriber's campaign views or link clicks. |
-| DELETE | [/api/subscribers](#delete-apisubscribers)                                              | Delete one or more subscribers.                |
-| POST   | [/api/subscribers/query/delete](#post-apisubscribersquerydelete)                        | Delete subscribers based on SQL expression.    |
+| DELETE | [/api/subscribers](#delete-apisubscribers)                                                          | Delete one or more subscribers.                     |
+| POST   | [/api/subscribers/query/delete](#post-apisubscribersquerydelete)                                    | Delete subscribers matching a SQL expression.       |
 
-______________________________________________________________________
+---
 
-#### GET /api/subscribers {#get-apisubscribers}
+## GET /api/subscribers {#get-apisubscribers}
 
-Retrieve all subscribers.
+Retrieve all subscribers. Filter by list membership or a [SQL expression](@/docs/querying-and-segmentation.md).
 
-##### Query parameters
+### Query parameters
 
-| Name                | Type   | Required | Description                                                           |
-| :------------------ | :----- | :------- | :-------------------------------------------------------------------- |
-| query               | string |          | Subscriber search by SQL expression.                                  |
-| list_id             | int[]  |          | ID of lists to filter by. Repeat in the query for multiple values.    |
-| subscription_status | string |          | Subscription status to filter by if there are one or more `list_id`s. |
-| order_by            | string |          | Result sorting field. Options: name, status, created_at, updated_at.  |
-| order               | string |          | Sorting order: ASC for ascending, DESC for descending.                |
-| page                | number |          | Page number for paginated results.                                    |
-| per_page            | number |          | Results per page. Set as 'all' for all results.                       |
+| Name                  | Type     | Required | Description                                              |
+| --------------------- | -------- | -------- | -------------------------------------------------------- |
+| `query`               | string   | No       | Subscriber search by SQL expression.                     |
+| `list_id`             | number[] | No       | ID of lists to filter by. Repeat in the query for multiple values. |
+| `subscription_status` | string   | No       | Subscription status to filter by if there are one or more `list_id`s. |
+| `order_by`            | string   | No       | Sort by `name`, `status`, `created_at`, or `updated_at`. |
+| `order`               | string   | No       | `ASC` for ascending or `DESC` for descending.            |
+| `page`                | number   | No       | Page number for paginated results.                       |
+| `per_page`            | number   | No       | Results per page. Use `all` for all results.             |
 
-##### Example Request
+### Example request
+
+Get the first 100 subscribers.
 
 ```shell
-curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers?page=1&per_page=100' 
+curl -u 'api_user:token' -G 'http://localhost:9000/api/subscribers' \
+    -d 'page=1&per_page=100'
 ```
 
-```shell
-curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers?list_id=1&list_id=2&page=1&per_page=100'
-```
+Limit the results to lists `1` and `2`.
 
 ```shell
-curl -u 'api_username:access_token' -X GET 'http://localhost:9000/api/subscribers' \
+curl -u 'api_user:token' -G 'http://localhost:9000/api/subscribers' \
+    -d 'list_id=1&list_id=2&page=1&per_page=100'
+```
+
+Filter by name and city.
+
+```shell
+curl -u 'api_user:token' 'http://localhost:9000/api/subscribers' \
     --url-query 'page=1' \
     --url-query 'per_page=100' \
     --url-query "query=subscribers.name LIKE 'Test%' AND subscribers.attribs->>'city' = 'Bengaluru'"
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -140,25 +151,25 @@ curl -u 'api_username:access_token' -X GET 'http://localhost:9000/api/subscriber
 }
 ```
 
-______________________________________________________________________
+---
 
-#### GET /api/subscribers/{subscriber_id} {#get-apisubscriberssubscriber_id}
+## GET /api/subscribers/{subscriber_id} {#get-apisubscriberssubscriber_id}
 
 Retrieve a specific subscriber.
 
-##### Parameters
+### Parameters
 
-| Name          | Type   | Required | Description      |
-| :------------ | :----- | :------- | :--------------- |
-| subscriber_id | Number | Yes      | Subscriber's ID. |
+| Name            | Type   | Required | Description      |
+| --------------- | ------ | -------- | ---------------- |
+| `subscriber_id` | number | Yes      | Subscriber's ID. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers/1' 
+curl -u 'api_user:token' 'http://localhost:9000/api/subscribers/1'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -192,25 +203,26 @@ curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers/1'
     }
 }
 ```
-______________________________________________________________________
 
-#### GET /api/subscribers/{subscriber_id}/export {#get-apisubscriberssubscriber_idexport}
+---
 
-Export a specific subscriber's data that gives profile, list subscriptions, campaign views and link clicks information. Names of private lists are replaced with "Private list". 
+## GET /api/subscribers/{subscriber_id}/export {#get-apisubscriberssubscriber_idexport}
 
-##### Parameters
+Export a specific subscriber's data that gives profile, list subscriptions, campaign views and link clicks information. Names of private lists are replaced with "Private list".
 
-| Name          | Type   | Required | Description      |
-| :------------ | :----- | :------- | :--------------- |
-| subscriber_id | Number | Yes      | Subscriber's ID. |
+### Parameters
 
-##### Example Request
+| Name            | Type   | Required | Description      |
+| --------------- | ------ | -------- | ---------------- |
+| `subscriber_id` | number | Yes      | Subscriber's ID. |
+
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers/1/export' 
+curl -u 'api_user:token' 'http://localhost:9000/api/subscribers/1/export'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -242,24 +254,26 @@ curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers/1/exp
   "link_clicks": []
 }
 ```
-______________________________________________________________________
 
-#### GET /api/subscribers/{subscriber_id}/bounces {#get-apisubscriberssubscriber_idbounces}
+---
+
+## GET /api/subscribers/{subscriber_id}/bounces {#get-apisubscriberssubscriber_idbounces}
 
 Get a specific subscriber's bounce records.
-##### Parameters
+### Parameters
 
-| Name          | Type   | Required | Description      |
-| :------------ | :----- | :------- | :--------------- |
-| subscriber_id | Number | Yes      | Subscriber's ID. |
+| Name            | Type   | Required | Description      |
+| --------------- | ------ | -------- | ---------------- |
+| `subscriber_id` | number | Yes      | Subscriber's ID. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers/1/bounces' 
+curl -u 'api_user:token' \
+    'http://localhost:9000/api/subscribers/1/bounces'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -300,31 +314,47 @@ curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers/1/bou
 }
 ```
 
-______________________________________________________________________
+---
 
-#### POST /api/subscribers {#post-apisubscribers}
+## POST /api/subscribers {#post-apisubscribers}
 
 Create a new subscriber.
 
-##### Parameters
+### Parameters
 
-| Name                     | Type       | Required | Description                                                                                                                   |
-|:-------------------------|:-----------|:---------|:------------------------------------------------------------------------------------------------------------------------------|
-| email                    | string     | Yes      | Subscriber's email address.                                                                                                   |
-| name                     | string     | Yes      | Subscriber's name.                                                                                                            |
-| status                   | string     | Yes      | Subscriber's status: `enabled`, `blocklisted`.                                                                                |
-| lists                    | number\[\] |          | List of list IDs to subscribe to.                                                                                             |
-| attribs                  | JSON       |          | Optional JSON object attributes for the subscriber that can be used in message templates. Example `{"location": "Somewhere"}` |
-| preconfirm_subscriptions | bool       |          | If true, subscriptions are marked as confirmed and no opt-in emails are sent for double opt-in lists.                         |
+| Name                       | Type     | Required | Description                                                          |
+| -------------------------- | -------- | -------- | -------------------------------------------------------------------- |
+| `email`                    | string   | Yes      | Subscriber's email address.                                          |
+| `name`                     | string   | Yes      | Subscriber's name.                                                   |
+| `status`                   | string   | Yes      | Subscriber's status: `enabled`, `blocklisted`.                       |
+| `lists`                    | number[] | No       | List of list IDs to subscribe to.                                    |
+| `attribs`                  | JSON     | No       | Optional JSON object attributes for the subscriber that can be used in message templates. Example `{"location": "Somewhere"}`. |
+| `preconfirm_subscriptions` | boolean  | No       | If true, subscriptions are marked as confirmed and no opt-in emails are sent for double opt-in lists. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers' -H 'Content-Type: application/json' \
-    --data '{"email":"subscriber@domain.com","name":"The Subscriber","status":"enabled","lists":[1],"attribs":{"city":"Bengaluru","projects":3,"stack":{"languages":["go","python"]}}}'
+curl -u 'api_user:token' 'http://localhost:9000/api/subscribers' \
+    -H 'Content-Type: application/json' \
+    --data '{
+        "email": "subscriber@domain.com",
+        "name": "The Subscriber",
+        "status": "enabled",
+        "lists": [1],
+        "attribs": {
+            "city": "Bengaluru",
+            "projects": 3,
+            "stack": {
+                "languages": [
+                    "go",
+                    "python"
+                ]
+            }
+        }
+    }'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -346,59 +376,80 @@ curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers' -H '
 }
 ```
 
-______________________________________________________________________
+---
 
-#### POST /api/subscribers/{subscriber_id}/optin {#post-apisubscriberssubscriber_idoptin}
+## POST /api/subscribers/{subscriber_id}/optin {#post-apisubscriberssubscriber_idoptin}
 
-Sends opt-in confirmation email to subscribers.
+Send opt-in confirmation e-mail to subscribers.
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' 'http://localhost:9000/api/subscribers/11/optin' -H 'Content-Type: application/json' \
---data {}
+curl -u 'api_user:token' \
+    'http://localhost:9000/api/subscribers/11/optin' \
+    -H 'Content-Type: application/json' \
+    --data '{}'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
     "data": true
-} 
+}
 ```
-______________________________________________________________________
 
-#### POST /api/public/subscription {#post-apipublicsubscription}
+---
+
+## POST /api/public/subscription {#post-apipublicsubscription}
 
 Create a public subscription, accepts either a form-encoded or JSON-encoded body.
 
-Requires `Enable public subscription API` turned on in Settings → General. This is independent of the public subscription page. Note that this API does not enforce CAPTCHA and if you are turning it on, you might want to configure rate limits and other protections in a reverse proxy or WAF.
+Requires `Enable public subscription API` turned on in **Settings → General**. This is independent of the public subscription page.
 
-##### Parameters
+<div role="alert" data-variant="warning" class="flex-col gap-1 mb-4">
+  <strong>Protect the public endpoint</strong>
 
-| Name       | Type       | Required | Description                 |
-| :--------- | :--------- | :------- | :-------------------------- |
-| email      | string     | Yes      | Subscriber's email address. |
-| name       | string     |          | Subscriber's name.          |
-| list_uuids | string\[\] | Yes      | List of list UUIDs.         |
+Note that this API does not enforce CAPTCHA and if you are turning it on, you might want to configure rate limits and other protections in a reverse proxy or WAF.
 
-##### Example JSON Request
+</div>
+
+### Parameters
+
+| Name         | Type     | Required | Description                 |
+| ------------ | -------- | -------- | --------------------------- |
+| `email`      | string   | Yes      | Subscriber's email address. |
+| `name`       | string   | No       | Subscriber's name.          |
+| `list_uuids` | string[] | Yes      | List of list UUIDs.         |
+
+### Example JSON request
 
 ```shell
-curl 'http://localhost:9000/api/public/subscription' -H 'Content-Type: application/json' \
-    --data '{"email":"subscriber@domain.com","name":"The Subscriber","list_uuids": ["eb420c55-4cfb-4972-92ba-c93c34ba475d", "0c554cfb-eb42-4972-92ba-c93c34ba475d"]}'
+curl 'http://localhost:9000/api/public/subscription' \
+    -H 'Content-Type: application/json' \
+    --data '{
+        "email": "subscriber@domain.com",
+        "name": "The Subscriber",
+        "list_uuids": [
+            "eb420c55-4cfb-4972-92ba-c93c34ba475d",
+            "0c554cfb-eb42-4972-92ba-c93c34ba475d"
+        ]
+    }'
 ```
 
-##### Example Form Request
+### Example form request
+
+Note: For form requests, use `l` for multiple lists instead of `list_uuids`.
 
 ```shell
-curl -u 'http://localhost:9000/api/public/subscription' \
-    -d 'email=subscriber@domain.com' -d 'name=The Subscriber' -d 'l=eb420c55-4cfb-4972-92ba-c93c34ba475d' -d 'l=0c554cfb-eb42-4972-92ba-c93c34ba475d'
+curl 'http://localhost:9000/api/public/subscription' \
+    -d 'email=subscriber@domain.com' \
+    -d 'name=The Subscriber' \
+    -d 'l=eb420c55-4cfb-4972-92ba-c93c34ba475d' \
+    -d 'l=0c554cfb-eb42-4972-92ba-c93c34ba475d'
 ```
 
-Note: For form request, use `l` for multiple lists instead of `lists`.
-
-##### Example Response
+### Example response
 
 ```json
 {
@@ -406,121 +457,150 @@ Note: For form request, use `l` for multiple lists instead of `lists`.
 }
 ```
 
-______________________________________________________________________
+---
 
-#### PUT /api/subscribers/lists {#put-apisubscriberslists}
+## PUT /api/subscribers/lists {#put-apisubscriberslists}
 
 Modify subscriber list memberships.
 
-##### Parameters
+### Parameters
 
-| Name            | Type       | Required           | Description                                                       |
-| :-------------- | :--------- | :----------------- | :---------------------------------------------------------------- |
-| ids             | number\[\] | Yes                | Array of user IDs to be modified.                                 |
-| action          | string     | Yes                | Action to be applied: `add`, `remove`, or `unsubscribe`.          |
-| target_list_ids | number\[\] | Yes                | Array of list IDs to be modified.                                 |
-| status          | string     | Required for `add` | Subscriber status: `confirmed`, `unconfirmed`, or `unsubscribed`. |
+| Name              | Type     | Required  | Description                                                          |
+| ----------------- | -------- | --------- | -------------------------------------------------------------------- |
+| `ids`             | number[] | Yes       | IDs of the subscribers to update.                                    |
+| `action`          | string   | Yes       | Action to be applied: `add`, `remove`, or `unsubscribe`.             |
+| `target_list_ids` | number[] | Yes       | Array of list IDs to be modified.                                    |
+| `status`          | string   | For `add` | Subscription status, either `confirmed`, `unconfirmed` or `unsubscribed`. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X PUT 'http://localhost:9000/api/subscribers/lists' \
--H 'Content-Type: application/json' \
---data-raw '{"ids": [1, 2, 3], "action": "add", "target_list_ids": [4, 5, 6], "status": "confirmed"}'
-```
-
-##### Example Response
-
-```json
-{
-    "data": true
-} 
-```
-______________________________________________________________________
-
-#### PUT /api/subscribers/query/lists {#put-apisubscribersquerylists}
-
-Modify list memberships for multiple subscribers dynamically using a search query and/or SQL expression.
-
-##### Parameters
-
-| Name                | Type       | Required           | Description                                                                                     |
-| :------------------ | :--------- | :----------------- | :---------------------------------------------------------------------------------------------- |
-| action              | string     | Yes                | Action to be applied: `add`, `remove`, or `unsubscribe`.                                        |
-| target_list_ids     | number\[\] | Yes                | Array of list IDs that the matching subscribers should be added to or removed from.              |
-| query               | string     | No                 | SQL expression to filter subscribers (e.g., `subscribers.email LIKE '%@domain.com'`). |
-| search              | string     | No                 | Free-text search string targeting name, email, or other general text attributes.                 |
-| list_ids            | number\[\] | No                 | Optional list IDs to limit the query filter scope (only checks subscribers in these source lists). |
-| status              | string     | Required for `add` | Subscription status to set when subscribing: `confirmed`, `unconfirmed`, or `unsubscribed`.    |
-| subscription_status | string     | No                 | Optional subscription status filter to apply to the source lists specified in `list_ids`.       |
-
-##### Example Requests
-
-###### Subscribing Query Matches to a List
-```shell
-curl -u 'api_username:access_token' -X PUT 'http://localhost:9000/api/subscribers/query/lists' \
+curl -u 'api_user:token' -X PUT \
+    'http://localhost:9000/api/subscribers/lists' \
     -H 'Content-Type: application/json' \
-    --data-raw '{
-      "query": "subscribers.email LIKE '\''%@domain.com'\''",
-      "action": "add",
-      "target_list_ids": [3],
-      "status": "confirmed"
-}'
-
+    --data '{
+        "ids": [
+            1,
+            2,
+            3
+        ],
+        "action": "add",
+        "target_list_ids": [
+            4,
+            5,
+            6
+        ],
+        "status": "confirmed"
+    }'
 ```
 
-###### Removing Disqualified Subscribers from a List
-```shell
-curl -u 'api_username:access_token' -X PUT 'http://localhost:9000/api/subscribers/query/lists' \
-    -H 'Content-Type: application/json' \
-    --data-raw '{
-      "query": "NOT subscribers.email LIKE '\''%@domain.com'\''",
-      "action": "remove",
-      "target_list_ids": [3]
-}'
-```
+### Example response
 
-##### Example Response
 ```json
 {
     "data": true
 }
 ```
 
-______________________________________________________________________
+---
 
-#### PUT /api/subscribers/{subscriber_id} {#put-apisubscriberssubscriber_id}
+## PUT /api/subscribers/query/lists {#put-apisubscribersquerylists}
 
-Update a specific subscriber.
+Modify list memberships for multiple subscribers dynamically using a search query and/or SQL expression.
 
-> Refer to parameters from [POST /api/subscribers](#post-apisubscribers). Note: All parameters must be set, if not, the subscriber will be removed from all previously assigned lists.
+### Parameters
 
-______________________________________________________________________
+| Name                  | Type     | Required  | Description                                                          |
+| --------------------- | -------- | --------- | -------------------------------------------------------------------- |
+| `action`              | string   | Yes       | Action to be applied: `add`, `remove`, or `unsubscribe`.             |
+| `target_list_ids`     | number[] | Yes       | Array of list IDs that the matching subscribers should be added to or removed from. |
+| `query`               | string   | No        | SQL expression to filter subscribers (e.g., `subscribers.email LIKE '%@domain.com'`). |
+| `search`              | string   | No        | Free-text search string targeting name, email, or other general text attributes. |
+| `list_ids`            | number[] | No        | Optional list IDs to limit the query filter scope (only checks subscribers in these source lists). |
+| `status`              | string   | For `add` | Subscription status to set when subscribing: `confirmed`, `unconfirmed`, or `unsubscribed`. |
+| `subscription_status` | string   | No        | Optional subscription status filter to apply to the source lists specified in `list_ids`. |
 
-#### PATCH /api/subscribers/{subscriber_id} {#patch-apisubscriberssubscriber_id}
+### Example requests
+
+#### Subscribe matching addresses {#subscribing-query-matches-to-a-list}
+
+```shell
+curl -u 'api_user:token' -X PUT \
+    'http://localhost:9000/api/subscribers/query/lists' \
+    -H 'Content-Type: application/json' \
+    --data-binary @- <<'EOF'
+{
+    "query": "subscribers.email LIKE '%@domain.com'",
+    "action": "add",
+    "target_list_ids": [3],
+    "status": "confirmed"
+}
+EOF
+```
+
+#### Remove addresses outside the domain {#removing-disqualified-subscribers-from-a-list}
+
+```shell
+curl -u 'api_user:token' -X PUT \
+    'http://localhost:9000/api/subscribers/query/lists' \
+    -H 'Content-Type: application/json' \
+    --data-binary @- <<'EOF'
+{
+    "query": "NOT subscribers.email LIKE '%@domain.com'",
+    "action": "remove",
+    "target_list_ids": [3]
+}
+EOF
+```
+
+### Example response
+
+```json
+{
+    "data": true
+}
+```
+
+---
+
+## PUT /api/subscribers/{subscriber_id} {#put-apisubscriberssubscriber_id}
+
+Update a specific subscriber. Refer to parameters from [POST /api/subscribers](#post-apisubscribers).
+
+<div role="alert" data-variant="warning" class="flex-col gap-1 mb-4">
+  <strong>Include all list memberships</strong>
+
+Omitting `lists` or sending an empty array clears the subscriber's memberships. Use [PATCH](#patch-apisubscriberssubscriber_id) to change individual fields without affecting subscriptions.
+
+</div>
+
+---
+
+## PATCH /api/subscribers/{subscriber_id} {#patch-apisubscriberssubscriber_id}
 
 Partially update a subscriber. Only fields present in the request body are updated. Unlike PUT, omitting the `lists` field preserves existing list subscriptions. `PUT` treats empty `lists` as a signal to clear all subscriptions.
 
-##### Parameters
+### Parameters
 
-| Name                     | Type       | Required | Description                                                                                                                       |
-|:-------------------------|:-----------|:---------|:----------------------------------------------------------------------------------------------------------------------------------|
-| email                    | string     |          | Subscriber's email address. Updated only if provided.                                                                             |
-| name                     | string     |          | Subscriber's name. Updated only if provided.                                                                                      |
-| status                   | string     |          | Subscriber's status: `enabled`, `disabled`, `blocklisted`. Updated only if provided.                                              |
-| lists                    | number\[\] |          | Array of list IDs. If provided, replaces the subscriber's current list subscriptions. If omitted, existing subscriptions are kept. |
-| attribs                  | JSON       |          | JSON object of subscriber attributes. If provided, merged with existing attributes.                                               |
-| preconfirm_subscriptions | bool       |          | If true, subscriptions are marked as confirmed and no opt-in emails are sent for double opt-in lists.                             |
+| Name                       | Type     | Required | Description                                                          |
+| -------------------------- | -------- | -------- | -------------------------------------------------------------------- |
+| `email`                    | string   | No       | Subscriber's email address.                                          |
+| `name`                     | string   | No       | Subscriber's name.                                                   |
+| `status`                   | string   | No       | Subscriber's status: `enabled`, `disabled`, `blocklisted`.           |
+| `lists`                    | number[] | No       | Array of list IDs. If provided, replaces the subscriber's current list subscriptions. If omitted, existing subscriptions are kept. |
+| `attribs`                  | JSON     | No       | JSON object of subscriber attributes. If provided, merged with existing attributes. |
+| `preconfirm_subscriptions` | boolean  | No       | If true, subscriptions are marked as confirmed and no opt-in emails are sent for double opt-in lists. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X PATCH 'http://localhost:9000/api/subscribers/1' \
+curl -u 'api_user:token' -X PATCH \
+    'http://localhost:9000/api/subscribers/1' \
     -H 'Content-Type: application/json' \
     --data '{"name":"Updated Name"}'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -545,82 +625,91 @@ curl -u 'api_username:access_token' -X PATCH 'http://localhost:9000/api/subscrib
 }
 ```
 
-______________________________________________________________________
+---
 
-#### PUT /api/subscribers/{subscriber_id}/blocklist {#put-apisubscriberssubscriber_idblocklist}
+## PUT /api/subscribers/{subscriber_id}/blocklist {#put-apisubscriberssubscriber_idblocklist}
 
 Blocklist a specific subscriber.
 
-##### Parameters
+### Parameters
 
-| Name          | Type   | Required | Description      |
-| :------------ | :----- | :------- | :--------------- |
-| subscriber_id | Number | Yes      | Subscriber's ID. |
+| Name            | Type   | Required | Description      |
+| --------------- | ------ | -------- | ---------------- |
+| `subscriber_id` | number | Yes      | Subscriber's ID. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X PUT 'http://localhost:9000/api/subscribers/9/blocklist'
+curl -u 'api_user:token' -X PUT \
+    'http://localhost:9000/api/subscribers/9/blocklist'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
     "data": true
-} 
+}
 ```
 
-______________________________________________________________________
+---
 
-#### PUT /api/subscribers/blocklist {#put-apisubscribersblocklist}
+## PUT /api/subscribers/blocklist {#put-apisubscribersblocklist}
 
 Blocklist multiple subscribers.
 
-##### Parameters
+### Parameters
 
-| Name | Type   | Required | Description      |
-| :--- | :----- | :------- | :--------------- |
-| ids  | Number | Yes      | Subscriber's ID. |
+| Name  | Type     | Required | Description     |
+| ----- | -------- | -------- | --------------- |
+| `ids` | number[] | Yes      | Subscriber IDs. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X PUT 'http://localhost:8080/api/subscribers/blocklist' -H 'Content-Type: application/json' --data-raw '{"ids":[2,1]}'
+curl -u 'api_user:token' -X PUT \
+    'http://localhost:9000/api/subscribers/blocklist' \
+    -H 'Content-Type: application/json' \
+    --data '{"ids":[2,1]}'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
     "data": true
-} 
+}
 ```
 
-______________________________________________________________________
+---
 
-#### PUT /api/subscribers/query/blocklist {#put-apisubscribersqueryblocklist}
+## PUT /api/subscribers/query/blocklist {#put-apisubscribersqueryblocklist}
 
 Blocklist subscribers based on SQL expression.
 
-> Refer to the [querying and segmentation](@/docs/querying-and-segmentation.md#querying-and-segmenting-subscribers) section for more information on how to query subscribers with SQL expressions.
+Refer to the [querying and segmentation](@/docs/querying-and-segmentation.md#querying-and-segmenting-subscribers) section for more information on how to query subscribers with SQL expressions.
 
-##### Parameters
+### Parameters
 
-| Name     | Type     | Required | Description                                  |
-| :------- | :------- | :------- | :------------------------------------------- |
-| query    | string   | Yes      | SQL expression to filter subscribers with.   |
-| list_ids | []number | No       | Optional list IDs to limit the filtering to. |
+| Name       | Type     | Required | Description                                  |
+| ---------- | -------- | -------- | -------------------------------------------- |
+| `query`    | string   | Yes      | SQL expression to filter subscribers with.   |
+| `list_ids` | number[] | No       | Optional list IDs to limit the filtering to. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X POST 'http://localhost:9000/api/subscribers/query/blocklist' \
--H 'Content-Type: application/json' \
---data-raw '{"query":"subscribers.name LIKE \'John Doe\' AND subscribers.attribs->>'\''city'\'' = '\''Bengaluru'\''"}'
+curl -u 'api_user:token' -X PUT \
+    'http://localhost:9000/api/subscribers/query/blocklist' \
+    -H 'Content-Type: application/json' \
+    --data-binary @- <<'EOF'
+{
+    "query": "subscribers.name = 'John Doe' AND subscribers.attribs->>'city' = 'Bengaluru'"
+}
+EOF
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -628,25 +717,26 @@ curl -u 'api_username:access_token' -X POST 'http://localhost:9000/api/subscribe
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/subscribers/{subscriber_id} {#delete-apisubscriberssubscriber_id}
+## DELETE /api/subscribers/{subscriber_id} {#delete-apisubscriberssubscriber_id}
 
 Delete a specific subscriber.
 
-##### Parameters
+### Parameters
 
-| Name          | Type   | Required | Description      |
-| :------------ | :----- | :------- | :--------------- |
-| subscriber_id | Number | Yes      | Subscriber's ID. |
+| Name            | Type   | Required | Description      |
+| --------------- | ------ | -------- | ---------------- |
+| `subscriber_id` | number | Yes      | Subscriber's ID. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/subscribers/9'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/subscribers/9'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -654,25 +744,26 @@ curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/subscri
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/subscribers/{subscriber_id}/bounces {#delete-apisubscriberssubscriber_idbounces}
+## DELETE /api/subscribers/{subscriber_id}/bounces {#delete-apisubscriberssubscriber_idbounces}
 
-Delete a subscriber's bounce records
+Delete a subscriber's bounce records.
 
-##### Parameters
+### Parameters
 
-| Name | Type          | Required | Description      |
-| :--- | :------------ | :------- | :--------------- |
-| id   | subscriber_id | Yes      | Subscriber's ID. |
+| Name            | Type   | Required | Description      |
+| --------------- | ------ | -------- | ---------------- |
+| `subscriber_id` | number | Yes      | Subscriber's ID. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/subscribers/9/bounces'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/subscribers/9/bounces'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -680,20 +771,21 @@ curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/subscri
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/subscribers/{subscriber_id}/activity/{type} {#delete-apisubscriberssubscriber_idactivitytype}
+## DELETE /api/subscribers/{subscriber_id}/activity/{type} {#delete-apisubscriberssubscriber_idactivitytype}
 
 Clear a subscriber's activity. `type` must be `campaign_views` or `link_clicks`.
 Only the selected activity type is deleted. Requires `subscribers:manage` and access to the subscriber.
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/subscribers/1/activity/campaign_views'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/subscribers/1/activity/campaign_views'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -701,25 +793,26 @@ curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/subscri
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/subscribers {#delete-apisubscribers}
+## DELETE /api/subscribers {#delete-apisubscribers}
 
 Delete one or more subscribers.
 
-##### Parameters
+### Parameters
 
-| Name | Type       | Required | Description                |
-| :--- | :--------- | :------- | :------------------------- |
-| id   | number\[\] | Yes      | Array of subscriber's IDs. |
+| Name | Type     | Required | Description                                      |
+| ---- | -------- | -------- | ------------------------------------------------ |
+| `id` | number[] | Yes      | Subscriber IDs. Repeat `id` for each subscriber. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/subscribers?id=10&id=11'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/subscribers?id=10&id=11'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -727,30 +820,34 @@ curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/subscri
 }
 ```
 
-______________________________________________________________________
+---
 
-#### POST /api/subscribers/query/delete {#post-apisubscribersquerydelete}
+## POST /api/subscribers/query/delete {#post-apisubscribersquerydelete}
 
-Delete subscribers based on SQL expression.
+Delete subscribers based on SQL expression. [Check the matches](#get-apisubscribers) before deleting them.
 
-##### Parameters
+### Parameters
 
-| Name     | Type     | Required | Description                                                        |
-| :------- | :------- | :------- | :----------------------------------------------------------------- |
-| query    | string   | No       | SQL expression to filter subscribers with.                         |
-| list_ids | []number | No       | Optional list IDs to limit the filtering to.                       |
-| all      | bool     | No       | When set to `true`, ignores any query and deletes all subscribers. |
+| Name       | Type     | Required | Description                                                        |
+| ---------- | -------- | -------- | ------------------------------------------------------------------ |
+| `query`    | string   | No       | SQL expression to filter subscribers with.                         |
+| `list_ids` | number[] | No       | Optional list IDs to limit the filtering to.                       |
+| `all`      | boolean  | No       | When set to `true`, ignores any query and deletes all subscribers. |
 
-
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X POST 'http://localhost:9000/api/subscribers/query/delete' \
--H 'Content-Type: application/json' \
---data-raw '{"query":"subscribers.name LIKE \'John Doe\' AND subscribers.attribs->>'\''city'\'' = '\''Bengaluru'\''"}'
+curl -u 'api_user:token' -X POST \
+    'http://localhost:9000/api/subscribers/query/delete' \
+    -H 'Content-Type: application/json' \
+    --data-binary @- <<'EOF'
+{
+    "query": "subscribers.name = 'John Doe' AND subscribers.attribs->>'city' = 'Bengaluru'"
+}
+EOF
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {

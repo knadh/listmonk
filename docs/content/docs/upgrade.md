@@ -5,33 +5,35 @@ weight = 40
 
 # Upgrade
 
+Choose the instructions for your [binary](#binary) or [Docker](#docker) installation.
+
 <div role="alert" data-variant="warning" class="flex-col gap-1 mb-4">
   <strong>Warning</strong>
 
-Always take a backup of the Postgres database before upgrading listmonk
+Always take a backup of the Postgres database before upgrading listmonk.
 
 </div>
 
 ## Binary
-- Stop the running instance of listmonk.
-- Download the [latest release](https://github.com/knadh/listmonk/releases) and extract the listmonk binary and overwrite the previous version.
-- `./listmonk --upgrade` to upgrade an existing database schema. Upgrades are idempotent and running them multiple times has no side effects.
-- Run `./listmonk` again.
+
+1. Stop the running instance of listmonk.
+2. Download the [latest release](https://github.com/knadh/listmonk/releases) and extract the listmonk binary and overwrite the previous version.
+3. `./listmonk --upgrade` to upgrade an existing database schema. Upgrades are idempotent and running them multiple times has no side effects.
+4. Run `./listmonk` again.
 
 If you installed listmonk as a service, you will need to stop it before overwriting the binary. Something like `sudo systemctl stop listmonk` or `sudo service listmonk stop` should work. Then overwrite the binary with the new version, then run `./listmonk --upgrade`, and `start` it back with the same commands.
 
-If it's not running as a service, `pkill -9 listmonk` will stop the listmonk process.
-
-------------
-
 ## Docker
-**Important:** The following instructions are for the new [docker-compose.yml](https://github.com/knadh/listmonk/blob/master/docker-compose.yml) file.
+
+**Important:** The following instructions are for the new [docker-compose.yml](https://github.com/knadh/listmonk/blob/master/docker-compose.yml) file. The `--upgrade` step runs automatically.
 
 ```shell
-docker compose down app
+docker compose stop app
 docker compose pull
-docker compose up app -d
+docker compose up -d app
 ```
+
+### Older Compose files
 
 If you are using an older docker-compose.yml file, you have to run the `--upgrade` step manually.
 
@@ -41,12 +43,11 @@ docker-compose pull && docker-compose run --rm app ./listmonk --upgrade
 docker-compose up -d app db
 ```
 
-------------
-
 ## Nightly
+
 See [here](@/docs/installation.md#nightly) for instructions on how to access the nightly builds.
 
------------
+---
 
 ## Downgrade
 
@@ -56,28 +57,39 @@ To restore a previous version, you have to restore the DB for that particular ve
 
 1. Stop listmonk.
 2. Restore your pre-upgrade database.
-3. If you're using `docker compose`, edit `docker-compose.yml` and change `listmonk:latest` to `listmonk:v2.4.0` _(for example)_.
+3. If you're using `docker compose`, edit `docker-compose.yml` and change `listmonk/listmonk:latest` to `listmonk/listmonk:v2.4.0` _(for example)_.
 4. Restart.
 
-**Example with docker:**
+### Docker example
 
-1. Stop listmonk (app):
-```
-sudo docker stop listmonk_app
-```
-2. Restore your pre-upgrade db (required) _(be careful, this will wipe your existing DB)_:
-```
-psql -h 127.0.0.1 -p 5432 -U listmonk
-drop schema public cascade;
-create schema public;
-\q
-psql -h 127.0.0.1 -p 5432 -U listmonk -W listmonk < listmonk-preupgrade-db.sql
-```
-3. Edit the `docker-compose.yml`:
-```
-x-app-defaults: &app-defaults
-  restart: unless-stopped
-  image: listmonk/listmonk:v2.4.0
-```
-4. Restart:
-`sudo docker compose up -d app db nginx certbot`
+The following example assumes a database and user named `listmonk`. Adjust the connection details, backup path and version for your installation.
+
+<div role="alert" data-variant="warning" class="flex-col gap-1 mb-4">
+  <strong>Restoring replaces the current data</strong>
+
+Restore your pre-upgrade DB (required) _(be careful, this will wipe your existing DB)_. Verify the target database and backup before dropping the `public` schema.
+
+</div>
+
+1. Stop the app and connect to Postgres.
+
+   ```shell
+   docker stop listmonk_app
+   psql -h 127.0.0.1 -p 5432 -U listmonk -W listmonk
+   ```
+
+2. In `psql`, recreate the schema. Then enter `\q` to return to the shell.
+
+   ```sql
+   DROP SCHEMA public CASCADE;
+   CREATE SCHEMA public;
+   ```
+
+3. Restore the backup from the shell.
+
+   ```shell
+   psql -h 127.0.0.1 -p 5432 -U listmonk -W listmonk < listmonk-preupgrade-db.sql
+   ```
+
+4. Set the app image in `docker-compose.yml` to the matching release, for example `listmonk/listmonk:v2.4.0`.
+5. Run `docker compose up -d` to restart the services.

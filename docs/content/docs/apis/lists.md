@@ -1,23 +1,26 @@
 +++
 title = "Lists"
 weight = 200
+extra.toc_depth = 2
 +++
 
 # API / Lists
 
+[Create a list](#post-apilists) and use its numeric ID to [manage subscriptions](@/docs/apis/subscribers.md#put-apisubscriberslists). Public signup forms use [list UUIDs](#get-apipubliclists).
+
 | Method | Endpoint                                        | Description               |
-| :----- | :---------------------------------------------- | :------------------------ |
+| ------ | ----------------------------------------------- | ------------------------- |
 | GET    | [/api/lists](#get-apilists)                     | Retrieve all lists.       |
-| GET    | [/api/public/lists](#get-apipubliclists)       | Retrieve public lists.    |
+| GET    | [/api/public/lists](#get-apipubliclists)        | Retrieve public lists.    |
 | GET    | [/api/lists/{list_id}](#get-apilistslist_id)    | Retrieve a specific list. |
 | POST   | [/api/lists](#post-apilists)                    | Create a new list.        |
 | PUT    | [/api/lists/{list_id}](#put-apilistslist_id)    | Update a list.            |
 | DELETE | [/api/lists/{list_id}](#delete-apilistslist_id) | Delete a list.            |
 | DELETE | [/api/lists](#delete-apilists)                  | Delete multiple lists.    |
 
-______________________________________________________________________
+---
 
-#### GET /api/lists {#get-apilists}
+## GET /api/lists {#get-apilists}
 
 Retrieve lists.
 
@@ -28,33 +31,36 @@ Lists with `status: archived` are hidden from list selectors in campaigns, publi
 
 </div>
 
-##### Parameters
+### Parameters
 
-| Name     | Type     | Required | Description                                                                                        |
-| :------- | :------- | :------- | :------------------------------------------------------------------------------------------------- |
-| query    | string   |          | String for list name search.                                                                       |
-| status   | string   |          | Status to filter lists. Options: active, archived. Defaults to showing all lists if not specified. |
-| minimal  | boolean  |          | If true, returns lists without subscriber counts (faster). Defaults to false.                      |
-| tag      | []string |          | Tags to filter lists. Repeat in the query for multiple values.                                     |
-| order_by | string   |          | Sort field. Options: name, status, created_at, updated_at.                                         |
-| order    | string   |          | Sorting order. Options: ASC, DESC.                                                                 |
-| page     | number   |          | Page number for pagination.                                                                        |
-| per_page | number   |          | Results per page. Set to 'all' to return all results.                                              |
+| Name       | Type     | Required | Description                                                    |
+| ---------- | -------- | -------- | -------------------------------------------------------------- |
+| `query`    | string   | No       | String for list name search.                                   |
+| `status`   | string   | No       | Status to filter lists. Options: `active`, `archived`. Defaults to showing all lists if not specified. |
+| `minimal`  | boolean  | No       | If `true`, returns lists without subscriber counts (faster). Defaults to `false`. |
+| `tag`      | string[] | No       | Tags to filter lists. Repeat in the query for multiple values. |
+| `order_by` | string   | No       | Sort by `name`, `status`, `created_at`, or `updated_at`.       |
+| `order`    | string   | No       | `ASC` for ascending or `DESC` for descending.                  |
+| `page`     | number   | No       | Page number for pagination.                                    |
+| `per_page` | number   | No       | Results per page. Use `all` for all results.                   |
 
-##### Example Request
+### Example request
 
 ```shell
 # Get all lists
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/lists?page=1&per_page=100'
+curl -u 'api_user:token' -G 'http://localhost:9000/api/lists' \
+    -d 'page=1&per_page=100'
 
 # Get only active lists
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/lists?status=active&per_page=100'
+curl -u 'api_user:token' -G 'http://localhost:9000/api/lists' \
+    -d 'status=active&per_page=100'
 
 # Get archived lists with minimal data
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/lists?status=archived&minimal=true&per_page=all'
+curl -u 'api_user:token' -G 'http://localhost:9000/api/lists' \
+    -d 'status=archived&minimal=true&per_page=all'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -94,11 +100,11 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/lists?status=archived
 }
 ```
 
-______________________________________________________________________
+---
 
-#### GET /api/public/lists {#get-apipubliclists}
+## GET /api/public/lists {#get-apipubliclists}
 
-Retrieve public lists with name and uuid to submit a subscription. This is an unauthenticated call to enable scripting to subscription form.
+Retrieve public lists with name and UUID to submit a subscription. This is an unauthenticated call to enable scripting to the [subscription form](@/docs/apis/subscribers.md#post-apipublicsubscription).
 
 <div role="alert" class="flex-col gap-1 mb-4">
   <strong>Note</strong>
@@ -107,13 +113,13 @@ This endpoint only returns lists with `type: public` and `status: active`. Archi
 
 </div>
 
-##### Example Request
+### Example request
 
 ```shell
-curl -X GET 'http://localhost:9000/api/public/lists'
+curl 'http://localhost:9000/api/public/lists'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 [
@@ -123,25 +129,26 @@ curl -X GET 'http://localhost:9000/api/public/lists'
   }
 ]
 ```
-______________________________________________________________________
 
-#### GET /api/lists/{list_id} {#get-apilistslist_id}
+---
+
+## GET /api/lists/{list_id} {#get-apilistslist_id}
 
 Retrieve a specific list.
 
-##### Parameters
+### Parameters
 
-| Name    | Type   | Required | Description                 |
-| :------ | :----- | :------- | :-------------------------- |
-| list_id | number | Yes      | ID of the list to retrieve. |
+| Name      | Type   | Required | Description                 |
+| --------- | ------ | -------- | --------------------------- |
+| `list_id` | number | Yes      | ID of the list to retrieve. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/lists/5'
+curl -u 'api_user:token' 'http://localhost:9000/api/lists/5'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -160,30 +167,37 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/lists/5'
 }
 ```
 
-______________________________________________________________________
+---
 
-#### POST /api/lists {#post-apilists}
+## POST /api/lists {#post-apilists}
 
 Create a new list.
 
-##### Parameters
+### Parameters
 
-| Name        | Type       | Required | Description                                                        |
-| :---------- | :--------- | :------- | :----------------------------------------------------------------- |
-| name        | string     | Yes      | Name of the new list.                                              |
-| type        | string     | Yes      | Type of list. Options: private, public.                            |
-| optin       | string     | Yes      | Opt-in type. Options: single, double.                              |
-| status      | string     | No       | Status of the list. Options: active, archived. Defaults to active. |
-| tags        | string\[\] |          | Associated tags for a list.                                        |
-| description | string     | No       | Description of the new list.                                       |
+| Name          | Type     | Required | Description                       |
+| ------------- | -------- | -------- | --------------------------------- |
+| `name`        | string   | Yes      | Name of the new list.             |
+| `type`        | string   | Yes      | Type of list. Options: `private`, `public`. |
+| `optin`       | string   | Yes      | Opt-in type. Options: `single`, `double`. |
+| `status`      | string   | No       | Status of the list. Options: `active`, `archived`. Defaults to `active`. |
+| `tags`        | string[] | No       | Associated tags for a list.       |
+| `description` | string   | No       | Description of the new list.      |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X POST 'http://localhost:9000/api/lists'
+curl -u 'api_user:token' 'http://localhost:9000/api/lists' \
+    -H 'Content-Type: application/json' \
+    --data '{
+        "name": "Test list",
+        "type": "public",
+        "optin": "single",
+        "description": "This is a test list"
+    }'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -203,33 +217,33 @@ curl -u "api_user:token" -X POST 'http://localhost:9000/api/lists'
 }
 ```
 
-______________________________________________________________________
+---
 
-#### PUT /api/lists/{list_id} {#put-apilistslist_id}
+## PUT /api/lists/{list_id} {#put-apilistslist_id}
 
 Update a list.
 
-##### Parameters
+### Parameters
 
-| Name        | Type       | Required | Description                                    |
-| :---------- | :--------- | :------- | :--------------------------------------------- |
-| list_id     | number     | Yes      | ID of the list to update.                      |
-| name        | string     |          | New name for the list.                         |
-| type        | string     |          | Type of list. Options: private, public.        |
-| optin       | string     |          | Opt-in type. Options: single, double.          |
-| status      | string     |          | Status of the list. Options: active, archived. |
-| tags        | string\[\] |          | Associated tags for the list.                  |
-| description | string     |          | Description of the list.                       |
+| Name          | Type     | Required | Description                   |
+| ------------- | -------- | -------- | ----------------------------- |
+| `list_id`     | number   | Yes      | ID of the list to update.     |
+| `name`        | string   | No       | New name for the list.        |
+| `type`        | string   | No       | Type of list. Options: `private`, `public`. |
+| `optin`       | string   | No       | Opt-in type. Options: `single`, `double`. |
+| `status`      | string   | No       | Status of the list. Options: `active`, `archived`. |
+| `tags`        | string[] | No       | Associated tags for the list. |
+| `description` | string   | No       | Description of the list.      |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X PUT 'http://localhost:9000/api/lists/5' \
---form 'name=modified test list' \
---form 'type=private'
+curl -u 'api_user:token' -X PUT 'http://localhost:9000/api/lists/5' \
+    --form 'name=modified test list' \
+    --form 'type=private'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -249,25 +263,25 @@ curl -u "api_user:token" -X PUT 'http://localhost:9000/api/lists/5' \
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/lists/{list_id} {#delete-apilistslist_id}
+## DELETE /api/lists/{list_id} {#delete-apilistslist_id}
 
 Delete a specific list.
 
-##### Parameters
+### Parameters
 
-| Name    | Type   | Required | Description               |
-| :------ | :----- | :------- | :------------------------ |
-| list_id | Number | Yes      | ID of the list to delete. |
+| Name      | Type   | Required | Description               |
+| --------- | ------ | -------- | ------------------------- |
+| `list_id` | number | Yes      | ID of the list to delete. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/lists/1'
+curl -u 'api_user:token' -X DELETE 'http://localhost:9000/api/lists/1'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -275,9 +289,9 @@ curl -u 'api_username:access_token' -X DELETE 'http://localhost:9000/api/lists/1
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/lists {#delete-apilists}
+## DELETE /api/lists {#delete-apilists}
 
 Delete multiple lists by IDs or by a search query.
 
@@ -288,26 +302,28 @@ Users can only delete lists they have `manage` permission for. Any lists in the 
 
 </div>
 
-##### Parameters
+### Parameters
 
-| Name  | Type       | Required                      | Description                                                        |
-| :---- | :--------- | :---------------------------- | :----------------------------------------------------------------- |
-| id    | number\[\] | Yes (if `query` not provided) | One or more list IDs to delete.                                    |
-| query | string     | Yes (if `id` not provided)    | Search query to filter lists for deletion (same as the GET query). |
+| Name    | Type     | Required                      | Description                                                        |
+| ------- | -------- | ----------------------------- | ------------------------------------------------------------------ |
+| `id`    | number[] | Yes (if `query` not provided) | One or more list IDs to delete.                                    |
+| `query` | string   | Yes (if `id` not provided)    | Search query to filter lists for deletion (same as the GET query). |
 
-##### Example Request (by IDs)
-
-```shell
-curl -u "api_user:token" -X DELETE 'http://localhost:9000/api/lists?id=10&id=11&id=12'
-```
-
-##### Example Request (by search query)
+### Example request (by IDs)
 
 ```shell
-curl -u "api_user:token" -X DELETE 'http://localhost:9000/api/lists?query=test%20list'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/lists?id=10&id=11&id=12'
 ```
 
-##### Example Response
+### Example request (by search query)
+
+```shell
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/lists?query=test%20list'
+```
+
+### Example response
 
 ```json
 {

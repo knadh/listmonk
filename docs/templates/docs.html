@@ -15,7 +15,8 @@
   <button class="outline" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
   {{ logo | safe }}
   <a href="/docs/">Docs</a>
-  <a href="https://github.com/knadh/listmonk">GitHub ↗</a>
+  <a class="home" href="/">Home</a>
+  <a href="https://github.com/knadh/listmonk">GitHub&nbsp;↗</a>
 </nav>
 <aside data-sidebar>
   <header>
@@ -56,7 +57,7 @@
       <strong>On this page</strong>
       {% for h in doc.toc[0].children %}
       <a class="unstyled" href="#{{ h.id }}">{{ h.title | replace(from="/", to="<wbr>/") | safe }}</a>
-      {% if h.level < 4 %}
+      {% if h.level < doc.extra.toc_depth | default(value=3) %}
         {% for sub in h.children %}
         <a href="#{{ sub.id }}" class="unstyled sub">{{ sub.title }}</a>
         {% endfor %}

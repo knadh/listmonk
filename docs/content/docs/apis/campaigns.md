@@ -1,52 +1,56 @@
 +++
 title = "Campaigns"
 weight = 220
+extra.toc_depth = 2
 +++
 
 {% raw %}
 # API / Campaigns
 
+[Create a campaign](#post-apicampaigns), [send a test](#post-apicampaignscampaign_idtest) and [change its status](#put-apicampaignscampaign_idstatus) to schedule or start delivery.
+
 | Method | Endpoint                                                                    | Description                               |
-| :----- | :-------------------------------------------------------------------------- | :---------------------------------------- |
+| ------ | --------------------------------------------------------------------------- | ----------------------------------------- |
 | GET    | [/api/campaigns](#get-apicampaigns)                                         | Retrieve all campaigns.                   |
 | GET    | [/api/campaigns/{campaign_id}](#get-apicampaignscampaign_id)                | Retrieve a specific campaign.             |
-| GET    | [/api/campaigns/{campaign_id}/preview](#get-apicampaignscampaign_idpreview) | Retrieve preview of a campaign.           |
-| GET    | [/api/campaigns/running/stats](#get-apicampaignsrunningstats)               | Retrieve stats of specified campaigns.    |
-| GET    | [/api/campaigns/analytics/{type}](#get-apicampaignsanalyticstype)           | Retrieve view counts for a  campaign.     |
+| GET    | [/api/campaigns/{campaign_id}/preview](#get-apicampaignscampaign_idpreview) | Preview a campaign.                       |
+| GET    | [/api/campaigns/running/stats](#get-apicampaignsrunningstats)               | Get statistics for running campaigns.     |
+| GET    | [/api/campaigns/analytics/{type}](#get-apicampaignsanalyticstype)           | Retrieve campaign analytics.              |
 | POST   | [/api/campaigns](#post-apicampaigns)                                        | Create a new campaign.                    |
-| POST   | [/api/campaigns/{campaign_id}/test](#post-apicampaignscampaign_idtest)      | Test campaign with arbitrary subscribers. |
+| POST   | [/api/campaigns/{campaign_id}/test](#post-apicampaignscampaign_idtest)      | Send a test to selected subscribers.      |
 | PUT    | [/api/campaigns/{campaign_id}](#put-apicampaignscampaign_id)                | Update a campaign.                        |
 | PUT    | [/api/campaigns/{campaign_id}/status](#put-apicampaignscampaign_idstatus)   | Change status of a campaign.              |
-| PUT    | [/api/campaigns/{campaign_id}/archive](#put-apicampaignscampaign_idarchive) | Publish campaign to public archive.       |
+| PUT    | [/api/campaigns/{campaign_id}/archive](#put-apicampaignscampaign_idarchive) | Publish a campaign in the public archive. |
 | DELETE | [/api/campaigns/{campaign_id}](#delete-apicampaignscampaign_id)             | Delete a campaign.                        |
 | DELETE | [/api/campaigns](#delete-apicampaigns)                                      | Delete multiple campaigns.                |
 
-____________________________________________________________________________________________________________________________________
+---
 
-#### GET /api/campaigns {#get-apicampaigns}
+## GET /api/campaigns {#get-apicampaigns}
 
 Retrieve all campaigns.
 
-##### Example Request
+### Example request
 
 ```shell
- curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns?page=1&per_page=100'
+curl -u 'api_user:token' -G 'http://localhost:9000/api/campaigns' \
+    -d 'page=1&per_page=100'
 ```
 
-##### Parameters
+### Parameters
 
-| Name     | Type     | Required | Description                                                              |
-| :------- | :------- | :------- | :----------------------------------------------------------------------- |
-| order    | string   |          | Sorting order: ASC for ascending, DESC for descending.                   |
-| order_by | string   |          | Result sorting field. Options: name, status, created_at, updated_at, started_at, send_at. |
-| query    | string   |          | String to filtter by campaign name and subject (fulltext and substring). |
-| status   | []string |          | Status to filter campaigns. Repeat in the query for multiple values.     |
-| tag      | []string |          | Tag to filter campaigns. Repeat in the query for multiple values.        |
-| page     | number   |          | Page number for paginated results.                                       |
-| per_page | number   |          | Results per page. Set as 'all' for all results.                          |
-| no_body  | boolean  |          | When set to true, returns response without body content.                 |
+| Name       | Type     | Required | Description                                                          |
+| ---------- | -------- | -------- | -------------------------------------------------------------------- |
+| `order`    | string   | No       | `ASC` for ascending or `DESC` for descending.                        |
+| `order_by` | string   | No       | Sort by `name`, `status`, `created_at`, `updated_at`, `started_at` or `send_at`. |
+| `query`    | string   | No       | String to filter by campaign name and subject (fulltext and substring). |
+| `status`   | string[] | No       | Status to filter campaigns. Repeat in the query for multiple values. |
+| `tag`      | string[] | No       | Tag to filter campaigns. Repeat in the query for multiple values.    |
+| `page`     | number   | No       | Page number for paginated results.                                   |
+| `per_page` | number   | No       | Results per page. Use `all` for all results.                         |
+| `no_body`  | boolean  | No       | When set to `true`, returns response without body content.           |
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -92,26 +96,26 @@ Retrieve all campaigns.
 }
 ```
 
-______________________________________________________________________
+---
 
-#### GET /api/campaigns/{campaign_id} {#get-apicampaignscampaign_id}
+## GET /api/campaigns/{campaign_id} {#get-apicampaignscampaign_id}
 
 Retrieve a specific campaign.
 
-##### Parameters
+### Parameters
 
-| Name        | Type    | Required | Description                                              |
-| :---------- | :------ | :------- | :------------------------------------------------------- |
-| campaign_id | number  | Yes      | Campaign ID.                                             |
-| no_body     | boolean |          | When set to true, returns response without body content. |
+| Name          | Type    | Required | Description                              |
+| ------------- | ------- | -------- | ---------------------------------------- |
+| `campaign_id` | number  | Yes      | Campaign ID.                             |
+| `no_body`     | boolean | No       | When set to `true`, returns response without body content. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns/1'
+curl -u 'api_user:token' 'http://localhost:9000/api/campaigns/1'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -149,50 +153,51 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns/1'
 }
 ```
 
-______________________________________________________________________
+---
 
-#### GET /api/campaigns/{campaign_id}/preview {#get-apicampaignscampaign_idpreview}
+## GET /api/campaigns/{campaign_id}/preview {#get-apicampaignscampaign_idpreview}
 
 Preview a specific campaign.
 
-##### Parameters
+### Parameters
 
-| Name        | Type   | Required | Description             |
-| :---------- | :----- | :------- | :---------------------- |
-| campaign_id | number | Yes      | Campaign ID to preview. |
+| Name          | Type   | Required | Description             |
+| ------------- | ------ | -------- | ----------------------- |
+| `campaign_id` | number | Yes      | Campaign ID to preview. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns/1/preview'
+curl -u 'api_user:token' 'http://localhost:9000/api/campaigns/1/preview'
 ```
 
-##### Example Response
+### Example response
 
 ```html
 <h3>Hi John!</h3>
 This is a test e-mail campaign. Your second name is Doe and you are from Bengaluru.
 ```
 
-______________________________________________________________________
+---
 
-#### GET /api/campaigns/running/stats {#get-apicampaignsrunningstats}
+## GET /api/campaigns/running/stats {#get-apicampaignsrunningstats}
 
 Retrieve stats of specified campaigns.
 
-##### Parameters
+### Parameters
 
-| Name        | Type   | Required | Description                    |
-| :---------- | :----- | :------- | :----------------------------- |
-| campaign_id | number | Yes      | Campaign IDs to get stats for. |
+| Name          | Type   | Required | Description                    |
+| ------------- | ------ | -------- | ------------------------------ |
+| `campaign_id` | number | Yes      | Campaign IDs to get stats for. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns/running/stats?campaign_id=1'
+curl -u 'api_user:token' -G 'http://localhost:9000/api/campaigns/running/stats' \
+    -d 'campaign_id=1'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -200,30 +205,30 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns/running/sta
 }
 ```
 
-______________________________________________________________________
+---
 
-#### GET /api/campaigns/analytics/{type} {#get-apicampaignsanalyticstype}
+## GET /api/campaigns/analytics/{type} {#get-apicampaignsanalyticstype}
 
 Retrieve stats of specified campaigns.
 
-##### Parameters
+### Parameters
 
-| Name     | Type       | Required | Description                                                        |
-| :------- | :--------- | :------- | :----------------------------------------------------------------- |
-| id       | number\[\] | Yes      | Campaign IDs to get stats for.                                     |
-| type     | string     | Yes      | Analytics type: views, links, clicks, bounces.                     |
-| from     | string     | Yes      | Start value of date range.                                         |
-| to       | string     | Yes      | End value of date range.                                           |
-| interval | string     |          | Interval for views, clicks, and bounces: `hour`, `day`, `week`, or `month`. Default is `day` when empty. |
+| Name       | Type     | Required | Description                                                          |
+| ---------- | -------- | -------- | -------------------------------------------------------------------- |
+| `id`       | number[] | Yes      | Campaign IDs to get stats for.                                       |
+| `type`     | string   | Yes      | Analytics type: views, links, clicks, bounces.                       |
+| `from`     | string   | Yes      | Start value of date range.                                           |
+| `to`       | string   | Yes      | End value of date range.                                             |
+| `interval` | string   | No       | Interval for views, clicks, and bounces: `hour`, `day`, `week`, or `month`. Default is `day` when empty. |
 
-
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns/analytics/views?id=1&from=2024-08-04&to=2024-08-12'
+curl -u 'api_user:token' -G 'http://localhost:9000/api/campaigns/analytics/views' \
+    -d 'id=1&from=2024-08-04&to=2024-08-12'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -257,13 +262,16 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns/analytics/v
 }
 ```
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns/analytics/links?id=1&from=2024-08-04T18%3A30%3A00.624Z&to=2024-08-12T18%3A29%3A00.624Z'
+curl -u 'api_user:token' -G 'http://localhost:9000/api/campaigns/analytics/links' \
+    -d 'id=1' \
+    -d 'from=2024-08-04T18%3A30%3A00.624Z' \
+    -d 'to=2024-08-12T18%3A29%3A00.624Z'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -288,39 +296,52 @@ curl -u "api_user:token" -X GET 'http://localhost:9000/api/campaigns/analytics/l
 }
 ```
 
-______________________________________________________________________
+---
 
-#### POST /api/campaigns {#post-apicampaigns}
+## POST /api/campaigns {#post-apicampaigns}
 
 Create a new campaign.
 
-##### Parameters
+### Parameters
 
-| Name         | Type       | Required | Description                                                                                                                                                                                     |
-| :----------- | :--------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| name         | string     | Yes      | Campaign name.                                                                                                                                                                                  |
-| subject      | string     | Yes      | Campaign email subject.                                                                                                                                                                         |
-| lists        | number\[\] | Yes      | List IDs to send campaign to.                                                                                                                                                                   |
-| from_email   | string     |          | 'From' email in campaign emails. Defaults to value from settings if not provided.                                                                                                               |
-| type         | string     | Yes      | Campaign type: 'regular' or 'optin'.                                                                                                                                                            |
-| content_type | string     | Yes      | Content type: 'richtext', 'html', 'markdown', 'plain', 'visual'.                                                                                                                                |
-| body         | string     | Yes      | Content body of campaign.                                                                                                                                                                       |
-| body_source  | string     |          | If content_type is `visual`, the JSON block source of the body.                                                                                                                                 |
-| altbody      | string     |          | Alternate plain text body for HTML (and richtext) emails.                                                                                                                                       |
-| send_at      | string     |          | Timestamp to schedule campaign. Format: 'YYYY-MM-DDTHH:MM:SSZ'.                                                                                                                                 |
-| messenger    | string     |          | 'email' or a custom messenger defined in settings. Defaults to 'email' if not provided.                                                                                                         |
-| template_id  | number     |          | Template ID to use. Defaults to default template if not provided.                                                                                                                               |
-| tags         | string\[\] |          | Tags to mark campaign.                                                                                                                                                                          |
-| headers      | JSON       |          | Key-value pairs to send as SMTP headers. Supports template expressions (e.g., `{{ .Subscriber.UUID }}`). Example: \[{"x-custom-header": "value"}, {"x-subscriber": "{{ .Subscriber.UUID }}"}\]. |
-| attribs      | JSON       |          | Optional JSON object attributes that can be used in the campaign message template. Example `{"location": "Somewhere"}`                                                                          |
+| Name           | Type     | Required | Description                                                          |
+| -------------- | -------- | -------- | -------------------------------------------------------------------- |
+| `name`         | string   | Yes      | Campaign name.                                                       |
+| `subject`      | string   | Yes      | Campaign email subject.                                              |
+| `lists`        | number[] | Yes      | List IDs to send campaign to.                                        |
+| `from_email`   | string   | No       | `From` email in campaign emails. Defaults to value from settings if not provided. |
+| `type`         | string   | Yes      | Campaign type: `regular` or `optin`.                                 |
+| `content_type` | string   | Yes      | Content type: `richtext`, `html`, `markdown`, `plain`, `visual`.     |
+| `body`         | string   | Yes      | Content body of campaign.                                            |
+| `body_source`  | string   | No       | If content_type is `visual`, the JSON block source of the body.      |
+| `altbody`      | string   | No       | Alternate plain text body for HTML (and richtext) emails.            |
+| `send_at`      | string   | No       | Timestamp to schedule campaign. Format: `YYYY-MM-DDTHH:MM:SSZ`.      |
+| `messenger`    | string   | No       | `email` or a custom messenger defined in settings. Defaults to `email` if not provided. |
+| `template_id`  | number   | No       | Template ID to use. Defaults to default template if not provided.    |
+| `tags`         | string[] | No       | Tags to mark campaign.                                               |
+| `headers`      | JSON     | No       | Key-value pairs to send as SMTP headers. Supports template expressions (e.g., `{{ .Subscriber.UUID }}`). Example: \[{"x-custom-header": "value"}, {"x-subscriber": "{{ .Subscriber.UUID }}"}\]. |
+| `attribs`      | JSON     | No       | Optional JSON object attributes that can be used in the campaign message template. Example `{"location": "Somewhere"}`. |
 
-##### Example request
+### Example request
 
 ```shell
-curl -u "api_user:token" 'http://localhost:9000/api/campaigns' -X POST -H 'Content-Type: application/json;charset=utf-8' --data-raw '{"name":"Test campaign","subject":"Hello, world","lists":[1],"from_email":"listmonk <noreply@listmonk.yoursite.com>","content_type":"richtext","messenger":"email","type":"regular","tags":["test"],"template_id":1}'
+curl -u 'api_user:token' 'http://localhost:9000/api/campaigns' -X POST \
+    -H 'Content-Type: application/json' \
+    --data '{
+        "name": "Test campaign",
+        "subject": "Hello, world",
+        "body": "<p>Welcome to our newsletter.</p>",
+        "lists": [1],
+        "from_email": "listmonk <noreply@listmonk.yoursite.com>",
+        "content_type": "richtext",
+        "messenger": "email",
+        "type": "regular",
+        "tags": ["test"],
+        "template_id": 1
+    }'
 ```
 
-##### Example response
+### Example response
 
 ```json
 {
@@ -343,7 +364,7 @@ curl -u "api_user:token" 'http://localhost:9000/api/campaigns' -X POST -H 'Conte
         "name": "Test campaign",
         "subject": "Hello, world",
         "from_email": "listmonk \u003cnoreply@listmonk.yoursite.com\u003e",
-        "body": "",
+        "body": "<p>Welcome to our newsletter.</p>",
         "body_source": null,
         "altbody": null,
         "send_at": null,
@@ -358,65 +379,60 @@ curl -u "api_user:token" 'http://localhost:9000/api/campaigns' -X POST -H 'Conte
 }
 ```
 
-______________________________________________________________________
+---
 
-#### POST /api/campaigns/{campaign_id}/test {#post-apicampaignscampaign_idtest}
+## POST /api/campaigns/{campaign_id}/test {#post-apicampaignscampaign_idtest}
 
 Test campaign with arbitrary subscribers.
 
 Use the same parameters in [POST /api/campaigns](#post-apicampaigns) in addition to the below parameters.
 
-##### Parameters
+### Parameters
 
-| Name        | Type       | Required | Description                                        |
-| :---------- | :--------- | :------- | :------------------------------------------------- |
-| subscribers | string\[\] | Yes      | List of subscriber e-mails to send the message to. |
+| Name          | Type     | Required | Description                                        |
+| ------------- | -------- | -------- | -------------------------------------------------- |
+| `subscribers` | string[] | Yes      | List of subscriber e-mails to send the message to. |
 
-______________________________________________________________________
+---
 
-#### PUT /api/campaigns/{campaign_id} {#put-apicampaignscampaign_id}
+## PUT /api/campaigns/{campaign_id} {#put-apicampaignscampaign_id}
 
-Update a campaign.
+<span id="put-apicampaignscampaign_id_1"></span>
 
-> Refer to parameters from [POST /api/campaigns](#post-apicampaigns)
+Update a specific campaign. Refer to parameters from [POST /api/campaigns](#post-apicampaigns).
 
-______________________________________________________________________
+---
 
-#### PUT /api/campaigns/{campaign_id} {#put-apicampaignscampaign_id_1}
-
-Update a specific campaign.
-
-> Refer to parameters from [POST /api/campaigns](#post-apicampaigns)
-
-______________________________________________________________________
-
-#### PUT /api/campaigns/{campaign_id}/status {#put-apicampaignscampaign_idstatus}
+## PUT /api/campaigns/{campaign_id}/status {#put-apicampaignscampaign_idstatus}
 
 Change status of a campaign.
 
-##### Parameters
+### Parameters
 
-| Name        | Type   | Required | Description                                                             |
-| :---------- | :----- | :------- | :---------------------------------------------------------------------- |
-| campaign_id | number | Yes      | Campaign ID to change status.                                           |
-| status      | string | Yes      | New status for campaign: 'scheduled', 'running', 'paused', 'cancelled'. |
+| Name          | Type   | Required | Description                                                          |
+| ------------- | ------ | -------- | -------------------------------------------------------------------- |
+| `campaign_id` | number | Yes      | Campaign ID to change status.                                        |
+| `status`      | string | Yes      | New status for campaign: `draft`, `scheduled`, `running`, `paused` or `cancelled`. |
 
-##### Note
+### Allowed status changes {#note}
 
-> - Only 'scheduled' campaigns can change status to 'draft'.
-> - Only 'draft' campaigns can change status to 'scheduled'.
-> - Only 'paused' and 'draft' campaigns can start ('running' status).
-> - Only 'running' campaigns can change status to 'cancelled' and 'paused'.
+| Current status | New status               |
+| -------------- | ------------------------ |
+| `draft`        | `scheduled` or `running` |
+| `scheduled`    | `draft`                  |
+| `running`      | `paused` or `cancelled`  |
+| `paused`       | `running`                |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X PUT 'http://localhost:9000/api/campaigns/1/status' \
---header 'Content-Type: application/json' \
---data-raw '{"status":"scheduled"}'
+curl -u 'api_user:token' -X PUT \
+    'http://localhost:9000/api/campaigns/1/status' \
+    -H 'Content-Type: application/json' \
+    --data '{"status":"scheduled"}'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -453,33 +469,37 @@ curl -u "api_user:token" -X PUT 'http://localhost:9000/api/campaigns/1/status' \
 }
 ```
 
-______________________________________________________________________
+---
 
-#### PUT /api/campaigns/{campaign_id}/archive {#put-apicampaignscampaign_idarchive}
+## PUT /api/campaigns/{campaign_id}/archive {#put-apicampaignscampaign_idarchive}
 
 Publish campaign to public archive.
 
-##### Parameters
+### Parameters
 
-| Name                | Type        | Required | Description                                                               |
-| :------------------ | :---------- | :------- | :------------------------------------------------------------------------ |
-| campaign_id         | number      | Yes      | Campaign ID to publish to public archive.                                 |
-| archive             | bool        | Yes      | State of the public archive.                                              |
-| archive_template_id | number      | No       | Archive template id. Defaults to 0.                                       |
-| archive_meta        | JSON string | No       | Optional Metadata to use in campaign message or template.Eg: name, email. |
-| archive_slug        | string      | No       | Name for page to be used in public archive URL                            |
+| Name                  | Type        | Required | Description                                     |
+| --------------------- | ----------- | -------- | ----------------------------------------------- |
+| `campaign_id`         | number      | Yes      | Campaign ID to publish to public archive.       |
+| `archive`             | boolean     | Yes      | State of the public archive.                    |
+| `archive_template_id` | number      | No       | Archive template id. Defaults to 0.             |
+| `archive_meta`        | JSON string | No       | Optional Metadata to use in campaign message or template. Eg: name, email. |
+| `archive_slug`        | string      | No       | Name for page to be used in public archive URL. |
 
-
-##### Example Request
+### Example request
 
 ```shell
-
-curl -u "api_user:token" -X PUT 'http://localhost:8080/api/campaigns/33/archive' 
---header 'Content-Type: application/json' 
---data-raw '{"archive":true,"archive_template_id":1,"archive_meta":{},"archive_slug":"my-newsletter-old-edition"}'
+curl -u 'api_user:token' -X PUT \
+    'http://localhost:9000/api/campaigns/33/archive' \
+    -H 'Content-Type: application/json' \
+    --data '{
+        "archive": true,
+        "archive_template_id": 1,
+        "archive_meta": {},
+        "archive_slug": "my-newsletter-old-edition"
+    }'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -492,25 +512,26 @@ curl -u "api_user:token" -X PUT 'http://localhost:8080/api/campaigns/33/archive'
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/campaigns/{campaign_id} {#delete-apicampaignscampaign_id}
+## DELETE /api/campaigns/{campaign_id} {#delete-apicampaignscampaign_id}
 
 Delete a campaign.
 
-##### Parameters
+### Parameters
 
-| Name        | Type   | Required | Description            |
-| :---------- | :----- | :------- | :--------------------- |
-| campaign_id | number | Yes      | Campaign ID to delete. |
+| Name          | Type   | Required | Description            |
+| ------------- | ------ | -------- | ---------------------- |
+| `campaign_id` | number | Yes      | Campaign ID to delete. |
 
-##### Example Request
+### Example request
 
 ```shell
-curl -u "api_user:token" -X DELETE 'http://localhost:9000/api/campaigns/34'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/campaigns/34'
 ```
 
-##### Example Response
+### Example response
 
 ```json
 {
@@ -518,32 +539,34 @@ curl -u "api_user:token" -X DELETE 'http://localhost:9000/api/campaigns/34'
 }
 ```
 
-______________________________________________________________________
+---
 
-#### DELETE /api/campaigns {#delete-apicampaigns}
+## DELETE /api/campaigns {#delete-apicampaigns}
 
 Delete multiple campaigns by IDs or by a search query.
 
-##### Parameters
+### Parameters
 
-| Name  | Type       | Required                      | Description                                                                 |
-| :---- | :--------- | :---------------------------- | :-------------------------------------------------------------------------- |
-| id    | number\[\] | Yes (if `query` not provided) | Onr or more campaign IDs to delete.                                         |
-| query | string     | Yes (if `id` not provided)    | Fulltext search query to filter campaigns for deletion (same as GET query). |
+| Name    | Type     | Required                      | Description                                                          |
+| ------- | -------- | ----------------------------- | -------------------------------------------------------------------- |
+| `id`    | number[] | Yes (if `query` not provided) | One or more campaign IDs to delete.                                  |
+| `query` | string   | Yes (if `id` not provided)    | Fulltext search query to filter campaigns for deletion (same as GET query). |
 
-##### Example Request (by IDs)
-
-```shell
-curl -u "api_user:token" -X DELETE 'http://localhost:9000/api/campaigns?id=10&id=11&id=12'
-```
-
-##### Example Request (by search query)
+### Example request (by IDs)
 
 ```shell
-curl -u "api_user:token" -X DELETE 'http://localhost:9000/api/campaigns?query=test%20campaign'
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/campaigns?id=10&id=11&id=12'
 ```
 
-##### Example Response
+### Example request (by search query)
+
+```shell
+curl -u 'api_user:token' -X DELETE \
+    'http://localhost:9000/api/campaigns?query=test%20campaign'
+```
+
+### Example response
 
 ```json
 {
