@@ -1,7 +1,6 @@
 +++
 title = "API overview"
 weight = 170
-extra.group = "API"
 +++
 
 # APIs
