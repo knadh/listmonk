@@ -4,6 +4,9 @@ import { confirm, openMenu, resetDB, selectList, getMail, psql } from '../helper
 const CAMPAIGNS = '/admin/campaigns';
 const expression = 'Hello {{ .Subscriber.Name }} from {{ .Subscriber.Attribs.city }}';
 const rendered = 'Hello Demo Subscriber from Bengaluru';
+const mjmlSection = (text) => `<mj-section><mj-column><mj-text>${text}</mj-text></mj-column></mj-section>`;
+const mjmlDocument = (text) => `<mjml><mj-body>${mjmlSection(text)}</mj-body></mjml>`;
+const mailBody = (mail) => mail.Content.Body.replace(/=\r?\n/g, '');
 const rows = (page) => page.locator('tbody tr[data-campaign-id]');
 const row = (page, name) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 const campaignNames = (page) => rows(page).locator('td.name > .avatar > .avatar-label > div > a.unstyled');
@@ -71,6 +74,8 @@ async function fillBody(page, format, text) {
     await frame.getByText('Write your message', { exact: true }).click();
     await frame.getByRole('textbox', { name: 'Content', exact: true }).fill(text);
     await expect(frame.locator('td').getByText(text, { exact: true })).toBeVisible();
+  } else if (format === 'mjml') {
+    await page.locator('.editor-body .cm-content').fill(mjmlDocument(text));
   } else if (format === 'richtext') {
     await page.locator('richtext-editor [contenteditable="true"]').fill(text);
   } else if (format === 'plain') {
@@ -89,8 +94,17 @@ async function delivered(subject) {
   return mail;
 }
 
-async function preview(page, text) {
-  await button(page, 'Preview').click();
+async function sendTest(page, subject) {
+  await button(page.locator('.page-header'), 'Send test message').click();
+  const email = page.locator('#campaign-test input[type="email"]');
+  await email.fill('john@example.com');
+  await email.press('Enter');
+  await button(page.locator('#campaign-test'), 'Send').click();
+  return delivered(subject);
+}
+
+async function preview(page, text, scope = page) {
+  await button(scope, 'Preview').click();
   await expect(page.frameLocator('.preview-modal iframe').locator('body')).toContainText(text);
   await button(page.locator('.preview-modal'), 'Close').click();
 }
@@ -139,7 +153,7 @@ test('opens existing campaigns on View and preserves explicit editor tabs', asyn
   await preview(page, rendered);
 });
 
-for (const format of ['richtext', 'html', 'markdown', 'plain', 'visual']) {
+for (const format of ['richtext', 'html', 'markdown', 'plain', 'visual', 'mjml']) {
   for (const lists of [['Default list'], ['Default list', 'Opt-in list']]) {
     test(`creates, edits and previews ${format} with ${lists.length} list(s)`, async ({ page }) => {
       await page.goto(CAMPAIGNS);
@@ -234,7 +248,7 @@ test('converts formats and cancels conversion without losing content', async ({ 
   await editorReady(page);
   await switchFormat(page, 'plain', false);
   await expect(page.locator('richtext-editor')).toBeVisible();
-  for (const format of ['html', 'markdown', 'plain']) {
+  for (const format of ['html', 'mjml', 'markdown', 'plain']) {
     await switchFormat(page, format);
     await editorReady(page);
     await save(page, c.id);
@@ -244,6 +258,206 @@ test('converts formats and cancels conversion without losing content', async ({ 
   }
 });
 
+test('MJML sections use independent email and archive templates', async ({ page }) => {
+  const templates = await data(await page.request.get('/api/templates'));
+  const layout = templates.find((t) => t.name === 'Sample MJML template');
+  const archiveLayout = await data(await page.request.post('/api/templates', { data: {
+    name: 'MJML archive', type: 'campaign',
+    body: '<mjml><mj-body><mj-raw>Archive only</mj-raw>{{ template "content" . }}</mj-body></mjml>',
+  } }));
+  const section = mjmlSection(expression);
+
+  // A fragment is inserted into the MJML template.
+  const c = await create(page, { content_type: 'mjml', body: section, template_id: layout.id, subject: 'MJML delivery',
+    archive: true, archive_slug: 'mjml-delivery' });
+  expect(c.archive_template_id).toBe(layout.id);
+  const html = await (await page.request.get(`/api/campaigns/${c.id}/preview`)).text();
+  expect(html).toContain(rendered);
+  expect(html).toContain('Unsubscribe');
+  expect(html).toContain('<!--[if mso');
+  expect(html).toContain('<![endif]-->');
+  expect(html).not.toContain('&lt;![endif]');
+  expect(html).not.toContain('<mj-');
+
+  // Enabling the archive fills in a missing layout, which can be changed independently.
+  await page.goto(`${CAMPAIGNS}/${c.id}#tab=archive`);
+  const archiveTemplate = page.locator('select[name="archive_template"]');
+  await archiveTemplate.selectOption('');
+  const toggle = page.getByRole('switch').filter({ visible: true });
+  await toggle.uncheck();
+  await toggle.check();
+  await expect(archiveTemplate).toHaveValue(String(layout.id));
+  await archiveTemplate.selectOption(String(archiveLayout.id));
+  await page.locator('textarea[name="archive_meta"]').fill('{"name":"Archive reader","attribs":{"city":"Bengaluru"}}');
+  const archive = page.getByRole('tabpanel', { name: 'Archive' });
+  await preview(page, /Archive only[\s\S]*Hello Archive reader from Bengaluru/, archive);
+  await save(page, c.id);
+  await data(await page.request.put(`/api/campaigns/${c.id}/status`, { data: { status: 'running' } }));
+  const msg = mailBody(await delivered(c.subject));
+  expect(msg).toContain('Hello John Doe');
+  expect(msg).toContain('Unsubscribe');
+  expect(msg).not.toContain('Archive only');
+  expect(msg).not.toContain('<mj-');
+  const published = await page.request.get('/archive/mjml-delivery');
+  expect(published.status()).toBe(200);
+  expect(await published.text()).toMatch(/Archive only[\s\S]*Hello Archive reader from Bengaluru/);
+  expect((await page.request.put(`/api/campaigns/${c.id}/archive`, { data: { archive: true, archive_template_id: null } })).status()).toBe(400);
+
+  // Templates used by MJML campaigns can't be deleted.
+  expect((await page.request.delete(`/api/templates/${layout.id}`)).status()).toBe(400);
+  expect((await page.request.delete(`/api/templates/${archiveLayout.id}`)).status()).toBe(400);
+
+  // HTML content can use an MJML layout for the email and archive.
+  const md = await create(page, { content_type: 'markdown', body: '**Hello**', template_id: layout.id,
+    archive: true, archive_template_id: archiveLayout.id });
+  const email = await (await page.request.get(`/api/campaigns/${md.id}/preview`)).text();
+  expect(email).toContain('<strong>Hello</strong>');
+  expect(email).toContain('Unsubscribe');
+  await page.goto(`${CAMPAIGNS}/${md.id}#tab=archive`);
+  await preview(page, /Archive only[\s\S]*Hello/, archive);
+
+  await tab(page, 'Content').click();
+  await editorReady(page);
+  await switchFormat(page, 'plain');
+  const def = templates.find((t) => t.is_default);
+  expect(await save(page, md.id)).toMatchObject({ template_id: def.id, archive_template_id: def.id });
+});
+
+test('rejects incompatible MJML email and archive templates', async ({ page }) => {
+  const templates = await data(await page.request.get('/api/templates'));
+  const layout = templates.find((t) => t.name === 'Sample MJML template');
+  const def = templates.find((t) => t.is_default);
+  const section = mjmlSection(expression);
+  const doc = mjmlDocument(expression);
+  const post = (body) => page.request.post('/api/campaigns', { data: { name: 'x', subject: 'x', lists: [1], ...body } });
+  expect((await post({ content_type: 'mjml', body: section })).status()).toBe(400);
+  expect((await post({ content_type: 'mjml', body: doc, template_id: layout.id })).status()).toBe(400);
+  expect((await post({ content_type: 'mjml', body: doc, archive: true, archive_template_id: layout.id })).status()).toBe(400);
+  expect((await post({ content_type: 'mjml', body: section, template_id: layout.id, archive: true, archive_template_id: def.id })).status()).toBe(400);
+  expect((await post({ content_type: 'plain', body: 'Hi', template_id: layout.id })).status()).toBe(400);
+  expect((await post({ content_type: 'plain', body: 'Hi', archive: true, archive_template_id: layout.id })).status()).toBe(400);
+  expect((await page.request.put(`/api/templates/${layout.id}/default`)).status()).toBe(400);
+
+  // A template's format (MJML or HTML) can't change.
+  const htmlTpl = { name: layout.name, type: 'campaign', body: '<p>{{ template "content" . }}</p>' };
+  expect((await page.request.put(`/api/templates/${layout.id}`, { data: htmlTpl })).status()).toBe(400);
+
+  // Updates are validated with the stored type, even if the request has none.
+  const noPlaceholder = { name: layout.name, body: '<mjml><mj-body></mj-body></mjml>' };
+  expect((await page.request.put(`/api/templates/${layout.id}`, { data: noPlaceholder })).status()).toBe(400);
+});
+
+test('previews, sends and publishes a standalone MJML document without the default template', async ({ page }) => {
+  const body = `<mjml><mj-body>${mjmlSection(expression)}
+    <mj-raw>{{ if .Subscriber.Attribs.good }}</mj-raw>
+    <mj-section><mj-column><mj-button href="{{ TrackLink "https://example.org/offer" }}">Member offer</mj-button></mj-column></mj-section>
+    <mj-raw>{{ end }}</mj-raw>
+  </mj-body></mjml>`;
+  const c = await create(page, { content_type: 'mjml', body,
+    subject: 'Standalone MJML', archive: true, archive_slug: 'standalone', archive_meta: { name: 'Reader' } });
+  expect(c).toMatchObject({ template_id: null, archive_template_id: null });
+  const html = await (await page.request.get(`/api/campaigns/${c.id}/preview`)).text();
+  expect(html).toContain(rendered);
+  expect(html).not.toContain('Unsubscribe');
+  await page.goto(`${CAMPAIGNS}/${c.id}#tab=content`);
+  await expect(page.locator('.content-settings-label')).toHaveText('MJML / None');
+  await tab(page, 'Archive').click();
+  await expect(page.locator('select[name="archive_template"]')).toHaveValue('');
+  await preview(page, 'Hello Reader', page.getByRole('tabpanel', { name: 'Archive' }));
+
+  await data(await page.request.put(`/api/campaigns/${c.id}/status`, { data: { status: 'running' } }));
+  const msg = mailBody(await delivered(c.subject));
+  expect(msg).toContain('Hello John Doe');
+  expect(msg).toContain('Member offer');
+  expect(msg).toContain('/link/');
+  expect(msg).toContain(`/${c.uuid}/`);
+  expect(msg).not.toMatch(/<mjml|<mj-|Unsubscribe/);
+  const published = await page.request.get('/archive/standalone');
+  expect(published).toBeOK();
+  const archive = await published.text();
+  expect(archive).toContain('Hello Reader');
+  expect(archive).not.toContain('Member offer');
+  expect(archive).not.toMatch(/<mjml|<mj-|Unsubscribe/);
+});
+
+test('previews and test-sends unsaved MJML sections with the selected template', async ({ page }) => {
+  const c = await create(page, { content_type: 'mjml', body: mjmlDocument('Saved'), archive: true,
+    archive_meta: { name: 'Reader' }, subject: 'MJML test' });
+  await page.goto(`${CAMPAIGNS}/${c.id}#tab=content`);
+  await editorReady(page);
+  const settings = page.locator('button[popovertarget="content-settings"]');
+  await settings.click();
+  const [id] = await page.locator('#content-settings select[name="template"]').selectOption({ label: 'Sample MJML template' });
+  await settings.click();
+  const invalid = await page.request.post(`/api/campaigns/${c.id}/preview`, {
+    form: { content_type: 'mjml', template_id: id, body: c.body },
+  });
+  expect(invalid.status()).toBe(400);
+  await page.locator('.editor-body .cm-content').fill(mjmlSection('Unsaved {{ .Subscriber.Name }}'));
+  await preview(page, /Unsaved Demo Subscriber[\s\S]*Unsubscribe/);
+  await tab(page, 'Archive').click();
+  const archiveTemplate = page.locator('select[name="archive_template"]');
+  await expect(archiveTemplate).toHaveValue(id);
+  await preview(page, /Unsaved Reader[\s\S]*Unsubscribe/, page.getByRole('tabpanel', { name: 'Archive' }));
+
+  // A test send only needs a valid email layout.
+  await archiveTemplate.selectOption('');
+  await tab(page, 'Content').click();
+  const msg = mailBody(await sendTest(page, c.subject));
+  expect(msg).toContain('Unsaved John Doe');
+  expect(msg).toContain('Unsubscribe');
+  expect(msg).not.toContain('<mj-');
+  expect(await campaign(page, c.id)).toMatchObject({ status: 'draft', body: c.body, template_id: null, archive_template_id: null });
+});
+
+test('keeps invalid MJML editable after failed conversion and save, then generates alternate text', async ({ page }) => {
+  const c = await create(page, { content_type: 'mjml', body: mjmlDocument('Saved') });
+  await page.goto(`${CAMPAIGNS}/${c.id}#tab=content`);
+  await editorReady(page);
+  const invalid = '<mjml><mj-body><mj-text>Misplaced</mj-text></mj-body></mjml>';
+  await page.locator('.editor-body .cm-content').fill(invalid);
+  const conversion = page.waitForResponse(`**/api/campaigns/${c.id}/content`);
+  await switchFormat(page, 'html');
+  expect((await conversion).status()).toBe(400);
+  await expect(page.locator('#content-settings select[name="content_type"]')).toHaveValue('mjml');
+  await expect(page.locator('.editor-body code-editor')).toHaveJSProperty('value', invalid);
+  const update = page.waitForResponse(`**/api/campaigns/${c.id}`);
+  await button(page, 'Save changes').click();
+  expect((await update).status()).toBe(400);
+  await expect(page.locator('output[data-variant="danger"]').last()).toContainText('error compiling MJML');
+  expect((await campaign(page, c.id)).body).toBe(c.body);
+
+  await fillBody(page, 'mjml', `<strong>${expression}</strong>`);
+  await page.getByRole('tabpanel', { name: 'Content' }).getByRole('switch').check();
+  await expect(page.getByRole('textbox', { name: 'Add alternate plain text message' })).toHaveValue(expression);
+  expect(await save(page, c.id)).toMatchObject({ content_type: 'mjml', altbody: expression });
+  await preview(page, rendered);
+});
+
+test('converts to and from MJML', async ({ page }) => {
+  const templates = await data(await page.request.get('/api/templates'));
+  const def = templates.find((t) => t.is_default);
+  const c = await create(page, { body: `<p>${expression}</p><a href="{{ TrackLink "https://example.org/click" }}">Open</a>` });
+  await page.goto(`${CAMPAIGNS}/${c.id}#tab=content`);
+  await editorReady(page);
+
+  // HTML becomes a complete MJML document with no template (None).
+  await switchFormat(page, 'mjml');
+  await editorReady(page);
+  let saved = await save(page, c.id);
+  expect(saved).toMatchObject({ content_type: 'mjml', template_id: null, archive_template_id: null });
+  expect(saved.body).toContain('https://example.org/click@TrackLink');
+  await preview(page, rendered);
+
+  // Leaving MJML restores the default template.
+  await switchFormat(page, 'richtext');
+  await editorReady(page);
+  await preview(page, rendered);
+  saved = await save(page, c.id);
+  expect(saved).toMatchObject({ content_type: 'richtext', template_id: def.id, archive_template_id: def.id });
+  expect(saved.body).toContain('https://example.org/click@TrackLink');
+});
+
 test('previews and test-sends unsaved content without modifying the draft', async ({ page }) => {
   const c = await create(page, { content_type: 'plain', body: 'Saved body', subject: 'Preview test' });
   await page.goto(`${CAMPAIGNS}/${c.id}#tab=content`);
@@ -251,11 +465,7 @@ test('previews and test-sends unsaved content without modifying the draft', asyn
   await button(page, 'Preview').click();
   await expect(page.frameLocator('.preview-modal iframe').locator('body')).toContainText('Unsaved hello Demo Subscriber');
   await button(page.locator('.preview-modal'), 'Close').click();
-  await button(page.locator('.page-header'), 'Send test message').click();
-  await page.locator('#campaign-test input[type="email"]').fill('john@example.com');
-  await page.locator('#campaign-test input[type="email"]').press('Enter');
-  await button(page.locator('#campaign-test'), 'Send').click();
-  expect(JSON.stringify(await delivered('Preview test'))).toContain('Unsaved hello');
+  expect(JSON.stringify(await sendTest(page, c.subject))).toContain('Unsaved hello');
   expect(await campaign(page, c.id)).toMatchObject({ status: 'draft', body: 'Saved body' });
 });
 

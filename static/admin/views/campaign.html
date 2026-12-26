@@ -93,6 +93,7 @@
 						<select :value="form.content_type" @change="onContentTypeChange($event)" :disabled="!canEdit" name="content_type">
 							<option value="richtext">{{ .L.T "editor.contentType.richtext" }}</option>
 							<option value="html">{{ .L.T "editor.contentType.html" }}</option>
+							<option value="mjml">{{ .L.T "editor.contentType.mjml" }}</option>
 							<option value="markdown">{{ .L.T "editor.contentType.markdown" }}</option>
 							<option value="plain">{{ .L.T "editor.contentType.plain" }}</option>
 							<option value="visual">{{ .L.T "editor.contentType.visual" }}</option>
@@ -102,11 +103,7 @@
 					<template x-if="form.content_type !== 'visual'">
 						<div data-field>
 							<label>{{ .L.Tc "globals.terms.template" 1 }}</label>
-							<select x-model.number="form.template_id" :disabled="!canEdit" name="template">
-								<template x-for="t in templatesFor('campaign')" :key="t.id">
-									<option :value="t.id" x-text="t.name"></option>
-								</template>
-							</select>
+							{{ template "campaign-template" dict "Root" . "Name" "template" "Disabled" "!canEdit" }}
 						</div>
 					</template>
 
@@ -154,3 +151,14 @@
 
 {{ template "admin-footer" . -}}
 {{ end }}
+
+{{ define "campaign-template" -}}
+<select @change="form.{{ .Name }}_id = Number($event.target.value) || null" :disabled="{{ .Disabled }}" name="{{ .Name }}">
+	<template x-if="form.content_type === 'mjml'">
+		<option value="" :selected="!form.{{ .Name }}_id">{{ .Root.L.T "globals.terms.none" }}</option>
+	</template>
+	<template x-for="t in templatesFor('campaign')" :key="t.id">
+		<option :value="t.id" :selected="t.id === form.{{ .Name }}_id" x-text="t.name"></option>
+	</template>
+</select>
+{{- end }}

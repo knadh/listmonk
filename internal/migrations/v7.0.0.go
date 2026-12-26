@@ -11,6 +11,20 @@ import (
 func V7_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger) error {
 	lo.Println("IMPORTANT: this upgrade might take a while if you have a large database. Please be patient ...")
 
+	// MJML campaign format and sample template.
+	if _, err := db.Exec(`ALTER TYPE content_type ADD VALUE IF NOT EXISTS 'mjml'`); err != nil {
+		return err
+	}
+	tpl, err := fs.Read("/static/email-templates/sample-mjml.tpl")
+	if err != nil {
+		return err
+	}
+	if _, err := db.Exec(`INSERT INTO templates (name, type, subject, body)
+		SELECT 'Sample MJML template', 'campaign', '', $1
+		WHERE NOT EXISTS (SELECT 1 FROM templates WHERE type='campaign' AND name='Sample MJML template')`, tpl); err != nil {
+		return err
+	}
+
 	// Preserve users when their list role is deleted.
 	if _, err := db.Exec(`
         ALTER TABLE users

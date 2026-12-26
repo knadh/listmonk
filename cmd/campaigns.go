@@ -408,11 +408,7 @@ func (a *App) PreviewCampaign(c *echo.Context) error {
 	if isPost {
 		camp.ContentType = contentType
 		camp.Body = c.FormValue("body")
-
-		// For visual campaigns, template body from the DB shouldn't be used.
-		if contentType == models.CampaignContentTypeVisual {
-			camp.TemplateBody = ""
-		}
+		camp.TemplateID = null.NewInt(tplID, tplID > 0)
 	}
 
 	// Use a dummy campaign ID to prevent views and clicks from {{ TrackView }}
@@ -462,13 +458,17 @@ func (a *App) PreviewCampaignArchive(c *echo.Context) error {
 		return auth.ErrPermDenied
 	}
 
+	if typ := c.FormValue("content_type"); typ != "" && c.Request().PostForm.Has("body") {
+		camp.ContentType = typ
+		camp.Body = c.FormValue("body")
+	}
+	camp.ArchiveTemplateID = null.NewInt(tplID, tplID > 0)
 	camp.ArchiveMeta = json.RawMessage([]byte(c.FormValue("archive_meta")))
 
 	// "Compile" the campaign template with appropriate data.
 	res, err := a.compileArchiveCampaigns([]models.Campaign{camp}, models.CampPreview)
 	if err != nil {
-		return c.Render(http.StatusInternalServerError, tplMessage,
-			makeMsgTpl(a.i18n.T("globals.terms.error"), "", a.i18n.Ts("public.errorFetchingCampaign")))
+		return err
 	}
 
 	// Render the campaign body.
@@ -531,16 +531,15 @@ func (a *App) CreateCampaign(c *echo.Context) error {
 	if o.Messenger == "" {
 		o.Messenger = email.MessengerName
 	}
+	if o.ArchiveTemplateID.Int == 0 {
+		o.ArchiveTemplateID = o.TemplateID
+	}
 
 	// Validate.
 	if c, err := a.validateCampaignFields(o); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	} else {
 		o = c
-	}
-
-	if o.ArchiveTemplateID.Valid && o.ArchiveTemplateID.Int != 0 {
-		o.ArchiveTemplateID = o.TemplateID
 	}
 
 	out, err := a.core.CreateCampaign(o.Campaign, o.ListIDs, o.MediaIDs)
@@ -650,24 +649,27 @@ func (a *App) UpdateCampaignArchive(c *echo.Context) error {
 		return err
 	}
 
+	camp, err := a.core.GetCampaignForPreview(id, 0)
+	if err != nil {
+		return err
+	}
+
 	req := struct {
 		Archive     bool        `json:"archive"`
-		TemplateID  int         `json:"archive_template_id"`
+		TemplateID  null.Int    `json:"archive_template_id"`
 		Meta        models.JSON `json:"archive_meta"`
 		ArchiveSlug string      `json:"archive_slug"`
-	}{}
+	}{TemplateID: camp.ArchiveTemplateID}
 	if err := c.Bind(&req); err != nil {
 		return err
 	}
 
-	if req.TemplateID > 0 && !can(auth.GetUser(c), auth.PermTemplatesGet) {
-		camp, err := a.core.GetCampaignForPreview(id, 0)
-		if err != nil {
-			return err
-		}
-
-		if req.TemplateID != camp.ArchiveTemplateID.Int {
-			return auth.ErrPermDenied
+	if !canUseTemplate(auth.GetUser(c), req.TemplateID.Int, camp.ArchiveTemplateID.Int) {
+		return auth.ErrPermDenied
+	}
+	if req.Archive {
+		if err := a.validateCampaignTemplate(camp, req.TemplateID); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 		}
 	}
 
@@ -679,7 +681,7 @@ func (a *App) UpdateCampaignArchive(c *echo.Context) error {
 		req.ArchiveSlug = s
 	}
 
-	if err := a.core.UpdateCampaignArchive(id, req.Archive, req.TemplateID, req.Meta, req.ArchiveSlug); err != nil {
+	if err := a.core.UpdateCampaignArchive(id, req.Archive, req.TemplateID.Int, req.Meta, req.ArchiveSlug); err != nil {
 		return err
 	}
 
@@ -821,7 +823,19 @@ func (a *App) TestCampaign(c *echo.Context) error {
 		return err
 	}
 
-	// Validate.
+	// Get the campaign from the DB for previewing.
+	user := auth.GetUser(c)
+	camp, err := a.core.GetCampaignForPreview(id, req.TemplateID.Int)
+	if err != nil {
+		return err
+	}
+
+	if !canUseTemplate(user, req.TemplateID.Int, camp.TemplateID.Int) {
+		return auth.ErrPermDenied
+	}
+
+	// Test sends only use the email template.
+	req.Archive = false
 	if c, err := a.validateCampaignFields(req); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	} else {
@@ -843,7 +857,6 @@ func (a *App) TestCampaign(c *echo.Context) error {
 	}
 
 	// Exclude subscribers from lists that the user doesn't have access to.
-	user := auth.GetUser(c)
 	validSubs := subs[:0]
 	for _, s := range subs {
 		if err := a.hasSubPerm(user, auth.PermTypeGet|auth.PermTypeManage, []int{s.ID}, false); err == nil {
@@ -856,16 +869,6 @@ func (a *App) TestCampaign(c *echo.Context) error {
 	// No subscribers.
 	if len(subs) == 0 {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("campaigns.noKnownSubsToTest"))
-	}
-
-	// Get the campaign from the DB for previewing.
-	camp, err := a.core.GetCampaignForPreview(id, req.TemplateID.Int)
-	if err != nil {
-		return err
-	}
-
-	if !canUseTemplate(user, req.TemplateID.Int, camp.TemplateID.Int) {
-		return auth.ErrPermDenied
 	}
 
 	// Override certain values from the DB with incoming values.
@@ -952,7 +955,8 @@ func (a *App) validateCampaignFields(c campReq) (campReq, error) {
 		c.ContentType != models.CampaignContentTypeHTML &&
 		c.ContentType != models.CampaignContentTypePlain &&
 		c.ContentType != models.CampaignContentTypeVisual &&
-		c.ContentType != models.CampaignContentTypeMarkdown {
+		c.ContentType != models.CampaignContentTypeMarkdown &&
+		c.ContentType != models.CampaignContentTypeMJML {
 		c.ContentType = models.CampaignContentTypeRichtext
 	}
 
@@ -980,9 +984,17 @@ func (a *App) validateCampaignFields(c campReq) (campReq, error) {
 		}
 	}
 
-	camp := models.Campaign{Body: c.Body, TemplateBody: tplTag}
-	if err := c.CompileTemplate(a.manager.TemplateFuncs(&camp)); err != nil {
-		return c, errors.New(a.i18n.Ts("campaigns.fieldInvalidBody", "error", err.Error()))
+	// MJML templates can be None.
+	c.TemplateID.Valid = c.TemplateID.Int > 0
+	c.ArchiveTemplateID.Valid = c.ArchiveTemplateID.Int > 0
+
+	if err := a.validateCampaignTemplate(c.Campaign, c.TemplateID); err != nil {
+		return c, err
+	}
+	if c.Archive && c.ArchiveTemplateID != c.TemplateID {
+		if err := a.validateCampaignTemplate(c.Campaign, c.ArchiveTemplateID); err != nil {
+			return c, err
+		}
 	}
 
 	if len(c.Headers) == 0 {
@@ -1091,6 +1103,25 @@ func (a *App) checkCampaignPerm(types auth.PermType, id int, c *echo.Context) er
 			return echo.NewHTTPError(http.StatusForbidden,
 				a.i18n.Ts("globals.messages.permissionDenied", "name", perm))
 		}
+	}
+
+	return nil
+}
+
+// validateCampaignTemplate compiles the campaign template.
+func (a *App) validateCampaignTemplate(c models.Campaign, id null.Int) error {
+	c.TemplateID = id
+	c.TemplateBody = ""
+	if id.Int > 0 && c.ContentType != models.CampaignContentTypeVisual {
+		tpl, err := a.core.GetTemplate(id.Int, false)
+		if err != nil {
+			return err
+		}
+		c.TemplateBody = tpl.Body
+	}
+
+	if err := c.CompileTemplate(a.manager.TemplateFuncs(&c)); err != nil {
+		return errors.New(a.i18n.Ts("campaigns.fieldInvalidBody", "error", err.Error()))
 	}
 
 	return nil

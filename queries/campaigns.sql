@@ -16,9 +16,9 @@ WITH tpl AS (
     WHERE
         CASE
             -- If a template ID is present, use it. If not, use the default template only if
-            -- it's not a visual template.
+            -- it's not a visual or MJML (template None) campaign.
             WHEN $14::INT IS NOT NULL THEN id = $14::INT
-            ELSE $8 != 'visual' AND is_default = TRUE
+            ELSE $8 NOT IN ('visual', 'mjml') AND is_default = TRUE
         END
     LIMIT 1
 ),
@@ -486,7 +486,7 @@ WHERE id = $1 AND (
 UPDATE campaigns SET
     archive=$2,
     archive_slug=(CASE WHEN $3::TEXT = '' THEN NULL ELSE $3 END),
-    archive_template_id=(CASE WHEN $4 > 0 THEN $4 ELSE archive_template_id END),
+    archive_template_id=(CASE WHEN $4 > 0 OR content_type = 'mjml' THEN NULLIF($4, 0) ELSE archive_template_id END),
     archive_meta=(CASE WHEN $5::TEXT != '' THEN $5::JSONB ELSE archive_meta END),
     updated_at=NOW()
     WHERE id=$1;

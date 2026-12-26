@@ -52,6 +52,7 @@
 					<select id="content_type" name="content_type" x-model="form.content_type" {{ if not $isNew }}disabled{{ else }}:disabled="!canEdit"{{ end }}>
 						<option value="richtext">{{ $root.L.T "editor.contentType.richtext" }}</option>
 						<option value="html">{{ $root.L.T "editor.contentType.html" }}</option>
+						<option value="mjml">{{ $root.L.T "editor.contentType.mjml" }}</option>
 						<option value="markdown">{{ $root.L.T "editor.contentType.markdown" }}</option>
 						<option value="plain">{{ $root.L.T "editor.contentType.plain" }}</option>
 						<option value="visual">{{ $root.L.T "editor.contentType.visual" }}</option>

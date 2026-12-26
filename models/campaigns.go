@@ -30,6 +30,7 @@ const (
 	CampaignContentTypeMarkdown = "markdown"
 	CampaignContentTypePlain    = "plain"
 	CampaignContentTypeVisual   = "visual"
+	CampaignContentTypeMJML     = "mjml"
 )
 
 // CampOpt is a campaign manager option type.
@@ -235,8 +236,28 @@ func (c *Campaign) CompileTemplate(f template.FuncMap) error {
 	// Compile the base template.
 	body := c.TemplateBody
 
-	if body == "" || c.ContentType == CampaignContentTypeVisual {
-		body = `{{ template "content" . }}`
+	switch {
+	case c.ContentType == CampaignContentTypeVisual:
+		body = ""
+	case c.ContentType == CampaignContentTypeMJML:
+		// Standalone MJML documents ignore the default template returned by the query.
+		if !c.TemplateID.Valid {
+			body = ""
+		}
+		body, err = compileMJML(body, c.Body)
+	case IsMJML(body):
+		if c.ContentType == CampaignContentTypePlain {
+			return errors.New("Plain text campaigns cannot use MJML templates")
+		}
+		// Render the layout once, keeping the Go template placeholder for the HTML body.
+		body, err = compileMJML(body, mjmlContent)
+	}
+	if err != nil {
+		return err
+	}
+
+	if body == "" {
+		body = ContentTag
 	}
 
 	for _, r := range regTplFuncs {
@@ -249,13 +270,16 @@ func (c *Campaign) CompileTemplate(f template.FuncMap) error {
 	}
 
 	// If the format is markdown, convert Markdown to HTML.
-	if c.ContentType == CampaignContentTypeMarkdown {
+	switch c.ContentType {
+	case CampaignContentTypeMarkdown:
 		var b bytes.Buffer
 		if err := markdown.Convert([]byte(c.Body), &b); err != nil {
 			return err
 		}
 		body = b.String()
-	} else {
+	case CampaignContentTypeMJML:
+		body = ""
+	default:
 		body = c.Body
 	}
 
@@ -358,6 +382,14 @@ func (c *Campaign) ConvertContent(from, to string) (string, error) {
 			return out, err
 		}
 		out = b.String()
+	} else if from == CampaignContentTypeMJML && to == CampaignContentTypeHTML {
+		// Render a fragment (sections) as a standalone document.
+		// Use the @TrackLink shorthand as the quotes in {{ TrackLink "url" }} break HTML attributes in editors.
+		src := reTrackLinkExpr.ReplaceAllString(c.Body, "$1@TrackLink")
+		if !IsMJML(src) {
+			src = "<mjml><mj-body>" + src + "</mj-body></mjml>"
+		}
+		return renderMJML(src)
 	} else {
 		return out, errors.New("unknown formats to convert")
 	}
