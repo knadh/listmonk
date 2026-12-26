@@ -1,10 +1,31 @@
+{% if page %}
+<table>
+  <thead>
+    <tr><th>Deploy</th><th>Provider</th></tr>
+  </thead>
+  <tbody class="hosting">
+{% else %}
 <div class="hosting hstack justify-center gap-6 mt-8 mb-6">
-  {% for host in load_data(path="data/hosting.yml") %}
-  {% if page or not host.docs_only %}
+{% endif %}
+{% for host in load_data(path="data/hosting.yml") -%}
+  {% set badge -%}
   <a href="{{ host.url }}"{% if host.title %} title="{{ host.title }}"{% endif %}>
     <img loading="lazy" src="/static/images/host-{{ host.logo }}" alt="{{ host.alt }}">
   </a>
-  {% endif %}
-  {% endfor %}
+  {%- endset -%}
+  {% if page -%}
+    <tr>
+      <td>{{ badge | safe }}</td>
+      <td><a href="{{ host.url }}">{{ host.name }}</a></td>
+    </tr>
+  {% elif not host.docs_only -%}
+  {{ badge | safe }}
+  {% endif -%}
+{% endfor %}
+{% if page %}
+  </tbody>
+</table>
+{% else %}
 </div>
+{% endif %}
 <small class="text-light">*listmonk has no affiliation with the listed 3rd party providers</small>

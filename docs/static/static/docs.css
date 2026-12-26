@@ -39,6 +39,7 @@ article {
   > h1 + h2 { margin-block-start: var(--space-6); }
   td:first-child > code { white-space: nowrap; }
   td { vertical-align: top; }
+  .hosting td { vertical-align: middle; }
 }
 
 .table {
