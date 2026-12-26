@@ -11,7 +11,7 @@ All features that are available on the listmonk dashboard are also available as 
 <div role="alert" class="flex-col gap-1 mb-4">
   <strong>Note</strong>
 
-If you come across API calls that are yet to be documented, please consider contributing to docs.
+The [OpenAPI reference](/docs/swagger/) also covers settings, user management, roles, and maintenance.
 
 </div>
 
@@ -46,7 +46,7 @@ All responses from the API server are JSON with the content-type application/jso
 
 ### Successful request
 
-The `data` key contains the full response payload.
+Most JSON responses contain the full payload in the `data` key. Exceptions include [public lists](@/docs/apis/lists.md#get-apipubliclists) and [subscriber exports](@/docs/apis/subscribers.md#get-apisubscriberssubscriber_idexport).
 
 ```http
 HTTP/1.1 200 OK
