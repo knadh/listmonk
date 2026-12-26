@@ -336,9 +336,18 @@ func installUser(username, password, apiUsername string, q *models.Queries) {
 	}
 
 	// Create the admin user.
-	if _, err := q.CreateUser.Exec(username, true, password, username+"@listmonk", username, auth.RoleTypeUser, role.ID, nil, auth.UserStatusEnabled); err != nil {
+	var id int
+	if err := q.CreateUser.Get(&id, username, true, password, username+"@listmonk", username, auth.RoleTypeUser, role.ID, nil, auth.UserStatusEnabled); err != nil {
 		lo.Fatalf("error creating superadmin user: %v", err)
 	}
+
+	record := func(event, name string, id int) {
+		meta := models.JSON{"id": id, "username": name, "user_role_id": role.ID, "source": "install"}
+		if _, err := q.InsertUserLog.Exec(0, "", event, "", "", meta); err != nil {
+			lo.Fatalf("error recording %s: %v", event, err)
+		}
+	}
+	record("user.created", username, id)
 
 	// Create the admin API user.
 	if apiUsername != "" {
@@ -353,9 +362,11 @@ func installUser(username, password, apiUsername string, q *models.Queries) {
 			password = null.String{String: auth.HashAPIToken(tk), Valid: true}
 		)
 
-		if _, err := q.CreateUser.Exec(apiUsername, false, password, email, apiUsername, auth.UserTypeAPI, role.ID, nil, auth.UserStatusEnabled); err != nil {
+		if err := q.CreateUser.Get(&id, apiUsername, false, password, email, apiUsername, auth.UserTypeAPI, role.ID, nil, auth.UserStatusEnabled); err != nil {
 			lo.Fatalf("error creating superadmin API user: %v", err)
 		}
+
+		record("api.token_created", apiUsername, id)
 
 		// Print the token to stdout so that it can be grepped out.
 		lo.Println("writing API token LISTMONK_ADMIN_API_TOKEN to stderr")

@@ -140,7 +140,14 @@ type Config struct {
 			} `koanf:"hcaptcha"`
 		} `koanf:"captcha"`
 
-		TrustedURLs []string `koanf:"trusted_urls"`
+		EnablePasskeyLogin  bool     `koanf:"enable_passkey_login"`
+		EnablePasswordLogin bool     `koanf:"enable_password_login"`
+		TrustedURLs         []string `koanf:"trusted_urls"`
+
+		MandatoryTwoFA struct {
+			Enabled   bool  `koanf:"enabled"`
+			UserRoles []int `koanf:"user_roles"`
+		} `koanf:"mandatory_twofa"`
 
 		SignedLinks struct {
 			Enabled bool   `koanf:"enabled"`
@@ -512,7 +519,7 @@ func initUrlConfig(ko *koanf.Koanf) *UrlConfig {
 	var rootPath, basePath string
 	if u, err := url.Parse(root); err == nil {
 		basePath = strings.TrimSuffix(u.Path, "/")
-		rootPath = "/" + basePath
+		rootPath = strings.TrimSuffix(path.Join("/", basePath), "/") + "/"
 	}
 
 	return &UrlConfig{
@@ -662,12 +669,13 @@ func initI18n(lang string, fs stuffbin.FileSystem) *i18n.I18n {
 	return i
 }
 
-// initCore initializes the CRUD DB core .
+// initCore initializes the CRUD DB core.
 func initCore(fnNotify func(sub models.Subscriber, listIDs []int) (int, error), queries *models.Queries, db *sqlx.DB, i *i18n.I18n, ko *koanf.Koanf) *core.Core {
 	opt := &core.Opt{
 		Constants: core.Constants{
 			SendOptinConfirmation: ko.Bool("app.send_optin_confirmation"),
 			CacheSlowQueries:      ko.Bool("app.cache_slow_queries"),
+			SessionDuration:       getSessDuration(ko),
 		},
 		Queries: queries,
 		DB:      db,
@@ -1459,8 +1467,9 @@ func initTplFuncs(i *i18n.I18n, u *UrlConfig) template.FuncMap {
 				return ""
 			}
 
+			// Sub-second durations round to a meaningless "0s".
 			d := t.Sub(f)
-			if d <= 0 {
+			if d < time.Second {
 				return ""
 			}
 
@@ -1520,7 +1529,7 @@ func initAuth(co *core.Core, db *sql.DB, ko *koanf.Koanf) (bool, *auth.Auth) {
 	// Initialize the auth module.
 	a, err := auth.New(auth.Config{
 		OIDC:            oidcCfg,
-		SessionDuration: ko.Duration("security.session_duration"),
+		SessionDuration: getSessDuration(ko),
 	}, db, cb, lo)
 	if err != nil {
 		lo.Fatalf("error initializing auth: %v", err)
@@ -1660,4 +1669,13 @@ func getDefaultFromEmail(ko *koanf.Koanf) string {
 	}
 
 	return ""
+}
+
+func getSessDuration(ko *koanf.Koanf) time.Duration {
+	d := ko.Duration("security.session_duration")
+	if d < time.Second {
+		return 7 * 24 * time.Hour
+	}
+
+	return d
 }

@@ -214,6 +214,7 @@ func (a *App) CreateList(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "list.created", models.JSON{"id": out.ID})
 	return c.JSON(http.StatusOK, okResp{out})
 }
 
@@ -245,6 +246,7 @@ func (a *App) UpdateList(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "list.updated", models.JSON{"id": out.ID})
 	return c.JSON(http.StatusOK, okResp{out})
 }
 
@@ -260,10 +262,12 @@ func (a *App) DeleteList(c *echo.Context) error {
 
 	// Delete the list from the DB.
 	// Pass getAll=true since we've already verified permissions above.
-	if err := a.core.DeleteLists([]int{id}, "", "", "", "", nil, true, nil); err != nil {
+	n, err := a.core.DeleteLists([]int{id}, "", "", "", "", nil, true, nil)
+	if err != nil {
 		return err
 	}
 
+	a.audit(c, "list.deleted", models.JSON{"id": id, "count": n})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -305,9 +309,11 @@ func (a *App) DeleteLists(c *echo.Context) error {
 
 		// Delete the lists from the DB.
 		// Pass getAll=true since we've already verified permissions above.
-		if err := a.core.DeleteLists(ids, "", "", "", "", nil, true, nil); err != nil {
+		n, err := a.core.DeleteLists(ids, "", "", "", "", nil, true, nil)
+		if err != nil {
 			return err
 		}
+		a.audit(c, "list.deleted", models.JSON{"requested_ids": ids, "count": n})
 	} else {
 		if err := a.validateListFilters(c.FormValue("type"), c.FormValue("optin"), c.FormValue("status")); err != nil {
 			return err
@@ -317,14 +323,17 @@ func (a *App) DeleteLists(c *echo.Context) error {
 		hasAllPerm, permittedIDs := user.GetPermittedLists(auth.PermTypeManage)
 
 		// Delete the lists from the DB with permission filtering.
-		if err := a.core.DeleteLists(nil, query,
+		n, err := a.core.DeleteLists(nil, query,
 			c.FormValue("type"),
 			c.FormValue("optin"),
 			c.FormValue("status"),
 			c.Request().URL.Query()["tag"],
-			hasAllPerm, permittedIDs); err != nil {
+			hasAllPerm, permittedIDs)
+		if err != nil {
 			return err
 		}
+		a.audit(c, "list.deleted", models.JSON{"count": n, "search": query != "", "all": all,
+			"type": c.FormValue("type"), "optin": c.FormValue("optin"), "status": c.FormValue("status"), "tag": c.QueryParams()["tag"]})
 	}
 
 	return c.JSON(http.StatusOK, okResp{true})

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/knadh/listmonk/internal/i18n"
@@ -46,6 +47,7 @@ type Constants struct {
 		Action string
 	}
 	CacheSlowQueries bool
+	SessionDuration  time.Duration
 }
 
 // Hooks contains external function hooks that are required by the core package.
@@ -70,7 +72,7 @@ var (
 	regexpSpaces            = regexp.MustCompile(`[\s]+`)
 	campQuerySortFields     = []string{"name", "status", models.FieldCreatedAt, "updated_at", "started_at", "send_at"}
 	subQuerySortFields      = []string{"email", "status", "name", models.FieldCreatedAt, "updated_at"}
-	userQuerySortFields     = []string{"username", "email", models.FieldCreatedAt, "updated_at", "loggedin_at"}
+	userQuerySortFields     = []string{"username", "email", models.FieldCreatedAt, "updated_at", "loggedin_at", "twofa_type", "num_passkeys", "num_sessions"}
 	roleQuerySortFields     = []string{"name", models.FieldCreatedAt, "updated_at"}
 	templateQuerySortFields = []string{"name", "type", models.FieldCreatedAt, "updated_at"}
 	listQuerySortFields     = []string{"name", "status", models.FieldCreatedAt, "updated_at", "subscriber_count"}

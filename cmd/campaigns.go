@@ -400,6 +400,10 @@ func (a *App) PreviewCampaign(c *echo.Context) error {
 		return err
 	}
 
+	if !canUseTemplate(auth.GetUser(c), tplID, camp.TemplateID.Int) {
+		return auth.ErrPermDenied
+	}
+
 	// There's a body in the request to preview instead of the body in the DB.
 	if isPost {
 		camp.ContentType = contentType
@@ -454,6 +458,10 @@ func (a *App) PreviewCampaignArchive(c *echo.Context) error {
 		return err
 	}
 
+	if !canUseTemplate(auth.GetUser(c), tplID, camp.ArchiveTemplateID.Int) {
+		return auth.ErrPermDenied
+	}
+
 	camp.ArchiveMeta = json.RawMessage([]byte(c.FormValue("archive_meta")))
 
 	// "Compile" the campaign template with appropriate data.
@@ -502,6 +510,9 @@ func (a *App) CreateCampaign(c *echo.Context) error {
 	// Filter lists against the current user's permitted lists.
 	user := auth.GetUser(c)
 	o.ListIDs = user.FilterListsByPerm(auth.PermTypeManage, o.ListIDs)
+	if !canUseTemplate(user, o.TemplateID.Int, 0) || !canUseTemplate(user, o.ArchiveTemplateID.Int, 0) {
+		return auth.ErrPermDenied
+	}
 
 	// If the campaign's 'opt-in', prepare a default message.
 	switch o.Type {
@@ -536,6 +547,7 @@ func (a *App) CreateCampaign(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.audit(c, "campaign.created", models.JSON{"id": out.ID, "name": out.Name})
 
 	return c.JSON(http.StatusOK, okResp{out})
 }
@@ -577,6 +589,10 @@ func (a *App) UpdateCampaign(c *echo.Context) error {
 	// Filter lists against the current user's permitted lists.
 	user := auth.GetUser(c)
 	o.ListIDs = user.FilterListsByPerm(auth.PermTypeManage, o.ListIDs)
+	if !canUseTemplate(user, o.TemplateID.Int, cm.TemplateID.Int) ||
+		!canUseTemplate(user, o.ArchiveTemplateID.Int, cm.ArchiveTemplateID.Int) {
+		return auth.ErrPermDenied
+	}
 
 	if c, err := a.validateCampaignFields(o); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
@@ -588,6 +604,7 @@ func (a *App) UpdateCampaign(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.audit(c, "campaign.updated", models.JSON{"id": out.ID, "name": out.Name})
 
 	return c.JSON(http.StatusOK, okResp{out})
 }
@@ -614,6 +631,7 @@ func (a *App) UpdateCampaignStatus(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.audit(c, "campaign."+out.Status, models.JSON{"id": out.ID, "name": out.Name})
 
 	// If the campaign is being stopped, send the signal to the manager to stop it in flight.
 	if req.Status == models.CampaignStatusPaused || req.Status == models.CampaignStatusCancelled {
@@ -642,6 +660,17 @@ func (a *App) UpdateCampaignArchive(c *echo.Context) error {
 		return err
 	}
 
+	if req.TemplateID > 0 && !can(auth.GetUser(c), auth.PermTemplatesGet) {
+		camp, err := a.core.GetCampaignForPreview(id, 0)
+		if err != nil {
+			return err
+		}
+
+		if req.TemplateID != camp.ArchiveTemplateID.Int {
+			return auth.ErrPermDenied
+		}
+	}
+
 	if req.ArchiveSlug != "" {
 		// Format the slug to be alpha-numeric-dash.
 		s := strings.ToLower(req.ArchiveSlug)
@@ -654,6 +683,7 @@ func (a *App) UpdateCampaignArchive(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "campaign.archive_updated", models.JSON{"id": id, "archive": req.Archive})
 	return c.JSON(http.StatusOK, okResp{req})
 }
 
@@ -672,6 +702,7 @@ func (a *App) DeleteCampaign(c *echo.Context) error {
 	if err := a.core.DeleteCampaign(id); err != nil {
 		return err
 	}
+	a.audit(c, "campaign.deleted", models.JSON{"id": id})
 
 	return c.JSON(http.StatusOK, okResp{true})
 }
@@ -719,10 +750,13 @@ func (a *App) DeleteCampaigns(c *echo.Context) error {
 	}
 
 	// Delete the campaigns from the DB.
-	if err := a.core.DeleteCampaigns(ids, query, c.QueryParams()["status"], c.QueryParams()["tag"], c.QueryParam("type"), hasAllPerm, permittedLists); err != nil {
+	n, err := a.core.DeleteCampaigns(ids, query, c.QueryParams()["status"], c.QueryParams()["tag"], c.QueryParam("type"), hasAllPerm, permittedLists)
+	if err != nil {
 		return err
 	}
 
+	a.audit(c, "campaign.deleted", models.JSON{"count": n, "requested_ids": ids, "search": query != "", "all": all,
+		"status": c.QueryParams()["status"], "tag": c.QueryParams()["tag"], "type": c.QueryParam("type")})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
@@ -825,10 +859,13 @@ func (a *App) TestCampaign(c *echo.Context) error {
 	}
 
 	// Get the campaign from the DB for previewing.
-	tplID, _ := strconv.Atoi(c.FormValue("template_id"))
-	camp, err := a.core.GetCampaignForPreview(id, tplID)
+	camp, err := a.core.GetCampaignForPreview(id, req.TemplateID.Int)
 	if err != nil {
 		return err
+	}
+
+	if !canUseTemplate(user, req.TemplateID.Int, camp.TemplateID.Int) {
+		return auth.ErrPermDenied
 	}
 
 	// Override certain values from the DB with incoming values.
@@ -848,6 +885,12 @@ func (a *App) TestCampaign(c *echo.Context) error {
 	}
 
 	// Send the test messages.
+	queued := 0
+	defer func() {
+		if queued > 0 {
+			a.audit(c, "campaign.test_queued", models.JSON{"id": id, "count": queued})
+		}
+	}()
 	for _, s := range subs {
 		sub := s
 
@@ -856,6 +899,7 @@ func (a *App) TestCampaign(c *echo.Context) error {
 			return echo.NewHTTPError(http.StatusInternalServerError,
 				a.i18n.Ts("campaigns.errorSendTest", "error", err.Error()))
 		}
+		queued++
 	}
 
 	return c.JSON(http.StatusOK, okResp{true})
@@ -1058,4 +1102,9 @@ func canEditCampaign(status string) bool {
 	return status == models.CampaignStatusDraft ||
 		status == models.CampaignStatusPaused ||
 		status == models.CampaignStatusScheduled
+}
+
+// canUseTemplate checks if the user can use the given template.
+func canUseTemplate(user auth.User, id, currentID int) bool {
+	return id == 0 || id == currentID || user.HasPerm(auth.PermTemplatesGet)
 }

@@ -8,12 +8,10 @@ SELECT data FROM mat_dashboard_counts;
 SELECT JSON_OBJECT_AGG(key, value) AS settings FROM (SELECT * FROM settings ORDER BY key) t;
 
 -- name: update-settings
-UPDATE settings AS s SET value = c.value
-    -- For each key in the incoming JSON map, update the row with the key and its value.
-    FROM(SELECT * FROM JSONB_EACH($1)) AS c(key, value) WHERE s.key = c.key;
-
--- name: update-settings-by-key
-UPDATE settings SET value = $2, updated_at = NOW() WHERE key = $1;
+UPDATE settings AS s SET value = c.value, updated_at = NOW()
+    FROM JSONB_EACH($1) AS c(key, value)
+    WHERE s.key = c.key AND s.value IS DISTINCT FROM c.value
+    RETURNING s.key;
 
 -- name: get-db-info
 SELECT JSON_BUILD_OBJECT('version', (SELECT VERSION()),

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/knadh/listmonk/internal/auth"
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v5"
 )
@@ -16,7 +17,8 @@ import (
 type maintenanceView struct {
 	adminView
 
-	DBSettings struct {
+	CanExportAnalytics bool
+	DBSettings         struct {
 		Vacuum         bool   `json:"vacuum"`
 		VacuumInterval string `json:"vacuum_cron_interval"`
 	}
@@ -30,7 +32,8 @@ func (a *App) ViewMaintenance(c *echo.Context) error {
 	}
 
 	data := maintenanceView{
-		adminView: newAdminView(c, a.i18n.T("globals.terms.maintenance"), "", "settings.maintenance"),
+		adminView:          newAdminView(c, a.i18n.T("globals.terms.maintenance"), "", "settings.maintenance"),
+		CanExportAnalytics: canExportAnalytics(auth.GetUser(c)),
 	}
 	data.DBSettings.Vacuum = s.MaintenanceDB.Vacuum
 	data.DBSettings.VacuumInterval = s.MaintenanceDB.VacuumInterval
@@ -60,6 +63,7 @@ func (a *App) GCSubscribers(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "subscribers.purged", models.JSON{"type": typ, "count": n})
 	return c.JSON(http.StatusOK, okResp{struct {
 		Count int `json:"count"`
 	}{n}})
@@ -79,6 +83,7 @@ func (a *App) GCSubscriptions(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "subscriptions.purged", models.JSON{"before": t, "count": n})
 	return c.JSON(http.StatusOK, okResp{struct {
 		Count int `json:"count"`
 	}{n}})
@@ -110,11 +115,16 @@ func (a *App) GCCampaignAnalytics(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "analytics.purged", models.JSON{"type": c.Param("type"), "before": t})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 
 // ExportCampaignAnalytics streams campaign analytics (views or link clicks) as a CSV file.
 func (a *App) ExportCampaignAnalytics(c *echo.Context) error {
+	if !canExportAnalytics(auth.GetUser(c)) {
+		return auth.ErrPermDenied
+	}
+
 	since, err := time.Parse(time.RFC3339, c.QueryParam("since"))
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("globals.messages.invalidData"))
@@ -132,6 +142,7 @@ func (a *App) ExportCampaignAnalytics(c *echo.Context) error {
 	hdr.Set(echo.HeaderContentType, "text/csv")
 	hdr.Set(echo.HeaderContentDisposition, "attachment; filename=campaign_"+typ+".csv")
 	hdr.Set("Cache-Control", "no-cache")
+	a.audit(c, "analytics.exported", models.JSON{"type": typ, "since": since})
 
 	switch typ {
 	case models.AnalyticsTypeViews:
@@ -151,8 +162,7 @@ func (a *App) ExportCampaignAnalytics(c *echo.Context) error {
 					strconv.Itoa(r.SubscriberID), r.SubscriberUUID, r.Email, r.SubscriberName,
 					r.CreatedAt.Format(time.RFC3339),
 				}); err != nil {
-					a.log.Printf("error streaming CSV: %v", err)
-					return nil
+					return err
 				}
 			}
 			wr.Flush()
@@ -175,15 +185,15 @@ func (a *App) ExportCampaignAnalytics(c *echo.Context) error {
 					strconv.Itoa(r.SubscriberID), r.SubscriberUUID, r.Email, r.SubscriberName, r.URL,
 					r.CreatedAt.Format(time.RFC3339),
 				}); err != nil {
-					a.log.Printf("error streaming CSV: %v", err)
-					return nil
+					return err
 				}
 			}
 			wr.Flush()
 		}
 	}
 
-	return nil
+	wr.Flush()
+	return wr.Error()
 }
 
 // RunDBVacuum runs a full VACUUM on the PostgreSQL database.
@@ -195,4 +205,10 @@ func RunDBVacuum(db *sqlx.DB, lo *log.Logger) {
 		return
 	}
 	lo.Println("finished database VACUUM ANALYZE")
+}
+
+// canExportAnalytics checks if the user has the permission to export analytics.
+func canExportAnalytics(user auth.User) bool {
+	return user.HasPerm(auth.PermCampaignsGetAnalytics) &&
+		user.HasPerm(auth.PermCampaignsGetAll) && user.HasPerm(auth.PermSubscribersGetAll)
 }

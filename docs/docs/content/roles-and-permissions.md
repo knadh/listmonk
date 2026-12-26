@@ -1,4 +1,4 @@
-listmonk supports (>= v4.0.0) creating system users with granular permissions to various features, including list-specific permissions. Users can login with a username and password, or via an OIDC (OpenID Connect) handshake if an auth provider is connected. Various permissions can be grouped into "user roles", which can be assigned to users. List-specific permissions can be grouped into "list roles".
+listmonk supports (>= v4.0.0) creating system users with granular permissions to various features, including list-specific permissions. Users can sign in with a username and password, a passkey, or OIDC (OpenID Connect) if an auth provider is connected. Various permissions can be grouped into "user roles", which can be assigned to users. List-specific permissions can be grouped into "list roles".
 
 ## User roles
 
@@ -30,18 +30,32 @@ A user role is a collection of user related permissions. User roles are attached
 | users       | users:get               | Get system user accounts                                                                                                                                                                                                             |
 |             | users:manage            | Create, update, and delete user accounts <span style="color: #de4a45;">**WARNING:**</span><span style="font-size: 0.875em; line-height: 1.3; color:#888;">This permission allows creation of users with any role, including Super Admin. This permission should only be given to Super Admin level accounts</span>                              |
 |             | roles:get               | Get user roles and permissions                                                                                                                                                                                                       |
-|             | roles:manage            | Create and modify user roles                                                                                                                                                                                                         |
+|             | roles:manage            | Create and modify user and list roles. <span style="color: #de4a45;">**WARNING:**</span><span style="font-size: 0.875em; line-height: 1.3; color:#888;">This permission allows users to grant themselves any permission by editing their own role. Only give it to Super Admin level accounts.</span> |
 | settings    | settings:get            | Get system settings                                                                                                                                                                                                                  |
 |             | settings:manage         | Modify system configuration                                                                                                                                                                                                          |
-|             | settings:maintain       | Perform system maintenance tasks                                                                                                                                                                                                     |
+|             | settings:maintain       | Perform system maintenance tasks. <span style="color: #de4a45;">**WARNING:**</span><span style="font-size: 0.875em; line-height: 1.3; color:#888;">Maintenance can delete orphaned or blocklisted subscribers, unconfirmed subscriptions and analytics across all lists. Exporting analytics also requires `campaigns:get_analytics`, `campaigns:get_all` and `subscribers:get_all`.</span> |
 
 ## List roles
 
 A list role is a collection of permissions assigned per list. Each list can be assigned a view (read) or manage (update) permission. List roles are attached to user accounts. Only the lists defined in a list role are accessible by the user, be it on the admin UI or via API calls. Do note that the `lists:get_all` and `lists:manage_all` permissions in user roles override all per-list permissions.
 
+## Passkeys
+
+Passkey login is disabled by default. Enable it under `Settings -> Security` on an instance running on HTTPS or localhost.
+
+Users with password login enabled on their accounts can register multiple passkeys. Signing in with a passkey skips TOTP because the device already verifies the user.
+
+## Audit log
+
+Open `Settings -> Audit log` to see activity across accounts. The audit tab on a user shows actions by that account. An administrator editing another account appears in the administrator's log. Deleting a user preserves their historical ID and username.
+
+Reserve `users:manage` for trusted administrators. It allows viewing and clearing individual users' logs. The global log also requires `settings:get` to view and `settings:manage` to clear.
+
+Entries have no automatic expiry. To remove older entries, use `DELETE /api/audit?before=2026-01-01T00:00:00Z` or `DELETE /api/users/{id}/audit?before=2026-01-01T00:00:00Z` with an RFC 3339 timestamp. Omitting `before` clears the entire selected history, including previous clear records. Each clear records the actor, scope and number of entries removed.
+
 ## API users
 
-A user account can be of two types, a regular user or an API user. API users are meant for interacting with the listmonk APIs programmatically. Unlike regular user accounts that have custom passwords or OIDC for authentication, API users get an automatically generated secret token.
+A user account can be of two types, a regular user or an API user. API users are meant for interacting with the listmonk APIs programmatically. API users get an automatically generated secret token.
 
 ## `subscribers:sql_query`
 

@@ -51,7 +51,21 @@
 			<tr>
 				{{ if not $readonly }}<th width="5%"><input type="checkbox" aria-label="{{ $root.L.T "globals.buttons.toggleSelect" }}"></th>{{ end }}
 				<th width="38%" class="cy-name">{{ $d.Page.SortLink $tableBase "name" ($root.L.T "globals.fields.name") }}</th>
-				<th width="12%" class="cy-type">{{ $root.L.T "globals.fields.status" }}</th>
+				<th width="12%" class="cy-type">
+					<div class="flex items-center justify-between gap-1">
+						{{ $root.L.T "globals.fields.status" }}
+						<ot-dropdown>
+							<button type="button" class="ghost small icon" popovertarget="camp-status-filter" aria-label="{{ $root.L.T "globals.fields.status" }}" aria-haspopup="menu">
+								{{ Icon "chevron-down" }}
+							</button>
+							<menu popover id="camp-status-filter">
+								{{- range list "draft" "scheduled" "running" "paused" "finished" "cancelled" }}
+									<a role="menuitem" class="button ghost" href="{{ $d.Page.FilterURL (printf "%s?status=%s" $tableBase .) "status" }}">{{ $root.L.T (printf "globals.terms.%s" .) }}</a>
+								{{- end }}
+							</menu>
+						</ot-dropdown>
+					</div>
+				</th>
 				<th width="12%">{{ $root.L.T "globals.terms.stats" }}</th>
 				<th width="10%">{{ $root.L.T "globals.terms.analytics" }}</th>
 				<th width="18%" class="cy-timestamp">
@@ -84,7 +98,7 @@
 				{{- $isDone := or (eq .Status "finished") (eq .Status "cancelled") -}}
 				{{- $hasEnded := and (or $isDone $canResume) .StartedAt.Valid .UpdatedAt.Valid -}}
 				<tr data-campaign-id="{{ .ID }}" class="status-{{ .Status }}">
-					{{ if not $readonly }}<td><input name="id" type="checkbox" value="{{ .ID }}"></td>{{ end }}
+					{{ if not $readonly }}<td><input name="id" type="checkbox" value="{{ .ID }}" aria-label="{{ .Name }}"></td>{{ end }}
 					<td class="name">
 						<div class="avatar{{ if eq .Status "cancelled" }} disabled{{ end }}">
 							{{ template "avatar-icon" dict "Kind" "campaign" "Name" .Name "Href" (printf "%s/%d" $base .ID) "Title" (printf "%s %s" ($root.L.T "globals.buttons.view") .Name) }}
@@ -140,7 +154,7 @@
 					</td>
 					<td class="type">
 						<div class="vstack gap-1">
-							<a href="{{ $tableBase }}?{{ $d.Page.Encode "status" "page" }}&status={{ .Status }}" title="{{ $root.L.T "globals.buttons.filter" }} {{ $root.L.T (printf "globals.terms.%s" .Status) }}">
+							<a href="{{ $d.Page.FilterURL (printf "%s?status=%s" $tableBase .Status) "status" }}" title="{{ $root.L.T "globals.buttons.filter" }} {{ $root.L.T (printf "globals.terms.%s" .Status) }}">
 								{{ Badge (list (Dot) ($root.L.T (printf "globals.terms.%s" .Status))) (printf "enum status-%s" .Status) }}
 								{{- if eq .Status "running" }}<span class="spinner" data-spinner="small" aria-busy="true"></span>{{ end }}
 							</a>

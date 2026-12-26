@@ -1,0 +1,24 @@
+{{ define "admin-audit-log" -}}
+{{ template "admin-header" . }}
+{{ template "breadcrumbs" dict "Root" . "Current" .Data.Title "Parents" (list (dict "Label" (.L.T "globals.terms.settings") "URL" (URI "/admin/settings") "CanLink" (.Data.Can "settings:get"))) }}
+{{- $d := .Data -}}
+{{- $base := URI "/admin/settings/audit" -}}
+
+<section class="audit-log">
+	<header class="hstack justify-between page-header">
+		<div class="hstack">
+			<h1 class="page-title">{{ .L.T "users.auditLog" }} <span>({{ $d.Page.Total }})</span></h1>
+			{{- with $d.Page.Param "event" }}<a href="{{ $base }}">{{ Badge (printf "%s ×" .) }}</a>{{ end }}
+		</div>
+		{{- if and $d.Logs (not ($d.Page.Param "event")) ($d.Can "settings:manage") }}
+			<div class="hstack justify-end buttons">
+				{{ template "clear-all" dict "Root" . "URL" "/audit" "Message" (.L.Ts "globals.messages.confirmDelete" "num" (printf "%d" $d.Page.Total) "name" (printf "%s · %s" (.L.T "users.auditLog") (.L.T "globals.terms.all"))) }}
+			</div>
+		{{- end }}
+	</header>
+
+	{{ template "audit-log-table" dict "Root" . "Logs" $d.Logs "Page" $d.Page "Base" $base }}
+</section>
+
+{{ template "admin-footer" . -}}
+{{ end }}

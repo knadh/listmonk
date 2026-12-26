@@ -93,7 +93,12 @@ func TestSettingsValidation(t *testing.T) {
 	f(func(s *models.Settings) { s.AppMaxSendErrors = -1 }, "app.max_send_errors")
 	f(func(s *models.Settings) { s.AppMaxSendErrors = 0 }, "")
 	f(func(s *models.Settings) { s.AppMessageSlidingWindow = true; s.AppMessageSlidingWindowRate = 0 }, "app.message_sliding_window_rate")
-	f(func(s *models.Settings) { s.AppMessageSlidingWindow = true; s.AppMessageSlidingWindowDuration = "1s" }, "app.message_sliding_window_duration")
+	f(func(s *models.Settings) { s.AppMessageSlidingWindow = true; s.AppMessageSlidingWindowDuration = "1s" }, "")
+	f(func(s *models.Settings) { s.AppMessageSlidingWindow = true; s.AppMessageSlidingWindowDuration = "" }, "app.message_sliding_window_duration")
+	f(func(s *models.Settings) {
+		s.AppMessageSlidingWindow = true
+		s.AppMessageSlidingWindowDuration = "500ms"
+	}, "app.message_sliding_window_duration")
 	f(func(s *models.Settings) { s.CacheSlowQueries = true; s.CacheSlowQueriesInterval = "bad" }, "app.cache_slow_queries_interval")
 	f(func(s *models.Settings) { s.PrivacyExportable = []string{"password"} }, "privacy.exportable[0]")
 	f(func(s *models.Settings) { s.DomainAllowlist = []string{"https://example.com"} }, "privacy.domain_allowlist[0]")
@@ -101,6 +106,7 @@ func TestSettingsValidation(t *testing.T) {
 	f(func(s *models.Settings) { s.SecuritySignedLinks.TTL = "0" }, "")
 	f(func(s *models.Settings) { s.SecuritySignedLinks.TTL = "nonsense" }, "security.signed_links.ttl")
 	f(func(s *models.Settings) { s.SecuritySessionDuration = "0" }, "security.session_duration")
+	f(func(s *models.Settings) { s.SecurityMandatoryTwofa.Enabled = true }, "")
 	f(func(s *models.Settings) { s.SecurityTrustedURLs = []string{"*", "https://example.com"} }, "")
 	f(func(s *models.Settings) {
 		s.SecurityCaptcha.Altcha.Enabled = true

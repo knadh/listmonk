@@ -368,6 +368,17 @@ test('searches and filters campaigns through SSR navigation', async ({ page }) =
   await row(page, 'Alpha').getByTitle('Filter Draft', { exact: true }).click();
   await expect(page).toHaveURL(/[?&]status=draft/);
   await expect(rows(page)).toHaveCount(3);
+
+  await page.goto(`${CAMPAIGNS}?status=draft&query=subject&order_by=name&order=asc&per_page=1&page=2`);
+  await expect(campaignNames(page)).toHaveText(['Bravo']);
+  await page.locator('[popovertarget="camp-status-filter"]').click();
+  const statuses = page.locator('#camp-status-filter').getByRole('menuitem');
+  await expect(statuses).toHaveText(['Draft', 'Scheduled', 'Running', 'Paused', 'Finished', 'Cancelled']);
+  await statuses.filter({ hasText: 'Scheduled' }).click();
+  await expect(campaignNames(page)).toHaveText(['Scheduled']);
+  const params = new URL(page.url()).searchParams;
+  expect(params.getAll('status')).toEqual(['scheduled']);
+  expect(Object.fromEntries(params)).toEqual({ status: 'scheduled', query: 'subject', order_by: 'name', order: 'asc', per_page: '1' });
 });
 
 async function selectTimestamp(page, label) {
@@ -437,7 +448,7 @@ for (const { field, label, names } of [
       await expect(cell).toHaveAttribute('data-label', label);
       await expect(cell).toContainText(`${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`);
       await expect(cell.locator('span')).toHaveCount(1);
-      await expect(cell.locator('span')).not.toHaveAttribute('title', /Created:|Started:|Ended:|Scheduled:/);
+      await expect(cell.locator('span')).toHaveAttribute('title', /^Created: .+\nStarted: .+\nUpdated: .+\nEnded: .+\nScheduled: .+$/);
     }
 
     // Re-selecting the option and clicking its heading both toggle direction.

@@ -181,6 +181,10 @@ func (c *Captcha) verifyHCaptcha(token string) (error, bool) {
 	}
 
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("hCaptcha returned HTTP %d", resp.StatusCode), false
+	}
+
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return err, false
@@ -188,7 +192,7 @@ func (c *Captcha) verifyHCaptcha(token string) (error, bool) {
 
 	var r hCaptchaResp
 	if err := json.Unmarshal(body, &r); err != nil {
-		return err, true
+		return err, false
 	}
 
 	if !r.Success {

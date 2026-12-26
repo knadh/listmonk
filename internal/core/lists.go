@@ -200,11 +200,12 @@ func (c *Core) UpdateList(id int, l models.List) (models.List, error) {
 
 // DeleteList deletes a list.
 func (c *Core) DeleteList(id int) error {
-	return c.DeleteLists([]int{id}, "", "", "", "", nil, true, nil)
+	_, err := c.DeleteLists([]int{id}, "", "", "", "", nil, true, nil)
+	return err
 }
 
 // DeleteLists deletes multiple lists.
-func (c *Core) DeleteLists(ids []int, query, typ, optin, status string, tags []string, getAll bool, permittedIDs []int) error {
+func (c *Core) DeleteLists(ids []int, query, typ, optin, status string, tags []string, getAll bool, permittedIDs []int) (int64, error) {
 	var queryStr string
 
 	if tags == nil {
@@ -217,12 +218,13 @@ func (c *Core) DeleteLists(ids []int, query, typ, optin, status string, tags []s
 		queryStr = makeSearchString(query)
 	}
 
-	if _, err := c.q.DeleteLists.Exec(pq.Array(ids), queryStr, typ, optin, status, pq.StringArray(tags), getAll, pq.Array(permittedIDs)); err != nil {
+	res, err := c.q.DeleteLists.Exec(pq.Array(ids), queryStr, typ, optin, status, pq.StringArray(tags), getAll, pq.Array(permittedIDs))
+	if err != nil {
 		c.log.Printf("error deleting lists: %v", err)
-		return echo.NewHTTPError(http.StatusInternalServerError,
+		return 0, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorDeleting", "name", "{globals.terms.lists}", "error", pqErrMsg(err)))
 	}
-	return nil
+	return res.RowsAffected()
 }
 
 // GetListCharts returns weekly subscription, unsubscription, and campaign view stats.

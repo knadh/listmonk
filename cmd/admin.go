@@ -152,6 +152,7 @@ func (a *App) GetDashboardCounts(c *echo.Context) error {
 
 // ReloadApp sends a reload signal to the app, causing a full restart.
 func (a *App) ReloadApp(c *echo.Context) error {
+	a.audit(c, "app.reload_requested", nil)
 	go func() {
 		<-time.After(time.Millisecond * 500)
 

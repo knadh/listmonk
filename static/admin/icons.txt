@@ -21,6 +21,7 @@ corner-right-down
 copy
 download-cloud
 edit-2
+external-link
 eye
 eye-off
 file-text
@@ -28,6 +29,7 @@ grid
 help-circle
 image
 info
+key
 link-2
 list
 log-out

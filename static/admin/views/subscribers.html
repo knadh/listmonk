@@ -102,7 +102,7 @@
 					{{- range $d.Subscribers }}
 						{{- $sub := . }}
 						<tr data-testid="sub-row" data-id="{{ .ID }}" {{ if eq .Status "blocklisted" }}class="blocklisted"{{ end }}>
-							<td><input name="id" type="checkbox" value="{{ .ID }}"></td>
+							<td><input name="id" type="checkbox" value="{{ .ID }}" aria-label="{{ .Email }}"></td>
 							<td class="email">
 								<div class="avatar{{ if eq .Status "blocklisted" }} disabled{{ end }}">
 									{{ template "avatar-icon" dict "Kind" "subscriber" "Name" (or .Name .Email) "Href" (printf "%s/%d" (URI "/admin/subscribers") .ID) "Title" (printf "%s %s" ($.L.T "globals.buttons.view") (or .Name .Email)) }}

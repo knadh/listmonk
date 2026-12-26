@@ -68,6 +68,23 @@ func V7_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger
         INSERT INTO settings (key, value) VALUES ('upload.max_file_size', '25000')
         ON CONFLICT (key) DO NOTHING;
 
+        -- Login methods.
+        INSERT INTO settings (key, value) VALUES
+            ('security.enable_passkey_login', 'false'),
+            ('security.enable_password_login', 'true'),
+            ('security.mandatory_twofa', '{"enabled": false, "user_roles": []}')
+        ON CONFLICT (key) DO NOTHING;
+
+        CREATE TABLE IF NOT EXISTS user_passkeys (
+            id          SERIAL PRIMARY KEY,
+            user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            name        TEXT NOT NULL,
+            credential  JSONB NOT NULL,
+            created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_user_passkeys_credential ON user_passkeys ((credential->>'id'));
+        CREATE INDEX IF NOT EXISTS idx_user_passkeys_user_id ON user_passkeys (user_id);
+
         -- Login session duration.
         INSERT INTO settings (key, value) VALUES ('security.session_duration', '"7d"')
         ON CONFLICT (key) DO NOTHING;
@@ -121,6 +138,26 @@ func V7_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger
         -- Enable the public subscription API.
         INSERT INTO settings (key, value) VALUES ('app.enable_public_subscription_api', 'false')
         ON CONFLICT (key) DO NOTHING;
+	`); err != nil {
+		return err
+	}
+
+	// User audit log.
+	if _, err := db.Exec(`
+        CREATE TABLE IF NOT EXISTS user_log (
+            id          BIGSERIAL PRIMARY KEY,
+            user_id     INTEGER NULL,
+            username    TEXT NOT NULL DEFAULT '',
+            event       TEXT NOT NULL,
+            ip          TEXT NOT NULL DEFAULT '',
+            user_agent  TEXT NOT NULL DEFAULT '',
+            meta        JSONB NOT NULL DEFAULT '{}',
+            created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        -- Keep historical actor IDs even when the acting account deletes itself.
+        ALTER TABLE user_log DROP CONSTRAINT IF EXISTS user_log_user_id_fkey;
+        CREATE INDEX IF NOT EXISTS idx_user_log_user_id ON user_log (user_id);
+        CREATE INDEX IF NOT EXISTS idx_user_log_event ON user_log (event);
 	`); err != nil {
 		return err
 	}

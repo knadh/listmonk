@@ -51,7 +51,7 @@ UPDATE users SET
 WITH u AS (
     SELECT COUNT(*) AS num FROM users WHERE NOT(id = ANY($1)) AND user_role_id=1 AND type='user' AND status='enabled'
 )
-DELETE FROM users WHERE id = ANY($1) AND (SELECT num FROM u) > 0;
+DELETE FROM users WHERE id = ANY($1) AND (SELECT num FROM u) > 0 RETURNING id, username, type;
 
 -- name: get-users
 WITH ur AS (
@@ -84,8 +84,15 @@ SELECT
     ur.permissions AS user_role_permissions,
     lp.list_role_id,
     lr.name AS list_role_name,
-    lp.list_role_perms
+    lp.list_role_perms,
+    (SELECT COUNT(*) FROM user_passkeys WHERE user_id = users.id) AS num_passkeys,
+    COALESCE(s.num_sessions, 0) AS num_sessions
 FROM users
+    LEFT JOIN (
+        SELECT data->>'user_id' AS user_id, COUNT(*) AS num_sessions
+        FROM sessions WHERE created_at >= NOW() - INTERVAL '1 second' * $5
+        GROUP BY 1
+    ) s ON s.user_id = users.id::TEXT
     LEFT JOIN ur ON users.user_role_id = ur.id
     LEFT JOIN lp ON users.list_role_id = lp.list_role_id
     LEFT JOIN lr ON lp.list_role_id = lr.id
@@ -93,7 +100,7 @@ FROM users
         AND ($2 = '' OR users.status = $2::user_status)
         AND ($3 = 0 OR users.user_role_id = $3)
         AND ($4 = 0 OR users.list_role_id = $4)
-    ORDER BY %order%;
+    ORDER BY %order%, users.id;
 
 -- name: get-user
 WITH sel AS (
@@ -114,7 +121,8 @@ SELECT
     ur.permissions AS user_role_permissions,
     lr.id AS list_role_id,
     lr.name AS list_role_name,
-    lp.list_role_perms
+    lp.list_role_perms,
+    EXISTS(SELECT 1 FROM user_passkeys WHERE user_id = sel.id) AS has_passkey
 FROM sel
     LEFT JOIN roles ur ON sel.user_role_id = ur.id AND ur.type = 'user' AND ur.parent_id IS NULL
     LEFT JOIN (
@@ -142,28 +150,106 @@ FROM sel
 SELECT username, password FROM users WHERE status='enabled' AND type='api';
 
 -- name: login-user
-WITH u AS (
-    SELECT users.*, r.name as role_name, r.permissions FROM users
-    LEFT JOIN roles r ON (r.id = users.user_role_id)
-    WHERE username = $1 AND status != 'disabled' AND password_login = TRUE
-    AND CRYPT($2, password) = password
-)
-UPDATE users SET loggedin_at = NOW() WHERE id = (SELECT id FROM u) RETURNING *;
+UPDATE users SET loggedin_at = NOW()
+    WHERE username = $1 AND status = 'enabled' AND type = 'user' AND password_login
+        AND CRYPT($2, password) = password
+    RETURNING *, EXISTS(SELECT 1 FROM user_passkeys WHERE user_id = users.id) AS has_passkey;
 
 -- name: update-user-profile
 UPDATE users SET name=$2,
     password=(CASE WHEN $3 = TRUE THEN (CASE WHEN $4 != '' THEN CRYPT($4, GEN_SALT('bf')) ELSE password END) ELSE NULL END)
-    WHERE id=$1;
+    WHERE id=$1 AND status='enabled';
 
 -- name: update-user-login
 UPDATE users SET loggedin_at=NOW(), avatar=NULLIF($2, '') WHERE id=$1;
 
 -- name: set-user-twofa
-UPDATE users SET twofa_type=$2::twofa_type, twofa_key=$3, updated_at=NOW() WHERE id=$1;
+-- Update 2FA and revoke all of the user's sessions except $4 atomically.
+WITH changed AS (
+    UPDATE users SET twofa_type=$2::twofa_type, twofa_key=$3, updated_at=NOW()
+    WHERE id=$1 RETURNING id
+)
+DELETE FROM sessions WHERE data->>'user_id' = (SELECT id::TEXT FROM changed) AND id != $4;
 
 -- name: delete-user-sessions
-DELETE FROM sessions WHERE data->>'user_id' = $1 AND ($2 = '' OR id != $2);
+DELETE FROM sessions WHERE data->>'user_id' = $1 AND id != $2
+    AND ($3 = '' OR ENCODE(SHA256(CONVERT_TO(id, 'UTF8')), 'hex') = $3);
+
+-- name: get-user-sessions
+-- Session IDs are secrets, so only their hashes are returned.
+SELECT ENCODE(SHA256(CONVERT_TO(id, 'UTF8')), 'hex') AS id,
+    COALESCE(data->>'ip', '') AS ip,
+    COALESCE(data->>'user_agent', '') AS user_agent,
+    COALESCE(data->>'os', '') AS os,
+    COALESCE(data->>'browser', '') AS browser,
+    COALESCE(data->>'method', '') AS method,
+    created_at::TIMESTAMPTZ AS created_at,
+    (data->>'last_active')::TIMESTAMPTZ AS last_active
+FROM sessions WHERE data->>'user_id' = $1 AND created_at >= NOW() - INTERVAL '1 second' * $2
+ORDER BY last_active DESC NULLS LAST, created_at DESC;
+
+-- name: insert-user-log
+INSERT INTO user_log (user_id, username, event, ip, user_agent, meta)
+    VALUES (NULLIF($1::INT, 0), $2, $3, $4, $5, $6);
+
+-- name: query-user-log
+-- Count separately so only the requested page is joined to the current user details.
+WITH page AS (
+    SELECT * FROM user_log
+    WHERE ($1 = 0 OR user_id = $1) AND ($2 = '' OR event = $2)
+    ORDER BY id DESC OFFSET $3 LIMIT $4
+)
+SELECT (SELECT COUNT(*) FROM user_log
+        WHERE ($1 = 0 OR user_id = $1) AND ($2 = '' OR event = $2)) AS total,
+    page.*, users.name AS user_name, users.avatar AS user_avatar, users.status AS user_status
+FROM page LEFT JOIN users ON users.id = page.user_id
+ORDER BY page.id DESC;
+
+-- name: delete-user-log
+-- Record the scope and actual count in the same statement as the deletion.
+WITH cleared AS (
+    DELETE FROM user_log WHERE ($1 = 0 OR user_id = $1)
+        AND ($2::TIMESTAMPTZ IS NULL OR created_at < $2)
+    RETURNING 1
+)
+INSERT INTO user_log (user_id, username, event, ip, user_agent, meta)
+SELECT $3, $4, 'audit.cleared', $5, $6,
+    JSONB_STRIP_NULLS(JSONB_BUILD_OBJECT('user_id', $1::INT, 'before', $2::TIMESTAMPTZ, 'count', COUNT(*)))
+FROM cleared
+    RETURNING (meta->>'count')::INT;
 
 -- name: update-user-email
 UPDATE users SET email=$3, updated_at=NOW()
     WHERE id=$1 AND email=$2 AND status='enabled' AND password_login=TRUE AND type='user';
+
+-- name: get-passkeys
+SELECT id, name, created_at, DECODE(credential->>'id', 'base64') AS credential_id
+    FROM user_passkeys WHERE user_id=$1 ORDER BY id;
+
+-- name: get-passkey
+SELECT id, user_id, credential FROM user_passkeys WHERE credential->>'id' = $1;
+
+-- name: create-passkey
+INSERT INTO user_passkeys (user_id, name, credential) VALUES ($1, $2, $3)
+    ON CONFLICT ((credential->>'id')) DO NOTHING;
+
+-- name: delete-passkey
+-- Lock in ID order so concurrent removals cannot delete the last required key.
+WITH keys AS (
+    SELECT id FROM user_passkeys WHERE user_id=$1 ORDER BY id FOR UPDATE
+)
+DELETE FROM user_passkeys WHERE user_id=$1 AND id=$2
+    AND (NOT $3 OR (SELECT COUNT(*) FROM keys) > 1);
+
+-- name: update-passkey
+-- Save a credential's updated sign count after the owner re-verifies with it.
+UPDATE user_passkeys SET credential=$3 WHERE id=$1 AND user_id=$2;
+
+-- name: login-passkey
+-- Save the credential's updated sign count and log its owner in.
+WITH key AS (
+    UPDATE user_passkeys SET credential=$2 WHERE id=$1 RETURNING user_id
+)
+UPDATE users SET loggedin_at = NOW()
+    WHERE id=(SELECT user_id FROM key) AND type='user' AND status='enabled' AND password_login=TRUE
+    RETURNING *;

@@ -69,15 +69,14 @@ export function psql(sql) {
     '-p', process.env.LISTMONK_db__port || '5432',
     '-U', process.env.LISTMONK_db__user || 'listmonk',
     '-d', process.env.LISTMONK_db__database || 'listmonk',
-    '-v', 'ON_ERROR_STOP=1', '-c', sql,
+    '-At', '-v', 'ON_ERROR_STOP=1', '-c', sql,
   ];
   const env = { ...process.env, PGPASSWORD: process.env.LISTMONK_db__password || 'listmonk' };
-  const options = { env, stdio: ['ignore', 'ignore', 'inherit'] };
+  const options = { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] };
   if (process.env.PSQL_CONTAINER) {
-    execFileSync('docker', ['exec', '-e', 'PGPASSWORD', process.env.PSQL_CONTAINER, 'psql', ...args], options);
-  } else {
-    execFileSync('psql', args, options);
+    return execFileSync('docker', ['exec', '-e', 'PGPASSWORD', process.env.PSQL_CONTAINER, 'psql', ...args], options).trim();
   }
+  return execFileSync('psql', args, options).trim();
 }
 
 // Point listmonk's SMTP config at MailHog on the freshly installed DB.

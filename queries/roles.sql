@@ -48,7 +48,7 @@ INSERT INTO roles (parent_id, list_id, permissions, type)
 DELETE FROM roles WHERE parent_id=$1 AND list_id=$2;
 
 -- name: update-role
-UPDATE roles SET name=$2, permissions=$3, updated_at=NOW() WHERE id=$1 and parent_id IS NULL RETURNING *;
+UPDATE roles SET name=$2, permissions=$3, updated_at=NOW() WHERE id=$1 AND parent_id IS NULL AND type=$4 RETURNING *;
 
 -- name: delete-role
-DELETE FROM roles WHERE id=$1;
+DELETE FROM roles WHERE id=$1 RETURNING id, name, type;

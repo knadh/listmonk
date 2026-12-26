@@ -1,6 +1,7 @@
 package core
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 
@@ -87,30 +88,33 @@ func (c *Core) CreateRole(r auth.Role) (auth.Role, error) {
 	return out, nil
 }
 
-// CreateListRole creates a new list role.
-func (c *Core) CreateListRole(r auth.ListRole) (auth.ListRole, error) {
-	var out auth.ListRole
+// SaveListRole creates or updates the role and its list grants atomically.
+func (c *Core) SaveListRole(id int, r auth.ListRole) (auth.ListRole, error) {
+	var out auth.Role
+	tx, err := c.db.Beginx()
+	if err != nil {
+		return auth.ListRole{}, err
+	}
+	defer tx.Rollback()
 
-	if err := c.q.CreateRole.Get(&out, r.Name, auth.RoleTypeList, pq.Array([]string{})); err != nil {
-		return out, echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorCreating", "name", "{globals.terms.role}", "error", pqErrMsg(err)))
+	if id == 0 {
+		err = tx.Stmtx(c.q.CreateRole).Get(&out, r.Name, auth.RoleTypeList, pq.Array([]string{}))
+	} else {
+		err = tx.Stmtx(c.q.UpdateRole).Get(&out, id, r.Name, pq.Array([]string{}), auth.RoleTypeList)
+	}
+	if err == sql.ErrNoRows {
+		return auth.ListRole{}, echo.NewHTTPError(http.StatusNotFound, c.i18n.Ts("globals.messages.notFound", "name", "{users.listRole}"))
+	}
+	if err != nil {
+		return auth.ListRole{}, echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorUpdating", "name", "{users.listRole}", "error", pqErrMsg(err)))
 	}
 
-	if err := c.UpsertListPermissions(out.ID, r.Lists); err != nil {
-		return out, echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorCreating", "name", "{globals.terms.role}", "error", pqErrMsg(err)))
-	}
-
-	return out, nil
-}
-
-// UpsertListPermissions upserts permission for a role.
-func (c *Core) UpsertListPermissions(roleID int, lp []auth.ListPermission) error {
 	var (
-		listIDs   = make([]int, 0, len(lp))
-		listPerms = make([][]string, 0, len(lp))
+		listIDs   = make([]int, 0, len(r.Lists))
+		listPerms = make([][]string, 0, len(r.Lists))
 	)
-	for _, p := range lp {
+	for _, p := range r.Lists {
 		if len(p.Permissions) == 0 {
 			continue
 		}
@@ -124,12 +128,11 @@ func (c *Core) UpsertListPermissions(roleID int, lp []auth.ListPermission) error
 		listPerms = append(listPerms, perms)
 	}
 
-	if _, err := c.q.UpsertListPermissions.Exec(roleID, pq.Array(listIDs), pq.Array(listPerms)); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorCreating", "name", "{globals.terms.role}", "error", pqErrMsg(err)))
+	if _, err := tx.Stmtx(c.q.UpsertListPermissions).Exec(out.ID, pq.Array(listIDs), pq.Array(listPerms)); err != nil {
+		return auth.ListRole{}, echo.NewHTTPError(http.StatusInternalServerError,
+			c.i18n.Ts("globals.messages.errorUpdating", "name", "{users.listRole}", "error", pqErrMsg(err)))
 	}
-
-	return nil
+	return auth.ListRole{Base: out.Base, Name: out.Name}, tx.Commit()
 }
 
 // DeleteListPermission deletes a list permission entry from a role.
@@ -149,48 +152,31 @@ func (c *Core) DeleteListPermission(roleID, listID int) error {
 func (c *Core) UpdateUserRole(id int, r auth.Role) (auth.Role, error) {
 	var out auth.Role
 
-	if err := c.q.UpdateRole.Get(&out, id, r.Name, pq.Array(r.Permissions)); err != nil {
+	err := c.q.UpdateRole.Get(&out, id, r.Name, pq.Array(r.Permissions), auth.RoleTypeUser)
+	if err == sql.ErrNoRows {
+		return out, echo.NewHTTPError(http.StatusNotFound, c.i18n.Ts("globals.messages.notFound", "name", "{users.userRole}"))
+	}
+	if err != nil {
 		return out, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorUpdating", "name", "{users.userRole}", "error", pqErrMsg(err)))
-	}
-
-	if out.ID == 0 {
-		return out, echo.NewHTTPError(http.StatusBadRequest, c.i18n.Ts("globals.messages.notFound", "name", "{users.userRole}"))
-	}
-
-	return out, nil
-}
-
-// UpdateListRole updates a given role.
-func (c *Core) UpdateListRole(id int, r auth.ListRole) (auth.ListRole, error) {
-	var out auth.ListRole
-
-	if err := c.q.UpdateRole.Get(&out, id, r.Name, pq.Array([]string{})); err != nil {
-		return out, echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorUpdating", "name", "{users.listRole}", "error", pqErrMsg(err)))
-	}
-
-	if out.ID == 0 {
-		return out, echo.NewHTTPError(http.StatusBadRequest, c.i18n.Ts("globals.messages.notFound", "name", "{users.listRole}"))
-	}
-
-	if err := c.UpsertListPermissions(out.ID, r.Lists); err != nil {
-		return out, echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorCreating", "name", "{users.listRole}", "error", pqErrMsg(err)))
 	}
 
 	return out, nil
 }
 
 // DeleteRole deletes a given role.
-func (c *Core) DeleteRole(id int) error {
-	if _, err := c.q.DeleteRole.Exec(id); err != nil {
-		if pqErr, ok := err.(*pq.Error); ok && pqErr.Constraint == "users_user_role_id_fkey" {
-			return echo.NewHTTPError(http.StatusBadRequest, c.i18n.T("users.cantDeleteRole"))
+func (c *Core) DeleteRole(id int) (auth.Role, error) {
+	var role auth.Role
+	if err := c.q.DeleteRole.Get(&role, id); err != nil {
+		if err == sql.ErrNoRows {
+			return role, ErrNotFound
 		}
-		return echo.NewHTTPError(http.StatusInternalServerError,
+		if pqErr, ok := err.(*pq.Error); ok && pqErr.Constraint == "users_user_role_id_fkey" {
+			return role, echo.NewHTTPError(http.StatusBadRequest, c.i18n.T("users.cantDeleteRole"))
+		}
+		return role, echo.NewHTTPError(http.StatusInternalServerError,
 			c.i18n.Ts("globals.messages.errorDeleting", "name", "{globals.terms.role}", "error", pqErrMsg(err)))
 	}
 
-	return nil
+	return role, nil
 }

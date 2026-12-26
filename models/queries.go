@@ -124,9 +124,8 @@ type Queries struct {
 	GetLinkURL        *sqlx.Stmt `query:"get-link-url"`
 	RegisterLinkClick *sqlx.Stmt `query:"register-link-click"`
 
-	GetSettings         *sqlx.Stmt `query:"get-settings"`
-	UpdateSettings      *sqlx.Stmt `query:"update-settings"`
-	UpdateSettingsByKey *sqlx.Stmt `query:"update-settings-by-key"`
+	GetSettings    *sqlx.Stmt `query:"get-settings"`
+	UpdateSettings *sqlx.Stmt `query:"update-settings"`
 
 	// GetStats *sqlx.Stmt `query:"get-stats"`
 	RecordBounce                *sqlx.Stmt `query:"record-bounce"`
@@ -148,6 +147,18 @@ type Queries struct {
 	GetAPITokens       *sqlx.Stmt `query:"get-api-tokens"`
 	LoginUser          *sqlx.Stmt `query:"login-user"`
 	DeleteUserSessions *sqlx.Stmt `query:"delete-user-sessions"`
+	GetUserSessions    *sqlx.Stmt `query:"get-user-sessions"`
+
+	InsertUserLog *sqlx.Stmt `query:"insert-user-log"`
+	QueryUserLog  *sqlx.Stmt `query:"query-user-log"`
+	DeleteUserLog *sqlx.Stmt `query:"delete-user-log"`
+
+	GetPasskeys   *sqlx.Stmt `query:"get-passkeys"`
+	GetPasskey    *sqlx.Stmt `query:"get-passkey"`
+	CreatePasskey *sqlx.Stmt `query:"create-passkey"`
+	DeletePasskey *sqlx.Stmt `query:"delete-passkey"`
+	UpdatePasskey *sqlx.Stmt `query:"update-passkey"`
+	LoginPasskey  *sqlx.Stmt `query:"login-passkey"`
 
 	CreateRole            *sqlx.Stmt `query:"create-role"`
 	GetUserRoles          string     `query:"get-user-roles"`

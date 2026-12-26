@@ -88,6 +88,9 @@
 					{{- if Can $u "settings:get" }}
 					<li><a href="{{ URI "/admin/settings" }}" {{ IsNav $p "settings.all" }}>{{ .L.T "globals.terms.settings" }}</a></li>
 					<li><a href="{{ URI "/admin/settings/logs" }}" {{ IsNav $p "settings.logs" }}>{{ .L.T "globals.terms.logs" }}</a></li>
+					{{- if Can $u "users:manage" }}
+					<li><a href="{{ URI "/admin/settings/audit" }}" {{ IsNav $p "settings.audit" }}>{{ .L.T "users.auditLog" }}</a></li>
+					{{- end }}
 					{{- end }}
 					{{- if Can $u "settings:maintain" }}
 					<li><a href="{{ URI "/admin/settings/maintenance" }}" {{ IsNav $p "settings.maintenance" }}>{{ .L.T "globals.terms.maintenance" }}</a></li>

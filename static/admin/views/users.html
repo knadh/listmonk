@@ -58,10 +58,16 @@
 						{{- if $d.Can "users:manage" }}
 							<th width="5%"><input type="checkbox" aria-label="{{ .L.T "globals.buttons.toggleSelect" }}"></th>
 						{{- end }}
-						<th>{{ $d.Page.SortLink $base "username" (.L.T "globals.fields.username") }}</th>
-						<th>{{ $d.Page.SortLink $base "email" (.L.T "globals.fields.email") }}</th>
-						<th>{{ .L.Tc "users.userRole" 1 }}</th>
-						<th>{{ .L.Tc "users.listRole" 2 }}</th>
+						<th>
+							<div class="hstack gap-2">
+								{{ $d.Page.SortLink $base "username" (.L.T "globals.fields.username") }}
+								{{ $d.Page.SortLink $base "email" (.L.T "globals.fields.email") }}
+							</div>
+						</th>
+						<th>{{ .L.T "globals.terms.roles" }}</th>
+						<th>{{ $d.Page.SortLink $base "twofa_type" (.L.T "users.totp") }}</th>
+						<th class="align-center">{{ $d.Page.SortLink $base "num_passkeys" (.L.T "users.passkeys") }}</th>
+						<th class="align-center">{{ $d.Page.SortLink $base "num_sessions" (.L.T "users.sessions") }}</th>
 						<th>{{ $d.Page.SortLink $base "created_at" (.L.T "globals.fields.createdAt") }}</th>
 						<th>{{ $d.Page.SortLink $base "updated_at" (.L.T "globals.fields.updatedAt") }}</th>
 						<th>{{ $d.Page.SortLink $base "loggedin_at" (.L.T "globals.fields.lastLogin") }}</th>
@@ -72,7 +78,7 @@
 					{{- range $d.Users }}
 						<tr data-testid="user-row" data-id="{{ .ID }}">
 							{{- if $d.Can "users:manage" }}
-								<td><input name="id" type="checkbox" value="{{ .ID }}"></td>
+								<td><input name="id" type="checkbox" value="{{ .ID }}" aria-label="{{ .Username }}"></td>
 							{{- end }}
 							<td>
 								<div class="avatar{{ if eq .Status "disabled" }} disabled{{ end }}">
@@ -85,30 +91,42 @@
 										{{- end }}
 										{{- if eq .Type "api" }}<a href="{{ $base }}?type=api" title="{{ $.L.T "globals.buttons.filter" }} {{ $.L.T "users.type.api" }}">{{ Badge (list (Icon "code") ($.L.T "users.type.api")) "tag" }}</a>{{ end }}
 										{{- if eq .Status "disabled" }}<a href="{{ $base }}?status=disabled" title="{{ $.L.T "globals.buttons.filter" }} {{ $.L.T "globals.terms.disabled" }}">{{ Badge (list (Dot) ($.L.T "globals.terms.disabled")) "enum status-disabled" }}</a>{{ end }}
-										{{- if .Name }}<div class="text-light text-8">{{ .Name }}</div>{{ end }}
+										{{- if and .Name (ne .Name .Username) }}<div class="text-light text-8">{{ .Name }}</div>{{ end }}
+										{{- if .Email.Valid }}<div class="text-light text-8">{{ .Email.String }}</div>{{ end }}
 									</div>
 								</div>
 							</td>
-							<td data-label="{{ $.L.T "globals.fields.email" }}" class="text-light">{{ if .Email.Valid }}{{ .Email.String }}{{ else }}<span class="text-light">&mdash;</span>{{ end }}</td>
-							<td data-label="{{ $.L.Tc "users.userRole" 1 }}">
-								<div class="avatar small role-name">
-									{{ template "avatar-icon" dict "Kind" "user-role" "Name" .UserRole.Name "Href" (printf "%s/%d" (URI "/admin/users/roles") .UserRole.ID) "Title" (printf "%s %s" ($.L.T "globals.buttons.view") .UserRole.Name) }}
-									<a href="{{ $base }}?user_role_id={{ .UserRole.ID }}" class="avatar-label unstyled" title="{{ $.L.T "globals.buttons.filter" }} {{ .UserRole.Name }}">{{ .UserRole.Name }}</a>
-								</div>
-							</td>
-							<td data-label="{{ $.L.Tc "users.listRole" 2 }}">
-								{{- with .ListRole }}
+							<td data-label="{{ $.L.T "globals.terms.roles" }}">
+								<div class="vstack gap-2">
 									<div class="avatar small role-name">
-										{{ template "avatar-icon" dict "Kind" "list-role" "Name" .Name "Href" (printf "%s/%d" (URI "/admin/users/roles/lists") .ID) "Title" (printf "%s %s" ($.L.T "globals.buttons.view") .Name) }}
-										<a href="{{ $base }}?list_role_id={{ .ID }}" class="avatar-label unstyled" title="{{ $.L.T "globals.buttons.filter" }} {{ .Name }}">{{ .Name }}</a>
+										{{ template "avatar-icon" dict "Kind" "user-role" "Name" .UserRole.Name "Href" (printf "%s/%d" (URI "/admin/users/roles") .UserRole.ID) "Title" (printf "%s %s (%s)" ($.L.T "globals.buttons.view") .UserRole.Name ($.L.Tc "users.userRole" 1)) }}
+										<a href="{{ $base }}?user_role_id={{ .UserRole.ID }}" class="avatar-label unstyled" title="{{ $.L.T "globals.buttons.filter" }} {{ .UserRole.Name }} ({{ $.L.Tc "users.userRole" 1 }})">{{ .UserRole.Name }}</a>
 									</div>
-								{{- else }}
-									<span class="text-light">&mdash;</span>
-								{{- end }}
+									{{- with .ListRole }}
+										<div class="avatar small role-name">
+											{{ template "avatar-icon" dict "Kind" "list-role" "Name" .Name "Href" (printf "%s/%d" (URI "/admin/users/roles/lists") .ID) "Title" (printf "%s %s (%s)" ($.L.T "globals.buttons.view") .Name ($.L.Tc "users.listRole" 1)) }}
+											<a href="{{ $base }}?list_role_id={{ .ID }}" class="avatar-label unstyled" title="{{ $.L.T "globals.buttons.filter" }} {{ .Name }} ({{ $.L.Tc "users.listRole" 1 }})">{{ .Name }}</a>
+										</div>
+									{{- end }}
+								</div>
 							</td>
-							<td class="date-stack" data-label="{{ $.L.T "globals.fields.createdAt" }}">{{ NiceDate .CreatedAt }}</td>
-							<td class="date-stack" data-label="{{ $.L.T "globals.fields.updatedAt" }}">{{ NiceDate .UpdatedAt }}</td>
-							<td class="date-stack" data-label="{{ $.L.T "globals.fields.lastLogin" }}">{{ if .LoggedInAt.Valid }}{{ NiceDate .LoggedInAt }}{{ else }}<span class="text-light">&mdash;</span>{{ end }}</td>
+							{{- if eq .Type "api" }}
+								<td data-label="{{ $.L.T "users.totp" }}"><span class="text-light">&mdash;</span></td>
+								<td class="align-center" data-label="{{ $.L.T "users.passkeys" }}"><span class="text-light">&mdash;</span></td>
+								<td class="align-center" data-label="{{ $.L.T "users.sessions" }}"><span class="text-light">&mdash;</span></td>
+							{{- else }}
+								<td data-label="{{ $.L.T "users.totp" }}">
+									{{- if eq .TwofaType "totp" }}{{ Badge (list (Dot) ($.L.T "globals.terms.enabled")) "enum status-enabled" }}
+									{{- else }}<span class="text-light">{{ $.L.T "globals.terms.disabled" }}</span>{{ end -}}
+								</td>
+								<td class="align-center{{ if eq .NumPasskeys 0 }} text-light{{ end }}" data-label="{{ $.L.T "users.passkeys" }}">{{ .NumPasskeys }}</td>
+								<td class="align-center{{ if eq .NumSessions 0 }} text-light{{ end }}" data-label="{{ $.L.T "users.sessions" }}">
+									{{- if and (gt .NumSessions 0) ($d.Can "users:manage") }}<a href="{{ URI "/admin/users" }}/{{ .ID }}/sessions">{{ .NumSessions }}</a>{{ else }}{{ .NumSessions }}{{ end -}}
+								</td>
+							{{- end }}
+							<td class="date-stack" data-label="{{ $.L.T "globals.fields.createdAt" }}"><span title="{{ NiceDate .CreatedAt true }}">{{ NiceDate .CreatedAt }}</span></td>
+							<td class="date-stack" data-label="{{ $.L.T "globals.fields.updatedAt" }}"><span title="{{ NiceDate .UpdatedAt true }}">{{ NiceDate .UpdatedAt }}</span></td>
+							<td class="date-stack" data-label="{{ $.L.T "globals.fields.lastLogin" }}">{{ if .LoggedInAt.Valid }}{{ NiceDate .LoggedInAt true }}{{ else }}<span class="text-light">&mdash;</span>{{ end }}</td>
 							<td class="actions align-right">
 								{{- if $d.Can "users:manage" }}
 									<ot-dropdown>
@@ -117,6 +135,14 @@
 										</button>
 										<menu popover id="user-actions-{{ .ID }}">
 											<a href="{{ URI "/admin/users" }}/{{ .ID }}" role="menuitem" class="button ghost" data-testid="btn-edit">{{ Icon "edit-2" }} {{ $.L.T "globals.buttons.edit" }}</a>
+											<a href="{{ URI "/admin/users" }}/{{ .ID }}/audit" role="menuitem" class="button ghost" data-testid="btn-audit-log">{{ Icon "activity" }} {{ $.L.T "users.auditLog" }}</a>
+											{{- $self := eq .ID $d.Profile.ID }}
+											{{- if and (ne .Type "api") (eq .TwofaType "totp") (not $self) }}
+												<button type="button" role="menuitem" class="ghost" data-testid="btn-remove-totp" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'totp')">{{ Icon "key" }} {{ $.L.T "users.removeTotp" }}</button>
+											{{- end }}
+											{{- if and (ne .Type "api") (gt .NumSessions (ternary 1 0 $self)) }}
+												<button type="button" role="menuitem" class="ghost" data-testid="btn-clear-sessions" :disabled="isLoading('users')" @click.prevent="onClear({{ .ID }}, 'sessions', {{ ToJSON (printf "%s · %s?" (ternary ($.L.T "users.clearOtherSessions") ($.L.Tc "users.clearSessions" 2) $self) .Username) }})">{{ Icon "log-out" }} {{ $.L.Tc "users.clearSessions" 2 }}</button>
+											{{- end }}
 											<button type="button" role="menuitem" class="ghost" data-variant="danger" data-testid="btn-delete" :disabled="isLoading('users')" @click.prevent="onDeleteUser({{ .ID }}, {{ ToJSON .Name }})">{{ Icon "trash-2" }} {{ $.L.T "globals.buttons.delete" }}</button>
 										</menu>
 									</ot-dropdown>
@@ -124,7 +150,7 @@
 							</td>
 						</tr>
 					{{- else }}
-						{{ if $d.Can "users:manage" }}{{ template "empty-state" 9 }}{{ else }}{{ template "empty-state" 8 }}{{ end }}
+						{{ if $d.Can "users:manage" }}{{ template "empty-state" 10 }}{{ else }}{{ template "empty-state" 9 }}{{ end }}
 					{{- end }}
 				</tbody>
 			</table>

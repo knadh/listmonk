@@ -5,24 +5,56 @@
 {{ template "breadcrumbs" dict "Root" . "Current" $crumbTitle "Parents" (list (dict "Label" (.L.T "globals.terms.users") "URL" (URI "/admin/users") "CanLink" (.Data.Can "users:get"))) }}
 {{- $d := .Data -}}
 {{- $canSave := $d.Can "users:manage" -}}
+{{- $base := printf "%s/%d" (URI "/admin/users") $d.User.ID -}}
 
+{{- if eq $d.Tab "user" }}
 <script>
 	window._user = {{ ToJSON $d.User }};
 	window._userRoles = {{ ToJSON $d.UserRoles }};
 </script>
-<section class="users" x-data="userForm({ isNew: {{ $d.IsNew }}, canSave: {{ $canSave }} })">
-	<header class="page-header">
+{{- end }}
+<section class="users"{{ if eq $d.Tab "user" }} x-data="userForm({ isNew: {{ $d.IsNew }}, canSave: {{ $canSave }} })"{{ end }}>
+	<header class="hstack justify-between page-header">
 		<div class="hstack gap-1">
 			<div class="avatar avatar-title{{ if eq $d.User.Status "disabled" }} disabled{{ end }}">
-				{{- if not $d.IsNew }}{{ template "avatar-icon" dict "Kind" "user" "Name" (or $d.User.Name $d.User.Username) "URL" $d.User.Avatar.String "Href" (printf "%s/%d" (URI "/admin/users") $d.User.ID) "Title" (printf "%s %s" ($.L.T "globals.buttons.view") (or $d.User.Name $d.User.Username)) }}{{ end }}
+				{{- if not $d.IsNew }}{{ template "avatar-icon" dict "Kind" "user" "Name" (or $d.User.Name $d.User.Username) "URL" $d.User.Avatar.String "Href" (ternary $base "" ($d.Can "users:get")) "Title" (printf "%s %s" ($.L.T "globals.buttons.view") (or $d.User.Name $d.User.Username)) }}{{ end }}
 				<h1 class="page-title avatar-label">
 					{{- if not $d.IsNew }}{{ or $d.User.Name $d.User.Username }}{{ else }}{{ .L.T "users.newUser" }}{{ end -}}
 				</h1>
 			</div>
 			{{- if and (not $d.IsNew) (eq $d.User.Status "disabled") }}{{ Badge (list (Dot) ($.L.T "globals.terms.disabled")) "enum status-disabled" }}{{ end }}
+			{{- with and (eq $d.Tab "audit") ($d.Page.Param "event") }}<a href="{{ $base }}/audit">{{ Badge (printf "%s ×" .) }}</a>{{ end }}
 		</div>
+		{{- if eq $d.Tab "sessions" }}
+			<div class="hstack justify-end buttons">
+				{{ template "sessions-clear" dict "Root" . "Sessions" $d.Sessions "URL" (printf "/users/%d/sessions" $d.User.ID) }}
+			</div>
+		{{- else if and (eq $d.Tab "audit") $d.Logs (not ($d.Page.Param "event")) }}
+			<div class="hstack justify-end buttons">
+				{{ template "clear-all" dict "Root" . "URL" (printf "/users/%d/audit" $d.User.ID) "Message" (.L.Ts "globals.messages.confirmDelete" "num" (printf "%d" $d.Page.Total) "name" (printf "%s · %s" (.L.T "users.auditLog") $d.User.Username)) }}
+			</div>
+		{{- end }}
 	</header>
 
+	{{- if and (not $d.IsNew) $canSave }}
+		<div role="tablist" data-variant="primary">
+			{{- if $d.Can "users:get" }}
+				<a role="tab" href="{{ $base }}" {{ if eq $d.Tab "user" }}aria-selected="true"{{ end }}>{{ Icon "user" }} {{ .L.Tc "globals.terms.user" 1 }}</a>
+			{{- end }}
+			{{- if ne $d.User.Type "api" }}
+				<a role="tab" href="{{ $base }}/sessions" {{ if eq $d.Tab "sessions" }}aria-selected="true"{{ end }}>{{ Icon "monitor" }} {{ .L.T "users.sessions" }}</a>
+			{{- end }}
+			<a role="tab" href="{{ $base }}/audit" {{ if eq $d.Tab "audit" }}aria-selected="true"{{ end }}>{{ Icon "activity" }} {{ .L.T "users.auditLog" }}</a>
+		</div>
+	{{- end }}
+
+	{{- if eq $d.Tab "sessions" }}
+	<div class="card page-content has-table" x-data="sessionsView({{ ToJSON (printf "/users/%d/sessions" $d.User.ID) }})">
+		{{ template "sessions-table" dict "Root" . "Sessions" $d.Sessions }}
+	</div>
+	{{- else if eq $d.Tab "audit" }}
+	{{ template "audit-log-table" dict "Root" . "Logs" $d.Logs "Page" $d.Page "Base" (printf "%s/audit" $base) }}
+	{{- else }}
 	<form method="post" @submit.prevent="onSubmit">
 		<div class="page-content content">
 			<section>
@@ -137,9 +169,9 @@
 			</div>
 		</dialog>
 	{{- end }}
+	<script type="module" src="{{ URI "/admin/static/js/views/users.js" }}?v={{ .AssetVersion }}" defer></script>
+	{{- end }}
 </section>
-
-<script type="module" src="{{ URI "/admin/static/js/views/users.js" }}?v={{ .AssetVersion }}" defer></script>
 
 {{ template "admin-footer" . -}}
 {{ end }}

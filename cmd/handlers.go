@@ -18,16 +18,15 @@ const (
 	stdInputMaxLen = 2000
 
 	// URIs.
-	uriAdmin = "/admin"
+	uriAdmin   = "/admin"
+	uriProfile = uriAdmin + "/user/profile"
 )
 
 type okResp struct {
 	Data any `json:"data"`
 }
 
-var (
-	reUUID = regexp.MustCompile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
-)
+var reUUID = regexp.MustCompile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 // registerHandlers registers HTTP handlers.
 func initHTTPHandlers(e *echo.Echo, a *App) {
@@ -62,6 +61,10 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 					q.Set("next", c.Request().RequestURI)
 					u.RawQuery = q.Encode()
 					return c.Redirect(http.StatusTemporaryRedirect, u.String())
+				}
+
+				if a.requiresTwofaSetup(c) {
+					return c.Redirect(http.StatusFound, uriProfile)
 				}
 
 				return next(c)
@@ -111,11 +114,14 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.GET(path.Join(uriAdmin, "/users/roles/lists/:id"), a.adminPage(pm(hasID(a.ViewListRole), auth.PermRolesGet)))
 		g.GET(path.Join(uriAdmin, "/users/roles/:id"), a.adminPage(pm(hasID(a.ViewUserRole), auth.PermRolesGet)))
 		g.GET(path.Join(uriAdmin, "/users/:id"), a.adminPage(pm(hasID(a.ViewUser), auth.PermUsersGet)))
-		g.GET(path.Join(uriAdmin, "/user/profile"), a.adminPage(a.ViewProfile))
+		g.GET(path.Join(uriAdmin, "/users/:id/sessions"), a.adminPage(pm(hasID(a.ViewUserSessions), auth.PermUsersManage)))
+		g.GET(path.Join(uriAdmin, "/users/:id/audit"), a.adminPage(pm(hasID(a.ViewAuditLog), auth.PermUsersManage)))
+		g.GET(uriProfile, a.adminPage(a.ViewProfile))
 
 		// Settings.
 		g.GET(path.Join(uriAdmin, "/settings"), a.adminPage(pm(a.ViewSettings, auth.PermSettingsGet)))
 		g.GET(path.Join(uriAdmin, "/settings/logs"), a.adminPage(pm(a.ViewLogs, auth.PermSettingsGet)))
+		g.GET(path.Join(uriAdmin, "/settings/audit"), a.adminPage(pm(pm(a.ViewAuditLog, auth.PermUsersManage), auth.PermSettingsGet)))
 		g.GET(path.Join(uriAdmin, "/settings/maintenance"), a.adminPage(pm(a.ViewMaintenance, auth.PermSettingsMaintain)))
 	}
 
@@ -134,6 +140,10 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 					// On no-auth, respond with a JSON error.
 					if err, ok := u.(*echo.HTTPError); ok {
 						return err
+					}
+
+					if a.requiresTwofaSetup(c) {
+						return echo.NewHTTPError(http.StatusForbidden, a.i18n.T("users.twoFARequired"))
 					}
 
 					return next(c)
@@ -250,18 +260,44 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.GET("/api/profile", a.GetUserProfile)
 		g.PUT("/api/profile", a.UpdateUserProfile)
 		g.POST("/api/profile/email", a.RequestEmailChange)
+		g.DELETE("/api/profile/sessions", a.DeleteProfileSessions)
+		g.DELETE("/api/profile/sessions/:session", a.DeleteProfileSessions)
+
+		// Passkey / WebAuthn.
+		if a.passkeys != nil {
+			g.POST("/api/profile/passkeys/verify", a.BeginPasskeyVerify)
+			g.POST("/api/profile/passkeys/begin", a.BeginPasskeyRegistration)
+			g.POST("/api/profile/passkeys", a.CreatePasskey)
+			g.DELETE("/api/profile/passkeys/:id", hasID(a.DeletePasskey))
+		}
+
 		g.GET("/api/users", pm(a.GetUsers, auth.PermUsersGet))
 		g.GET("/api/users/:id", pm(hasID(a.GetUser), auth.PermUsersGet))
 		g.POST("/api/users", pm(a.CreateUser, auth.PermUsersManage))
 		g.PUT("/api/users/:id", pm(hasID(a.UpdateUser), auth.PermUsersManage))
 		g.DELETE("/api/users", pm(a.DeleteUsers, auth.PermUsersManage))
 		g.DELETE("/api/users/:id", pm(hasID(a.DeleteUser), auth.PermUsersManage))
+		g.DELETE("/api/users/:id/sessions", pm(hasID(a.DeleteUserSessions), auth.PermUsersManage))
+		g.DELETE("/api/users/:id/sessions/:session", pm(hasID(a.DeleteUserSessions), auth.PermUsersManage))
+		g.DELETE("/api/users/:id/totp", pm(hasID(a.RemoveUserTOTP), auth.PermUsersManage))
+		g.DELETE("/api/users/:id/audit", pm(hasID(a.DeleteAuditLog), auth.PermUsersManage))
+		g.DELETE("/api/audit", pm(pm(a.DeleteAuditLog, auth.PermUsersManage), auth.PermSettingsManage))
 		g.POST("/api/logout", a.Logout)
 
-		// TOTP 2FA endpoints
-		g.GET("/api/users/:id/twofa/totp", hasID(a.GenerateTOTPQR))
-		g.PUT("/api/users/:id/twofa", hasID(a.EnableTOTP))
-		g.DELETE("/api/users/:id/twofa", hasID(a.DisableTOTP))
+		// TOTP endpoints are only for the logged-in user's own account,
+		// and only when password login (which TOTP guards) is enabled.
+		totp := g.Group("/api/users/:id/twofa", func(next echo.HandlerFunc) echo.HandlerFunc {
+			return func(c *echo.Context) error {
+				u := auth.GetUser(c)
+				if !a.cfg.Security.EnablePasswordLogin || !canManageTwofa(u) || c.Param("id") != strconv.Itoa(u.ID) {
+					return echo.ErrForbidden
+				}
+				return next(c)
+			}
+		})
+		totp.GET("/totp", a.GenerateTOTPQR)
+		totp.PUT("", a.EnableTOTP)
+		totp.DELETE("", a.DisableTOTP)
 
 		g.GET("/api/roles/users", pm(a.GetUserRoles, auth.PermRolesGet))
 		g.GET("/api/roles/lists", pm(a.GeListRoles, auth.PermRolesGet))
@@ -305,6 +341,9 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		g.GET(path.Join(uriAdmin, "/reset"), a.adminPage(a.ResetPage))
 		g.POST(path.Join(uriAdmin, "/reset"), a.adminPage(a.ResetPage))
 
+		if a.passkeys != nil {
+			g.POST("/auth/passkey", a.BeginPasskeyLogin)
+		}
 		if a.cfg.Security.OIDC.Enabled {
 			g.POST("/auth/oidc", a.OIDCLogin)
 			g.GET("/auth/oidc", a.OIDCFinish)
@@ -549,4 +588,21 @@ func skipAdminTrailingSlash(c *echo.Context) bool {
 	return (p != uriAdmin && !strings.HasPrefix(p, uriAdmin+"/")) ||
 		p == uriAdmin+"/static" || strings.HasPrefix(p, uriAdmin+"/static/") ||
 		p == uriAdmin+"/custom.css" || p == uriAdmin+"/custom.js"
+}
+
+// requiresTwofaSetup reports whether the request must wait until the user sets up 2FA.
+func (a *App) requiresTwofaSetup(c *echo.Context) bool {
+	if !a.twofaPending(c) {
+		return false
+	}
+
+	// Allow the profile, enrollment and logout.
+	switch c.Request().Method + " " + c.Path() {
+	case "GET " + uriProfile, "GET " + uriAdmin + "/custom.css", "GET " + uriAdmin + "/custom.js",
+		"GET /api/health", "POST /api/logout", "POST /api/profile/passkeys/begin", "POST /api/profile/passkeys",
+		"GET /api/users/:id/twofa/totp", "PUT /api/users/:id/twofa":
+		return false
+	}
+
+	return true
 }

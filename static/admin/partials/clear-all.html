@@ -1,0 +1,3 @@
+{{ define "clear-all" -}}
+<button type="button" class="outline{{ with .Class }} {{ . }}{{ end }}" data-variant="danger" data-testid="btn-clear-all" :disabled="isLoading('clear')" @click.prevent="clearAll({{ ToJSON .URL }}, {{ ToJSON .Message }})">{{ Icon (or .Icon "trash-2") }} {{ .Root.L.T "globals.buttons.clearAll" }}</button>
+{{- end }}

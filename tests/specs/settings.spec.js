@@ -34,6 +34,38 @@ test.describe('Settings', () => {
   test.beforeEach(async ({ browser }) => { await resetDB(browser); });
   test.beforeEach(async ({ page }) => { await page.goto(SETTINGS); });
 
+  test('keeps password login enabled when older clients omit the setting', async ({ page }) => {
+    const data = await settings(page);
+    delete data['security.enable_password_login'];
+    expect((await page.request.put('/api/settings', { data })).ok()).toBeTruthy();
+    expect((await settings(page))['security.enable_password_login']).toBe(true);
+  });
+
+  test('warns before disabling password login and blocks password flows', async ({ page }) => {
+    await tab(page, 'Security').click();
+    const passwords = page.getByRole('switch', { name: 'Enable password login' });
+    await passwords.uncheck();
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+    await expect(passwords).toBeChecked();
+    await passwords.uncheck();
+    await confirm(page);
+    await expect(page.getByText('No login methods are enabled.')).toBeVisible();
+    await save(page);
+
+    await page.context().clearCookies();
+    await page.goto('/admin/login');
+    await expect(page.getByText('No login methods are enabled.')).toBeVisible();
+    await expect(page.locator('form, a[href$="/admin/forgot"]')).toHaveCount(0);
+    const login = await page.request.post('/admin/login', {
+      form: { username: 'admin', password: 'listmonk' }, maxRedirects: 0,
+    });
+    expect(login.status()).toBe(403);
+    for (const path of ['/admin/forgot', '/admin/reset', '/admin/login/twofa']) {
+      expect((await page.request.get(path)).status()).toBe(403);
+      expect((await page.request.post(path)).status()).toBe(403);
+    }
+  });
+
   test('reveals invalid settings in another tab before saving', async ({ page }) => {
     await tab(page, 'Media uploads').click();
     await page.locator('#upload-provider').selectOption('filesystem');

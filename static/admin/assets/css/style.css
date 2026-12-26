@@ -495,6 +495,11 @@ td.stats {
     }
 }
 
+label:has(> input:is([type="checkbox"], [type="radio"]):disabled) {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+}
+
 /* Utilities */
 .text-light {
     color: var(--muted-foreground);
@@ -1827,10 +1832,16 @@ section.users {
         align-items: center;
         gap: var(--space-2);
     }
-
     td .badge {
         margin-inline: var(--space-1);
     }
+}
+
+td .user-agent {
+    max-width: 40ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Bounces */

@@ -12,12 +12,21 @@ function usersView() {
     // ===============
     // Table actions.
     async onDeleteUser(id, name) {
-      if (!(await u.confirm(i18n.t('globals.messages.confirm')))) {
+      if (!(await u.confirm())) {
         return;
       }
 
       await api('users', `/users/${id}`, 'DELETE');
       u.reload({ message: i18n.ts('globals.messages.deleted', { name }) });
+    },
+
+    async onClear(id, field, message) {
+      if (!(await u.confirm(message))) {
+        return;
+      }
+
+      await api('users', `/users/${id}/${field}`, 'DELETE');
+      u.reload({ message: i18n.t('globals.messages.done') });
     },
 
     async onDeleteSelected(count, params) {

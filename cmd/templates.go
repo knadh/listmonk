@@ -216,6 +216,7 @@ func (a *App) CreateTemplate(c *echo.Context) error {
 		a.manager.CacheTpl(out.ID, &o)
 	}
 
+	a.audit(c, "template.created", models.JSON{"id": out.ID})
 	return c.JSON(http.StatusOK, okResp{out})
 }
 
@@ -256,6 +257,7 @@ func (a *App) UpdateTemplate(c *echo.Context) error {
 		a.manager.CacheTpl(out.ID, &o)
 	}
 
+	a.audit(c, "template.updated", models.JSON{"id": out.ID})
 	return c.JSON(http.StatusOK, okResp{out})
 
 }
@@ -268,6 +270,7 @@ func (a *App) TemplateSetDefault(c *echo.Context) error {
 		return err
 	}
 
+	a.audit(c, "template.default_set", models.JSON{"id": id})
 	return a.GetTemplates(c)
 }
 
@@ -282,6 +285,7 @@ func (a *App) DeleteTemplate(c *echo.Context) error {
 	// Delete cached in-memory template.
 	a.manager.DeleteTpl(id)
 
+	a.audit(c, "template.deleted", models.JSON{"id": id})
 	return c.JSON(http.StatusOK, okResp{true})
 }
 

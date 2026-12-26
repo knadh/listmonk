@@ -20,6 +20,7 @@ import (
 
 	"github.com/gofrs/uuid/v5"
 	"github.com/knadh/koanf/v2"
+	"github.com/knadh/listmonk/internal/utils"
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v5"
 	"golang.org/x/net/idna"
@@ -39,7 +40,7 @@ func (a *App) validateSettings(s models.Settings) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "app.lang: unknown language")
 	}
 
-	return a.validateOIDCSettings(s)
+	return a.validateSettingsRoles(s)
 }
 
 // validateSettings sanitizes and validates all setting values.
@@ -118,7 +119,7 @@ func validateSettings(s models.Settings) error {
 	check(s.AppMessageSlidingWindowRate >= 0 && s.AppMessageSlidingWindowRate <= 10000000 && (!s.AppMessageSlidingWindow || s.AppMessageSlidingWindowRate > 0),
 		"app.message_sliding_window_rate", "must be between 1 and 10000000 when enabled, otherwise 0 to 10000000")
 	if s.AppMessageSlidingWindow {
-		duration(s.AppMessageSlidingWindowDuration, "app.message_sliding_window_duration", time.Second+1, math.MaxInt64)
+		duration(s.AppMessageSlidingWindowDuration, "app.message_sliding_window_duration", time.Second, math.MaxInt64)
 	}
 
 	if s.CacheSlowQueries {
@@ -167,7 +168,7 @@ func validateSettings(s models.Settings) error {
 	text(o.ClientID, "security.oidc.client_id", o.Enabled)
 	text(o.ClientSecret, "security.oidc.client_secret", o.Enabled)
 
-	// OIDC roles are validated against the DB by validateOIDCSettings() in the end.
+	// Role references are checked against the DB by validateSettingsRoles().
 	for i, role := range o.Roles {
 		text(role.Claim, fmt.Sprintf("security.oidc.roles[%d].claim", i), true)
 		text(role.Match, fmt.Sprintf("security.oidc.roles[%d].match", i), true)
@@ -501,6 +502,18 @@ func settingsDuration(value string) (time.Duration, error) {
 
 // settingsVals returns a map of JSON raw messages for each setting in the given Settings struct.
 func settingsVals(s models.Settings) (map[string]json.RawMessage, error) {
+	// Persist empty collections as arrays, not JSON null.
+	s.AppFromEmail = utils.NilToSlice(s.AppFromEmail)
+	s.AppNotifyEmails = utils.NilToSlice(s.AppNotifyEmails)
+	s.PrivacyExportable = utils.NilToSlice(s.PrivacyExportable)
+	s.DomainBlocklist = utils.NilToSlice(s.DomainBlocklist)
+	s.DomainAllowlist = utils.NilToSlice(s.DomainAllowlist)
+	s.SecurityTrustedURLs = utils.NilToSlice(s.SecurityTrustedURLs)
+	s.UploadExtensions = utils.NilToSlice(s.UploadExtensions)
+	s.SMTP = utils.NilToSlice(s.SMTP)
+	s.Messengers = utils.NilToSlice(s.Messengers)
+	s.BounceBoxes = utils.NilToSlice(s.BounceBoxes)
+
 	b, err := json.Marshal(s)
 	if err != nil {
 		return nil, err

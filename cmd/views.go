@@ -11,10 +11,11 @@ import (
 )
 
 type adminView struct {
-	Title       string
-	Description string
-	PageID      string
-	Profile     auth.User
+	Title         string
+	Description   string
+	PageID        string
+	Profile       auth.User
+	TwofaRequired bool
 }
 
 func newAdminView(c *echo.Context, title, description, pageID string) adminView {

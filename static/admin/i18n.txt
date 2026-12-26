@@ -90,13 +90,16 @@ globals.terms.confirmed
 globals.terms.unconfirmed
 globals.terms.settings
 settings.confirmRestart
+settings.security.disablePasswordLoginConfirm
 settings.smtp.testEnterEmail
 
 # Profile validation and two-factor authentication.
 globals.messages.invalidValue
 globals.messages.invalidFields
 globals.fields.password
-users.twoFAEnabled
+users.passkeyError
+users.passkeyExists
+users.totpEnabled
 
 # Dynamic campaign status messages.
 globals.terms.cancelled

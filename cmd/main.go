@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/jmoiron/sqlx"
 	"github.com/knadh/koanf/providers/env"
 	"github.com/knadh/koanf/v2"
@@ -46,6 +47,7 @@ type App struct {
 	emailMsgr  manager.Messenger
 	importer   *subimporter.Importer
 	auth       *auth.Auth
+	passkeys   *webauthn.WebAuthn
 	media      media.Store
 	bounce     *bounce.Manager
 	captcha    *captcha.Captcha
@@ -290,6 +292,7 @@ func main() {
 		emailMsgr:  emailMsgr,
 		importer:   importer,
 		auth:       auth,
+		passkeys:   initPasskeys(cfg, urlCfg),
 		media:      media,
 		bounce:     bounce,
 		captcha:    initCaptcha(),

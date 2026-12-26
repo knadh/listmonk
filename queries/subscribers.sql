@@ -218,11 +218,11 @@ DELETE FROM subscribers a WHERE NOT EXISTS
 
 -- name: blocklist-subscribers
 WITH b AS (
-    UPDATE subscribers SET status='blocklisted', updated_at=NOW()
-    WHERE id = ANY($1::INT[])
+    UPDATE subscriber_lists SET status='unsubscribed', updated_at=NOW()
+    WHERE subscriber_id = ANY($1::INT[])
 )
-UPDATE subscriber_lists SET status='unsubscribed', updated_at=NOW()
-    WHERE subscriber_id = ANY($1::INT[]);
+UPDATE subscribers SET status='blocklisted', updated_at=NOW()
+    WHERE id = ANY($1::INT[]);
 
 -- name: add-subscribers-to-lists
 INSERT INTO subscriber_lists (subscriber_id, list_id, status)
@@ -307,9 +307,9 @@ SELECT DISTINCT subscribers.* FROM subscribers
     AND (CASE WHEN $3 != '' THEN
         name ~* ('***=' || $3) OR email ~* ('***=' || $3)
         ELSE TRUE END)
-    AND ($6 = '' OR subscribers.status = $6::subscriber_status)
+    AND ($4 = '' OR subscribers.status = $4::subscriber_status)
     AND (%query%)
-    ORDER BY %order% OFFSET $4 LIMIT (CASE WHEN $5 < 1 THEN NULL ELSE $5 END);
+    ORDER BY %order% OFFSET $5 LIMIT (CASE WHEN $6 < 1 THEN NULL ELSE $6 END);
 
 -- name: query-subscribers-count
 -- Replica of query-subscribers for obtaining the results count.
@@ -404,11 +404,11 @@ WITH subs AS (
     )
 ),
 b AS (
-    UPDATE subscribers SET status='blocklisted', updated_at=NOW()
-    WHERE id = ANY(SELECT id FROM subs)
+    UPDATE subscriber_lists SET status='unsubscribed', updated_at=NOW()
+    WHERE subscriber_id = ANY(SELECT id FROM subs)
 )
-UPDATE subscriber_lists SET status='unsubscribed', updated_at=NOW()
-    WHERE subscriber_id = ANY(SELECT id FROM subs);
+UPDATE subscribers SET status='blocklisted', updated_at=NOW()
+    WHERE id = ANY(SELECT id FROM subs);
 
 -- name: add-subscribers-to-lists-by-query
 -- raw: true

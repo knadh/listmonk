@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/knadh/listmonk/internal/auth"
@@ -229,6 +230,7 @@ func (a *App) CreateUserRole(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.audit(c, "role.created", models.JSON{"id": out.ID, "name": out.Name.String, "type": "user", "permissions": out.Permissions})
 
 	return c.JSON(http.StatusOK, okResp{out})
 }
@@ -244,10 +246,11 @@ func (a *App) CreateListRole(c *echo.Context) error {
 	}
 
 	// Create the role in the DB.
-	out, err := a.core.CreateListRole(r)
+	out, err := a.core.SaveListRole(0, r)
 	if err != nil {
 		return err
 	}
+	a.audit(c, "role.created", models.JSON{"id": out.ID, "name": out.Name.String, "type": "list", "permissions": listGrants(r.Lists)})
 
 	return c.JSON(http.StatusOK, okResp{out})
 }
@@ -278,6 +281,7 @@ func (a *App) UpdateUserRole(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.audit(c, "role.updated", models.JSON{"id": id, "name": r.Name.String, "type": "user", "permissions": out.Permissions})
 
 	// Cache API tokens for in-memory, off-DB /api/* request auth.
 	if _, err := cacheUsers(a.core, a.auth); err != nil {
@@ -311,10 +315,11 @@ func (a *App) UpdateListRole(c *echo.Context) error {
 	r.Name.String = strings.TrimSpace(r.Name.String)
 
 	// Update the role in the DB.
-	out, err := a.core.UpdateListRole(id, r)
+	out, err := a.core.SaveListRole(id, r)
 	if err != nil {
 		return err
 	}
+	a.audit(c, "role.updated", models.JSON{"id": id, "name": r.Name.String, "type": "list", "permissions": listGrants(r.Lists)})
 
 	// Cache API tokens for in-memory, off-DB /api/* request auth.
 	if _, err := cacheUsers(a.core, a.auth); err != nil {
@@ -334,10 +339,13 @@ func (a *App) DeleteRole(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("globals.messages.invalidID"))
 	}
 
-	// Ensure that the role is not referenced in OIDC settings.
+	// Ensure that the role is not referenced in security settings.
 	set, err := a.core.GetSettings()
 	if err != nil {
 		return err
+	}
+	if slices.Contains(set.SecurityMandatoryTwofa.UserRoles, id) {
+		return echo.NewHTTPError(http.StatusBadRequest, "Role is referenced in mandatory 2FA settings")
 	}
 	if set.OIDC.DefaultUserRoleID.Int == id || set.OIDC.DefaultListRoleID.Int == id {
 		return echo.NewHTTPError(http.StatusBadRequest, "Role is referenced in OIDC settings")
@@ -349,9 +357,11 @@ func (a *App) DeleteRole(c *echo.Context) error {
 	}
 
 	// Delete the role from the DB.
-	if err := a.core.DeleteRole(int(id)); err != nil {
+	role, err := a.core.DeleteRole(id)
+	if err != nil {
 		return err
 	}
+	a.audit(c, "role.deleted", models.JSON{"id": id, "name": role.Name.String, "type": role.Type})
 
 	// Cache API tokens for in-memory, off-DB /api/* request auth.
 	if _, err := cacheUsers(a.core, a.auth); err != nil {
@@ -359,6 +369,17 @@ func (a *App) DeleteRole(c *echo.Context) error {
 	}
 
 	return c.JSON(http.StatusOK, okResp{true})
+}
+
+// listGrants omits display names and empty grants from audit records.
+func listGrants(lists []auth.ListPermission) map[int][]string {
+	out := make(map[int][]string)
+	for _, l := range lists {
+		if len(l.Permissions) > 0 {
+			out[l.ID] = l.Permissions
+		}
+	}
+	return out
 }
 
 func (a *App) validateUserRole(r auth.Role) error {

@@ -6,6 +6,7 @@ package tmptokens
 import (
 	"crypto/subtle"
 	"errors"
+	"maps"
 	"sync"
 	"time"
 )
@@ -179,16 +180,19 @@ func Delete(id string) {
 	delete(tokens, id)
 }
 
-// Clean deletes all expired tokens. This can be called periodically
-// to purge unused and expired tokens.
-func Clean() {
+// DeleteFunc deletes all tokens matching the given logic.
+func DeleteFunc(fn func(string, Token) bool) {
 	mu.Lock()
 	defer mu.Unlock()
 
+	maps.DeleteFunc(tokens, fn)
+}
+
+// Clean deletes all expired tokens. This can be called periodically
+// to purge unused and expired tokens.
+func Clean() {
 	now := time.Now()
-	for id, token := range tokens {
-		if now.Sub(token.CreatedAt) > token.TTL {
-			delete(tokens, id)
-		}
-	}
+	DeleteFunc(func(_ string, t Token) bool {
+		return now.Sub(t.CreatedAt) > t.TTL
+	})
 }

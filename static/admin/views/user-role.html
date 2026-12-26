@@ -58,9 +58,9 @@
 													<a href="https://listmonk.app/docs/roles-and-permissions/#subscriberssql_query" target="_blank" rel="noopener noreferrer" class="text-danger" aria-label="Warning: high risk permission">
 														{{ Icon "alert-triangle" }}
 													</a>
-												{{- else if eq . "users:manage" }}
+												{{- else if eq . "users:manage" "roles:manage" }}
 													<span class="text-danger">{{ . }}</span>
-													<a href="https://listmonk.app/docs/roles-and-permissions/#:~:text=users:manage" target="_blank" rel="noopener noreferrer" class="text-danger" aria-label="Warning: high risk permission">
+													<a href="https://listmonk.app/docs/roles-and-permissions/#:~:text={{ . }}" target="_blank" rel="noopener noreferrer" class="text-danger" aria-label="Warning: high risk permission">
 														{{ Icon "alert-triangle" }}
 													</a>
 												{{ else }}

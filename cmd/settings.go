@@ -10,6 +10,7 @@ import (
 	"net/mail"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -90,7 +91,7 @@ func maskSettings(s *models.Settings) {
 	s.OIDC.ClientSecret = strings.Repeat(pwdMask, utf8.RuneCountInString(s.OIDC.ClientSecret))
 }
 
-// roleOption is a minimal role representation for the settings OIDC role dropdowns.
+// roleOption is a minimal role representation for the security settings.
 type roleOption struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
@@ -114,10 +115,10 @@ func (a *App) ViewSettings(c *echo.Context) error {
 	}
 	maskSettings(&s)
 
-	// Roles for the OIDC default-role dropdowns (security tab).
+	// Roles for mandatory 2FA and OIDC.
 	var userRoles, listRoles []roleOption
 	if can(auth.GetUser(c), auth.PermRolesGet) {
-		ur, err := a.core.GetRoles("", "", "")
+		ur, lr, err := a.getRoles()
 		if err != nil {
 			return err
 		}
@@ -125,10 +126,6 @@ func (a *App) ViewSettings(c *echo.Context) error {
 			userRoles = append(userRoles, roleOption{ID: r.ID, Name: r.Name.String})
 		}
 
-		lr, err := a.core.GetListRoles("", "", "")
-		if err != nil {
-			return err
-		}
 		for _, r := range lr {
 			listRoles = append(listRoles, roleOption{ID: r.ID, Name: r.Name.String})
 		}
@@ -145,17 +142,20 @@ func (a *App) ViewSettings(c *echo.Context) error {
 	return c.Render(http.StatusOK, "admin-settings", data)
 }
 
-// UpdateSettings returns settings from the DB.
+// UpdateSettings updates settings in the DB.
 func (a *App) UpdateSettings(c *echo.Context) error {
-	// Unmarshal and marshal the fields once to sanitize the settings blob.
-	var set models.Settings
-	if err := c.Bind(&set); err != nil {
+	cur, err := a.core.GetSettings()
+	if err != nil {
 		return err
 	}
 
-	// Get the existing settings.
-	cur, err := a.core.GetSettings()
-	if err != nil {
+	// Preserve login methods when older clients omit these settings.
+	set := models.Settings{
+		SecurityEnablePasswordLogin: cur.SecurityEnablePasswordLogin,
+		SecurityEnablePasskeyLogin:  cur.SecurityEnablePasskeyLogin,
+		SecurityMandatoryTwofa:      cur.SecurityMandatoryTwofa,
+	}
+	if err := c.Bind(&set); err != nil {
 		return err
 	}
 
@@ -166,12 +166,7 @@ func (a *App) UpdateSettings(c *echo.Context) error {
 		return err
 	}
 
-	// Update the settings in the DB.
-	if err := a.core.UpdateSettings(set); err != nil {
-		return err
-	}
-
-	return a.handleSettingsRestart(c)
+	return a.saveSettings(c, cur, set, "")
 }
 
 // prepareSettings preserves omitted secrets before validating the effective configuration.
@@ -412,12 +407,33 @@ func (a *App) UpdateSettingsByKey(c *echo.Context) error {
 		return err
 	}
 
+	return a.saveSettings(c, cur, set, key)
+}
+
+// Compare normalized values so omitted defaults and empty secrets don't count as edits.
+func (a *App) saveSettings(c *echo.Context, cur, set models.Settings, key string) error {
+	prev, err := settingsVals(cur)
+	if err != nil {
+		return err
+	}
 	values, err := settingsVals(set)
 	if err != nil {
 		return err
 	}
-	if err := a.core.UpdateSettingsByKey(key, values[key]); err != nil {
+	for k, v := range values {
+		if (key != "" && key != k) || bytes.Equal(prev[k], v) {
+			delete(values, k)
+		}
+	}
+	if len(values) == 0 {
+		return c.JSON(http.StatusOK, okResp{true})
+	}
+	keys, err := a.core.UpdateSettings(values)
+	if err != nil {
 		return err
+	}
+	if len(keys) > 0 {
+		a.audit(c, "settings.updated", models.JSON{"keys": keys})
 	}
 
 	return a.handleSettingsRestart(c)
@@ -431,16 +447,17 @@ func validateUploadMaxFileSize(size int64) error {
 	return nil
 }
 
-// validateOIDCSettings validates default roles and claim mapping.
-func (a *App) validateOIDCSettings(set models.Settings) error {
-	userRoles, err := a.core.GetRoles("", "", "")
+// validateSettingsRoles checks role references against the database.
+func (a *App) validateSettingsRoles(set models.Settings) error {
+	userRoles, listRoles, err := a.getRoles()
 	if err != nil {
 		return err
 	}
 
-	listRoles, err := a.core.GetListRoles("", "", "")
-	if err != nil {
-		return err
+	for _, id := range set.SecurityMandatoryTwofa.UserRoles {
+		if !slices.ContainsFunc(userRoles, func(r auth.Role) bool { return r.ID == id }) {
+			return echo.NewHTTPError(http.StatusBadRequest, "security.mandatory_twofa.user_roles: invalid user role ID")
+		}
 	}
 
 	if err := validateOIDCSettings(set, userRoles, listRoles); err != nil {
@@ -549,6 +566,7 @@ func (a *App) TestSMTPSettings(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, err.Error())
 	}
 
+	a.audit(c, "settings.smtp_tested", nil)
 	return c.JSON(http.StatusOK, okResp{a.bufLog.Lines()})
 }
 

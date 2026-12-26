@@ -42,7 +42,7 @@
 				<tbody>
 					{{- range $d.Bounces }}
 						<tr data-testid="bounce-row" data-id="{{ .ID }}">
-							<td><input name="id" type="checkbox" value="{{ .ID }}" data-subscriber-id="{{ .SubscriberID }}"></td>
+							<td><input name="id" type="checkbox" value="{{ .ID }}" aria-label="{{ .Email }}" data-subscriber-id="{{ .SubscriberID }}"></td>
 							<td>
 								<div class="avatar{{ if eq .SubscriberStatus "blocklisted" }} disabled{{ end }}">
 									{{ template "avatar-icon" dict "Kind" "subscriber" "Name" (or .SubscriberName .Email) "Href" (printf "%s/%d" (URI "/admin/subscribers") .SubscriberID) "Title" (printf "%s %s" ($root.L.T "globals.buttons.view") (or .SubscriberName .Email)) }}

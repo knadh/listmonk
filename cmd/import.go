@@ -160,6 +160,7 @@ func (a *App) ImportSubscribers(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError,
 			a.i18n.Ts("import.errorStarting", "error", err.Error()))
 	}
+	a.audit(c, "subscribers.import_started", models.JSON{"mode": opt.Mode, "list_ids": opt.ListIDs})
 	go sess.Start()
 
 	if strings.HasSuffix(strings.ToLower(file.Filename), ".csv") {
@@ -206,11 +207,15 @@ func (a *App) GetImportSubscriberStats(c *echo.Context) error {
 // is finished, it's state is cleared.
 func (a *App) StopImportSubscribers(c *echo.Context) error {
 	user := auth.GetUser(c)
+	running := a.importer.GetStats().Status == subimporter.StatusImporting
 	if !a.importer.Stop(importOwner(user)) {
 		return echo.NewHTTPError(http.StatusForbidden,
 			a.i18n.Ts("globals.messages.permissionDenied", "name", "import"))
 	}
 
+	if running {
+		a.audit(c, "subscribers.import_stop_requested", nil)
+	}
 	return c.JSON(http.StatusOK, okResp{a.getImportStats(user)})
 }
 
