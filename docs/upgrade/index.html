@@ -239,7 +239,7 @@
 <span class="giallo-l"><span style="color: #F97583;">CREATE SCHEMA</span><span style="color: #B392F0;"> public</span><span>;</span></span></code></pre></li>
 <li>
 <p>Restore the backup from the shell.</p>
-<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">psql</span><span style="color: #79B8FF;"> -h 127.0.0.1 -p 5432 -U</span><span style="color: #9ECBFF;"> listmonk</span><span style="color: #79B8FF;"> -W</span><span style="color: #9ECBFF;"> listmonk</span><span style="color: #F97583;"> &lt;</span><span style="color: #9ECBFF;"> listmonk-preupgrade-db.sql</span></span></code></pre></li>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">psql</span><span style="color: #79B8FF;"> -v</span><span style="color: #9ECBFF;"> ON_ERROR_STOP=</span><span style="color: #79B8FF;">1 -h 127.0.0.1 -p 5432 -U</span><span style="color: #9ECBFF;"> listmonk</span><span style="color: #79B8FF;"> -W</span><span style="color: #9ECBFF;"> listmonk</span><span style="color: #F97583;"> &lt;</span><span style="color: #9ECBFF;"> listmonk-preupgrade-db.sql</span></span></code></pre></li>
 <li>
 <p>Set the app image in <code>docker-compose.yml</code> to the matching release, for example <code>listmonk/listmonk:v2.4.0</code>.</p>
 </li>
