@@ -1,0 +1,58 @@
+h1, h2, h3, h4, h5 {
+  font-weight: 500;
+}
+
+hr {
+  margin: var(--space-16) 0;
+}
+
+[data-topnav] > a:last-child, [rel="next"] { margin-inline-start: auto; }
+
+[data-sidebar] nav {
+  overflow-wrap: anywhere;
+
+  strong {
+    display: block;
+    padding-inline: var(--space-3);
+  }
+}
+
+[data-sidebar-layout] { --sidebar-width: 18rem; }
+
+main { scroll-padding-top: var(--space-6); }
+
+main .container {
+  gap: var(--space-12);
+  padding-inline: clamp(1rem, 3vw, 3rem);
+}
+
+article {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.table { min-width: 0; }
+
+.toc {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  width: 14rem;
+  max-height: calc(100dvh - 8rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: var(--text-7);
+
+  .sub { padding-inline-start: var(--space-3); }
+}
+
+@media (max-width: 1100px) {
+  .toc { display: none; }
+}
+
+pre button {
+  position: sticky;
+  right: 0;
+  float: right;
+}

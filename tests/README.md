@@ -1,7 +1,7 @@
 # listmonk E2E tests
 
 Playwright tests for the server-rendered admin UI. See
-[Frontend tests](../docs/docs/content/developer-setup.md#frontend-tests) for the
+[Frontend tests](../docs/content/docs/developer-setup.md#frontend-tests) for the
 Docker dev workflow, local prerequisites, and configuration options.
 
 The suite **wipes and reinstalls the configured database schema** and stops

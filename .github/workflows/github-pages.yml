@@ -13,22 +13,17 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-        with:
-          submodules: true  # Fetch Hugo themes
-          fetch-depth: 0    # Fetch all history for .GitInfo and .Lastmod
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v2
-        with:
-          python-version: 3.x
-      - run: pip install mkdocs-material
-
-      - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v2
-        with:
-          hugo-version: '0.68.3'
+      - name: Install Zola
+        env:
+          VERSION: '0.23.6'
+        run: |
+          curl -fsSL "https://github.com/getzola/zola/releases/download/v$VERSION/zola-v$VERSION-x86_64-unknown-linux-gnu.tar.gz" -o zola.tar.gz
+          echo "8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4  zola.tar.gz" | sha256sum -c -
+          tar -xzf zola.tar.gz zola
 
       # Fetch the latest release (and overwrite the local committed file).
       - name: Fetch latest releases
@@ -38,37 +33,26 @@ jobs:
           curl -sfL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/releases/latest" \
             | jq -ec '{version: .tag_name, date: .published_at, url: .html_url, assets: [.assets[] | select(.browser_download_url? | contains("arm") or contains("checksum") | not) | {name: (.browser_download_url | split("_") | .[-2]), url: .browser_download_url}]} | select(.version != null)' \
             > /tmp/github.json \
-            && mv /tmp/github.json docs/site/data/github.json \
+            && mv /tmp/github.json docs/data/github.json \
             || echo "::warning::Failed to fetch latest release. Using committed github.json."
-          cat docs/site/data/github.json
+          cat docs/data/github.json
 
-      # Build the main site to the docs/publish directory. This will be the root (/) in gh-pages.
-      # The -d (output) path is relative to the -s (source) path
-      - name: Build main site
-        run: hugo -s docs/site -d ../publish --gc --minify
-
-      # Build the mkdocs documentation in the docs/publish/docs dir. This will be at (/docs)
-      # The -d (output) path is relative to the -f (source) path
-      - name: Build docs site
-        run: mkdocs build -f docs/docs/mkdocs.yml -d ../publish/docs
-
-      # Copy the static i18n app to the publish directory. This will be at (/i18n)
-      - name: Copy i18n site
-        run: cp -R docs/i18n docs/publish
+      - name: Build website and docs
+        run: ./zola --root docs build
 
       - name: Generate Swagger UI
         uses: Legion2/swagger-ui-action@v1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           spec-file: ./docs/swagger/collections.yaml
-          output: ./docs/publish/docs/swagger
+          output: ./docs/public/docs/swagger
 
       - name: Deploy
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: ./docs/publish
+          publish_dir: ./docs/public
           cname: listmonk.app
           user_name: 'github-actions[bot]'
           user_email: 'github-actions[bot]@users.noreply.github.com'

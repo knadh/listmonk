@@ -1,0 +1,10 @@
+<div class="hosting hstack justify-center gap-6 mt-8 mb-6">
+  {% for host in load_data(path="data/hosting.yml") %}
+  {% if page or not host.docs_only %}
+  <a href="{{ host.url }}"{% if host.title %} title="{{ host.title }}"{% endif %}>
+    <img loading="lazy" src="/static/images/host-{{ host.logo }}" alt="{{ host.alt }}">
+  </a>
+  {% endif %}
+  {% endfor %}
+</div>
+<small class="text-light">*listmonk has no affiliation with the listed 3rd party providers</small>

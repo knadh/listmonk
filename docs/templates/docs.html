@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block head %}
+  <link rel="stylesheet" href="/static/docs.css">
+  <script defer src="https://unpkg.com/@knadh/oat/oat.min.js"></script>
+  <script defer src="/search_index.en.js"></script>
+  <script defer src="/static/docs.js"></script>
+{% endblock head %}
+
+{% block layout %} data-sidebar-layout{% endblock layout %}
+
+{% block content %}
+{% set docs = get_section(path="docs/_index.md") %}
+<nav data-topnav>
+  <button class="outline" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
+  {{ logo | safe }}
+  <a href="/docs/">Docs</a>
+  <a href="https://github.com/knadh/listmonk">GitHub ↗</a>
+</nav>
+<aside data-sidebar>
+  <header>
+    <input type="search" placeholder="Search docs" aria-label="Search docs">
+  </header>
+  <nav aria-label="Documentation">
+    <ul>
+      <li><a href="/docs/"{% if not page %} aria-current="page"{% endif %}>{{ docs.title }}</a></li>
+      {% for item in docs.pages %}
+      {% if item.extra.group %}<li class="mt-6"><strong>{{ item.extra.group }}</strong></li>{% endif %}
+      <li><a href="{{ item.path }}"{% if item.path == current_path %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <nav id="results" hidden aria-label="Search results" aria-live="polite"></nav>
+</aside>
+<main>
+  <div class="container flex">
+    <article>
+      {{ doc.content
+        | replace(from="<table>", to='<div class="table mb-6"><table>')
+        | replace(from="</table>", to="</table></div>")
+        | safe }}
+      <hr>
+      <nav class="hstack justify-between" aria-label="Adjacent pages">
+        {% if page %}
+        <a rel="prev" href="{{ page.lower.path | default(value=docs.path) }}">← {{ page.lower.title | default(value=docs.title) }}</a>
+        {% set next = page.higher %}
+        {% else %}
+        {% set next = docs.pages[0] %}
+        {% endif %}
+        {% if next %}<a rel="next" href="{{ next.path }}">{{ next.title }} →</a>{% endif %}
+      </nav>
+      <footer class="mt-8 mb-8"><small class="text-light">CC BY-SA 4.0</small></footer>
+    </article>
+    {% if doc.toc and doc.toc[0].children %}
+    <nav class="toc vstack gap-2 text-light" aria-label="On this page">
+      <strong>On this page</strong>
+      {% for h in doc.toc[0].children %}
+      <a class="unstyled" href="#{{ h.id }}">{{ h.title | replace(from="/", to="<wbr>/") | safe }}</a>
+      {% if h.level < 4 %}
+        {% for sub in h.children %}
+        <a href="#{{ sub.id }}" class="unstyled sub">{{ sub.title }}</a>
+        {% endfor %}
+      {% endif %}
+      {% endfor %}
+    </nav>
+    {% endif %}
+  </div>
+</main>
+{% endblock content %}

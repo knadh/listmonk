@@ -1,0 +1,86 @@
+- logo: nodion.svg
+  alt: Deploy to Nodion
+  url: https://www.nodion.com/en/deploy/listmonk/
+
+- logo: kloudbean.svg
+  alt: One-click deploy on Kloudbean
+  url: https://www.kloudbean.com/listmonk-self-hosted
+
+- logo: northflank.webp
+  alt: One-click deploy on Northflank
+  url: https://northflank.com/stacks/deploy-listmonk
+
+- logo: railway.svg
+  alt: One-click deploy on Railway
+  url: https://railway.app/new/template/listmonk
+
+- logo: zenith.svg
+  alt: Deploy with Zenith
+  url: https://zenith.hosting/host/listmonk
+
+- logo: pikapods.svg
+  alt: Deploy on PikaPod
+  url: https://www.pikapods.com/pods?run=listmonk
+
+- logo: elestio.webp
+  alt: Deploy on Elestio
+  url: https://elest.io/open-source/listmonk
+
+- logo: zeabur.svg
+  alt: Deploy on Zeabur
+  url: https://zeabur.com/templates/5EDMN6
+
+- logo: cloudzy.svg
+  alt: Deploy to Cloudzy
+  url: https://cloudzy.com/marketplace/listmonk/
+
+- logo: lumadock.svg
+  alt: Runs faster on LumaDock
+  url: https://lumadock.com/vps-hosting/listmonk
+
+- logo: pethost.svg
+  alt: Deploy on Pethost
+  url: https://pethost.dev/templates/listmonk/
+
+- logo: weeny-cloud.svg
+  alt: Deploy on Weeny.Cloud
+  url: https://weeny.cloud/deploy/listmonk
+  docs_only: true
+
+- logo: podway.svg
+  alt: Deploy on podway
+  url: https://podway.io/start?app=listmonk&ref=docs-listmonk
+
+- logo: simafri.svg
+  alt: Self-host on Simafri
+  url: https://www.simafri.com/en/guides/self-host-listmonk/
+
+- logo: hostinger.svg
+  alt: Deploy on Hostinger
+  url: https://www.hostg.xyz/aff_c?offer_id=815&aff_id=249561&url_id=7169
+  title: One-click deployment on Hostinger. Sets up a listmonk instance with Docker in a few minutes, with full root access.
+
+- logo: zopday.svg
+  alt: Deploy to ZopDay
+  url: https://zop.dev/zopday/app/deploy?image=listmonk%2Flistmonk%3Av6.2.0&port=9000&db=postgres&env=LISTMONK_db__host%3D%7Bpostgres.host%7D&env=LISTMONK_db__port%3D%7Bpostgres.port%7D&env=LISTMONK_db__user%3D%7Bpostgres.user%7D&env=LISTMONK_db__password%3D%7Bpostgres.password%7D&env=LISTMONK_db__database%3D%7Bpostgres.name%7D&env=LISTMONK_db__ssl_mode%3Ddisable&env=LISTMONK_app__address%3D0.0.0.0%3A9000&cmd=.%2Flistmonk+--install+--idempotent+--yes+--config+%27%27+%26%26+.%2Flistmonk+--config+%27%27&utm_source=github&utm_medium=one_click&utm_content=listmonk
+
+- logo: controlplane.svg
+  alt: Deploy on Control Plane
+  url: https://docs.controlplane.com/template-catalog/templates/listmonk?utm_source=listmonk&utm_medium=homepage&utm_campaign=upstream-listmonk
+
+- logo: noderings.svg
+  alt: Deploy on NodeRings
+  url: https://noderings.com/deploy/listmonk
+  docs_only: true
+
+- logo: selfhost.svg
+  alt: Deploy on Selfhost.dev
+  url: https://selfhost.dev/deploy/listmonk/?utm_source=listmonk&utm_medium=site&utm_campaign=oss_partnerships
+
+- logo: appdonia.svg
+  alt: Deploy on Appdonia
+  url: https://appdonia.com/self-host/listmonk
+
+- logo: nocthost.svg
+  alt: Deploy on NoctHost
+  url: https://nocthost.com/apps/listmonk

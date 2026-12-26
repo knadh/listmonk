@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set doc = page | default(value=section) %}
+  {% set title = config.title %}
+  {% if doc.title %}{% set title = doc.title ~ " - listmonk docs" %}{% endif %}
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ config.description }}">
+  <link rel="canonical" href="{{ current_url | safe }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:image" content="{{ config.base_url | safe }}/static/images/thumbnail.webp">
+  <link rel="icon" href="/static/images/favicon.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@knadh/oat/oat.min.css">
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock head %}
+</head>
+{% set logo %}<a href="/" class="logo" aria-label="listmonk home">{{ load_data(path="static/static/images/logo.svg", format="plain") | safe }}</a>{% endset %}
+<body{% block layout %}{% endblock layout %}>
+{% block content %}{% endblock content %}
+</body>
+</html>
