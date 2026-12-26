@@ -13,6 +13,11 @@
   alt: Deploy on Control Plane
   url: https://docs.controlplane.com/template-catalog/templates/listmonk?utm_source=listmonk&utm_medium=homepage&utm_campaign=upstream-listmonk
 
+- name: CoreHost
+  logo: corehost.svg
+  alt: Deploy on CoreHost
+  url: https://corehost.io/apps/listmonk
+
 - name: Elestio
   logo: elestio.webp
   alt: Deploy on Elestio
