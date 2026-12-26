@@ -1,1799 +1,313 @@
-
-<!doctype html>
-<html lang="en" class="no-js">
-  <head>
-    
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width,initial-scale=1">
-      
-      
-      
-      
-        <link rel="prev" href="../external-integration/">
-      
-      
-        <link rel="next" href="../oidc/">
-      
-      
-        
-      
-      
-      <link rel="icon" href="../images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
-    
-    
-      
-        <title>User roles and permissions - listmonk / Documentation</title>
-      
-    
-    
-      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
-      
-        
-        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
-      
-      
-
-
-    
-    
-      
-    
-    
-      
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"Roboto Mono"}</style>
-      
-    
-    
-      <link rel="stylesheet" href="../static/style.css">
-    
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
-    
-      
-
-    
-    
-  </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   
   
-    
-    
-    
-    
-    
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
   
-    
-    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
-    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
-    <label class="md-overlay" for="__drawer"></label>
-    <div data-md-component="skip">
-      
-        
-        <a href="#user-roles" class="md-skip">
-          Skip to content
-        </a>
-      
-    </div>
-    <div data-md-component="announce">
-      
-    </div>
-    
-    
-      
-
+  <title>User roles and permissions - listmonk docs</title>
+  <meta name="description" content="Send e-mail campaigns and transactional e-mails. High performance and features packed into one app.">
+  <link rel="canonical" href="https://listmonk.app/docs/roles-and-permissions/">
+  <meta property="og:title" content="User roles and permissions - listmonk docs">
+  <meta property="og:image" content="https://listmonk.app/static/images/thumbnail.webp">
+  <link rel="icon" href="/static/images/favicon.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@knadh/oat/oat.min.css">
+  <link rel="stylesheet" href="/static/style.css">
   
+  <script>
+    // Apply the saved theme before the page renders.
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.style.colorScheme = theme;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/static/docs.css">
+  <script defer src="https://unpkg.com/@knadh/oat/oat.min.js"></script>
+  <script defer src="/search_index.en.js"></script>
+  <script defer src="/static/docs.js"></script>
 
-<header class="md-header md-header--shadow" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href=".." title="listmonk / Documentation" class="md-header__button md-logo" aria-label="listmonk / Documentation" data-md-component="logo">
-      
-  <img src="../images/favicon.png" alt="logo">
+</head>
 
-    </a>
-    <label class="md-header__button md-icon" for="__drawer">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
-    </label>
-    <div class="md-header__title" data-md-component="header-title">
-      <div class="md-header__ellipsis">
-        <div class="md-header__topic">
-          <span class="md-ellipsis">
-            listmonk / Documentation
-          </span>
-        </div>
-        <div class="md-header__topic" data-md-component="header-topic">
-          <span class="md-ellipsis">
-            
-              User roles and permissions
-            
-          </span>
-        </div>
-      </div>
-    </div>
-    
-      
-    
-    
-    
-    
-      
-      
-        <label class="md-header__button md-icon" for="__search">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        </label>
-        <div class="md-search" data-md-component="search" role="dialog">
-  <label class="md-search__overlay" for="__search"></label>
-  <div class="md-search__inner" role="search">
-    <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
-      <label class="md-search__icon md-icon" for="__search">
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
-      </label>
-      <nav class="md-search__options" aria-label="Search">
-        
-        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </button>
-      </nav>
-      
-    </form>
-    <div class="md-search__output">
-      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
-        <div class="md-search-result" data-md-component="search-result">
-          <div class="md-search-result__meta">
-            Initializing search
-          </div>
-          <ol class="md-search-result__list" role="presentation"></ol>
-        </div>
-      </div>
-    </div>
+<body data-sidebar-layout>
+
+
+<nav data-topnav>
+  <button class="outline" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
+  <a href="/docs/" class="logo" aria-label="listmonk docs"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="163.03" height="30.38" viewBox="0 0 43.135 8.038" xmlns:v="https://vecta.io/nano"><circle cx="4.019" cy="4.019" r="3.149" fill="none" stroke="#0055d4" stroke-width="1.74"/><path fill="currentColor" d="M11.457 7.303q-.566 0-.879-.322-.313-.331-.313-.932V.712L11.5.572v5.442q0 .305.253.305.139 0 .244-.052l.253.879q-.357.157-.792.157zm2.619-4.754v4.615H12.84V2.549zM13.449.172q.331 0 .54.209.218.2.218.514 0 .313-.218.522-.209.2-.54.2-.331 0-.54-.2-.209-.209-.209-.522 0-.313.209-.514.209-.209.54-.209zm3.319 2.238q.975 0 1.672.557l-.47.705q-.583-.366-1.149-.366-.305 0-.47.113-.165.113-.165.305 0 .139.07.235.078.096.279.183.209.087.618.209.731.2 1.088.54.357.331.357.914 0 .462-.27.801-.261.34-.714.522-.453.174-1.01.174-.583 0-1.062-.174-.479-.183-.819-.496l.61-.679q.583.453 1.237.453.348 0 .549-.131.209-.139.209-.374 0-.183-.078-.287-.078-.104-.287-.192-.209-.096-.653-.218-.697-.192-1.036-.54-.331-.357-.331-.879 0-.392.226-.705.226-.313.636-.488.418-.183.967-.183zm5.342 4.536q-.253.174-.575.261-.313.096-.627.096-.714-.009-1.08-.409-.366-.401-.366-1.176V3.42h-.688v-.871h.688v-1.01l1.237-.148v1.158h1.062l-.122.871h-.94v2.273q0 .331.113.479.113.148.348.148.235 0 .522-.157zm5.493-4.536q.549 0 .879.374.34.374.34 1.019v3.361h-1.237V4.012q0-.679-.453-.679-.244 0-.427.157-.183.157-.374.488v3.187h-1.237V4.012q0-.679-.453-.679-.244 0-.427.165-.183.157-.366.479v3.187h-1.237V2.549h1.071l.096.575q.261-.348.583-.531.331-.183.758-.183.392 0 .679.2.287.192.418.549.287-.374.618-.557.34-.192.766-.192zm4.148 0q1.036 0 1.62.653.583.644.583 1.794 0 .731-.27 1.289-.261.549-.766.853-.496.305-1.176.305-1.036 0-1.628-.644-.583-.653-.583-1.803 0-.731.261-1.28.27-.557.766-.862.505-.305 1.193-.305zm0 .923q-.47 0-.705.374-.226.366-.226 1.149 0 .784.226 1.158.235.366.697.366.462 0 .688-.366.235-.374.235-1.158 0-.784-.226-1.149-.226-.374-.688-.374zm5.271-.923q.61 0 .949.374.34.366.34 1.019v3.361h-1.237V4.012q0-.374-.131-.522-.122-.157-.374-.157-.261 0-.479.165-.209.157-.409.479v3.187h-1.237V2.549h1.071l.096.583q.287-.357.627-.54.348-.183.784-.183zM40.2.572v6.592h-1.237V.712zm2.804 1.977l-1.472 2.029 1.602 2.586h-1.402l-1.489-2.525 1.48-2.09z"/></svg></a>
+  <div class="hstack gap-6">
+    <a href="/">Home</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/knadh/listmonk">GitHub&nbsp;↗</a>
   </div>
-</div>
+</nav>
+<aside data-sidebar>
+  <header>
+    <input type="search" placeholder="Search docs" aria-label="Search docs">
+    <div class="theme-switch hstack gap-1 mt-2" role="group" aria-label="Theme">
+      <button class="ghost small" value="" title="System" aria-label="System">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+      </button>
+      <button class="ghost small" value="light" title="Light" aria-label="Light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="ghost small" value="dark" title="Dark" aria-label="Dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav aria-label="Documentation">
+    <ul>
+      <li><a href="/docs/">Introduction</a></li>
       
-    
-    
+      <li class="mt-6"><strong>Getting Started</strong></li>
+      <li><a href="/docs/installation/">Installation</a></li>
+      
+      
+      
+      <li><a href="/docs/configuration/">Configuration</a></li>
+      
+      
+      
+      <li><a href="/docs/upgrade/">Upgrade</a></li>
+      
+      
+      
+      <li><a href="/docs/hosting/">3rd party hosting</a></li>
+      
+      
+      
+      <li><a href="/docs/tutorials/">Tutorials</a></li>
+      
+      
+      <li class="mt-6"><strong>Using listmonk</strong></li>
+      <li><a href="/docs/concepts/">Concepts</a></li>
+      
+      
+      
+      <li><a href="/docs/templating/">Templating</a></li>
+      
+      
+      
+      <li><a href="/docs/querying-and-segmentation/">Querying and segmenting subscribers</a></li>
+      
+      
+      
+      <li><a href="/docs/bounces/">Bounce processing</a></li>
+      
+      
+      
+      <li><a href="/docs/messengers/">Messengers</a></li>
+      
+      
+      
+      <li><a href="/docs/archives/">Archives</a></li>
+      
+      
+      
+      <li><a href="/docs/i18n/">Internationalization</a></li>
+      
+      
+      
+      <li><a href="/docs/external-integration/">Integrating with external systems</a></li>
+      
+      
+      
+      <li><a href="/docs/roles-and-permissions/" aria-current="page">User roles and permissions</a></li>
+      
+      
+      
+      <li><a href="/docs/oidc/">OIDC SSO</a></li>
+      
+      
+      <li class="mt-6"><strong>API</strong></li>
+      <li><a href="/docs/apis/apis/">API overview</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/sdks/">SDKs and libs</a></li>
+      
+      <li><a href="/docs/swagger/">Swagger (OpenAPI)</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/subscribers/">Subscribers</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/lists/">Lists</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/import/">Import</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/campaigns/">Campaigns</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/media/">Media</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/templates/">Templates</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/transactional/">Transactional</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/bounces/">Bounces</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/mcp/">MCP</a></li>
+      
+      
+      <li class="mt-6"><strong>Maintenance</strong></li>
+      <li><a href="/docs/maintenance/performance/">Performance</a></li>
+      
+      
+      <li class="mt-6"><strong>Contributions</strong></li>
+      <li><a href="/docs/developer-setup/">Developer setup</a></li>
+      
+      
+      
+      <li><a href="/docs/security-reports/">Security reports</a></li>
+      
+      
+    </ul>
   </nav>
-  
-</header>
-    
-    <div class="md-container" data-md-component="container">
-      
-      
-        
-          
-        
-      
-      <main class="md-main" data-md-component="main">
-        <div class="md-main__inner md-grid">
-          
-            
-              
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-
-
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
-  <label class="md-nav__title" for="__drawer">
-    <a href=".." title="listmonk / Documentation" class="md-nav__button md-logo" aria-label="listmonk / Documentation" data-md-component="logo">
-      
-  <img src="../images/favicon.png" alt="logo">
-
-    </a>
-    listmonk / Documentation
-  </label>
-  
-  <ul class="md-nav__list" data-md-scrollfix>
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href=".." class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Introduction
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Getting Started
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Getting Started
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../installation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Installation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../configuration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Configuration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../upgrade/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Upgrade
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
-        
-          
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Using listmonk
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Using listmonk
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../concepts/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Concepts
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../templating/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../querying-and-segmentation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Querying and segmenting subscribers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../bounces/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounce processing
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../messengers/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Messengers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../archives/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Archives
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../i18n/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Internationalization
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../external-integration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Integrating with external systems
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    User roles and permissions
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    User roles and permissions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#user-roles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        User roles
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#list-roles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        List roles
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#passkeys" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Passkeys
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#audit-log" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit log
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-users" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        API users
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#subscriberssql_query" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        subscribers:sql_query
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../oidc/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    OIDC SSO
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
-        
-          
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    API
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    API
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/apis/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Introduction
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/sdks/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    SDKs and libs
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/subscribers/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Subscribers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/lists/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Lists
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/import/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Import
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/campaigns/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Campaigns
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/media/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Media
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/templates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/transactional/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Transactional
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/bounces/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounces
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/mcp/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MCP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Maintenance
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Maintenance
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../maintenance/performance/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
-        
-          
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Contributions
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Contributions
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../developer-setup/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer setup
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../security-reports/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Security reports
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-  </ul>
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-            
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#user-roles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        User roles
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#list-roles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        List roles
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#passkeys" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Passkeys
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#audit-log" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit log
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-users" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        API users
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#subscriberssql_query" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        subscribers:sql_query
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-          
-          
-            <div class="md-content" data-md-component="content">
-              
-              <article class="md-content__inner md-typeset">
-                
-                  
-
-
-
-  <h1>User roles and permissions</h1>
-
-<p>listmonk supports (&gt;= v4.0.0) creating system users with granular permissions to various features, including list-specific permissions. Users can sign in with a username and password, a passkey, or OIDC (OpenID Connect) if an auth provider is connected. Various permissions can be grouped into "user roles", which can be assigned to users. List-specific permissions can be grouped into "list roles".</p>
-<h2 id="user-roles">User roles<a class="headerlink" href="#user-roles" title="Permanent link">&para;</a></h2>
-<p>A user role is a collection of user related permissions. User roles are attached to user accounts. User roles can be managed in <code>Admin -&gt; Users -&gt; User roles</code> The permissions are described below.</p>
-<table>
-<thead>
-<tr>
-<th>Group</th>
-<th>Permission</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>lists</td>
-<td>lists:get_all</td>
-<td>Get details of all lists</td>
-</tr>
-<tr>
-<td></td>
-<td>lists:manage_all</td>
-<td>Create, update, and delete all lists</td>
-</tr>
-<tr>
-<td>subscribers</td>
-<td>subscribers:get</td>
-<td>Get individual subscriber details</td>
-</tr>
-<tr>
-<td></td>
-<td>subscribers:get_all</td>
-<td>Get all subscribers and their details</td>
-</tr>
-<tr>
-<td></td>
-<td>subscribers:manage</td>
-<td>Add, update, and delete subscribers</td>
-</tr>
-<tr>
-<td></td>
-<td>subscribers:import</td>
-<td>Import subscribers from external files</td>
-</tr>
-<tr>
-<td></td>
-<td>subscribers:sql_query</td>
-<td>Run raw SQL queries on subscriber data.<br /><span style="color: #de4a45;"><strong>WARNING:</strong></span><span style="font-size: 0.875em; line-height: 1.3; color:#888;">This permission allows execution of arbitrary SQL expressions and SQL functions. While it is readonly on the table data, it allows querying of all lists and subscribers directly from the database superseding individual list and subscriber permissions. Raw SQL expressions make it possible to obtain Postgres database configuration and potentially interact with other Postgres system features. Give this permission ONLY to trusted users. <a href="#subscriberssql_query">Learn more</a>.</td>
-</tr>
-<tr>
-<td></td>
-<td>tx:send</td>
-<td>Send transactional messages to subscribers</td>
-</tr>
-<tr>
-<td>campaigns</td>
-<td>campaigns:get</td>
-<td>Get and view campaigns belonging to permitted lists</td>
-</tr>
-<tr>
-<td></td>
-<td>campaigns:get_all</td>
-<td>Get and view campaigns across all lists</td>
-</tr>
-<tr>
-<td></td>
-<td>campaigns:get_analytics</td>
-<td>Access campaign performance metrics</td>
-</tr>
-<tr>
-<td></td>
-<td>campaigns:manage</td>
-<td>Create, update, and delete campaigns belonging to permitted lists</td>
-</tr>
-<tr>
-<td></td>
-<td>campaigns:manage_all</td>
-<td>Create, update, and delete campaigns across all lists</td>
-</tr>
-<tr>
-<td></td>
-<td>campaigns:send</td>
-<td>Start, schedule, pause, resume, and cancel campaigns. This is independent of manage permissions. This is required to send a campaign, even with <code>campaigns:manage_all</code></td>
-</tr>
-<tr>
-<td>bounces</td>
-<td>bounces:get</td>
-<td>Get email bounce records</td>
-</tr>
-<tr>
-<td></td>
-<td>bounces:manage</td>
-<td>Process and handle bounced emails</td>
-</tr>
-<tr>
-<td></td>
-<td>webhooks:post_bounce</td>
-<td>Receive bounce notifications via webhook</td>
-</tr>
-<tr>
-<td>media</td>
-<td>media:get</td>
-<td>Get uploaded media files</td>
-</tr>
-<tr>
-<td></td>
-<td>media:manage</td>
-<td>Upload, update, and delete media</td>
-</tr>
-<tr>
-<td>templates</td>
-<td>templates:get</td>
-<td>Get email templates</td>
-</tr>
-<tr>
-<td></td>
-<td>templates:manage</td>
-<td>Create, update, and delete templates</td>
-</tr>
-<tr>
-<td>users</td>
-<td>users:get</td>
-<td>Get system user accounts</td>
-</tr>
-<tr>
-<td></td>
-<td>users:manage</td>
-<td>Create, update, and delete user accounts <span style="color: #de4a45;"><strong>WARNING:</strong></span><span style="font-size: 0.875em; line-height: 1.3; color:#888;">This permission allows creation of users with any role, including Super Admin. This permission should only be given to Super Admin level accounts</span></td>
-</tr>
-<tr>
-<td></td>
-<td>roles:get</td>
-<td>Get user roles and permissions</td>
-</tr>
-<tr>
-<td></td>
-<td>roles:manage</td>
-<td>Create and modify user and list roles. <span style="color: #de4a45;"><strong>WARNING:</strong></span><span style="font-size: 0.875em; line-height: 1.3; color:#888;">This permission allows users to grant themselves any permission by editing their own role. Only give it to Super Admin level accounts.</span></td>
-</tr>
-<tr>
-<td>settings</td>
-<td>settings:get</td>
-<td>Get system settings</td>
-</tr>
-<tr>
-<td></td>
-<td>settings:manage</td>
-<td>Modify system configuration</td>
-</tr>
-<tr>
-<td></td>
-<td>settings:maintain</td>
-<td>Perform system maintenance tasks. <span style="color: #de4a45;"><strong>WARNING:</strong></span><span style="font-size: 0.875em; line-height: 1.3; color:#888;">Maintenance can delete orphaned or blocklisted subscribers, unconfirmed subscriptions and analytics across all lists. Exporting analytics also requires <code>campaigns:get_analytics</code>, <code>campaigns:get_all</code> and <code>subscribers:get_all</code>.</span></td>
-</tr>
-</tbody>
-</table>
-<h2 id="list-roles">List roles<a class="headerlink" href="#list-roles" title="Permanent link">&para;</a></h2>
-<p>A list role is a collection of permissions assigned per list. Each list can be assigned a view (read) or manage (update) permission. List roles are attached to user accounts. Only the lists defined in a list role are accessible by the user, be it on the admin UI or via API calls. Do note that the <code>lists:get_all</code> and <code>lists:manage_all</code> permissions in user roles override all per-list permissions.</p>
-<h2 id="passkeys">Passkeys<a class="headerlink" href="#passkeys" title="Permanent link">&para;</a></h2>
-<p>Passkey login is disabled by default. Enable it under <code>Settings -&gt; Security</code> on an instance running on HTTPS or localhost.</p>
+  <nav id="results" hidden aria-label="Search results" aria-live="polite"></nav>
+</aside>
+<main>
+  <div class="container flex">
+    <article>
+      <h1 id="user-roles-and-permissions"><a class="unstyled" href="#user-roles-and-permissions">User roles and permissions</a></h1>
+<p>listmonk supports (&gt;= v4.0.0) creating system users with granular permissions to various features, including list-specific permissions. Various permissions can be grouped into "user roles", which can be assigned to users. List-specific permissions can be grouped into "list roles".</p>
+<p>Users can sign in with a username and password, a <a href="https://listmonk.app/docs/roles-and-permissions/#passkeys">passkey</a>, or <a href="https://listmonk.app/docs/oidc/">OIDC</a> (OpenID Connect) if an auth provider is connected.</p>
+<h2 id="user-roles"><a class="unstyled" href="#user-roles">User roles</a></h2>
+<p>A user role is a collection of user related permissions. User roles are attached to user accounts. User roles can be managed in <strong>Users → User roles</strong>. The permissions are described below.</p>
+<div role="alert" data-variant="warning" class="flex-col gap-1 mb-4">
+  <strong>Review privileged permissions before assigning a role</strong>
+<p>Reserve <code>users:manage</code> and <code>roles:manage</code> for Super Admins. Grant <a href="https://listmonk.app/docs/roles-and-permissions/#subscriberssql_query"><code>subscribers:sql_query</code></a> only to trusted users. It allows queries across all lists.</p>
+</div>
+<div class="table mb-6"><table><thead><tr><th>Group</th><th>Permission</th><th>Description</th></tr></thead><tbody>
+<tr><td>lists</td><td><code>lists:get_all</code></td><td>Get details of all lists</td></tr>
+<tr><td></td><td><code>lists:manage_all</code></td><td>Create, update, and delete all lists</td></tr>
+<tr><td>subscribers</td><td><code>subscribers:get</code></td><td>Get individual subscriber details</td></tr>
+<tr><td></td><td><code>subscribers:get_all</code></td><td>Get all subscribers and their details</td></tr>
+<tr><td></td><td><code>subscribers:manage</code></td><td>Add, update, and delete subscribers</td></tr>
+<tr><td></td><td><code>subscribers:import</code></td><td>Import subscribers from external files</td></tr>
+<tr><td></td><td><code>subscribers:sql_query</code></td><td>Run <a href="https://listmonk.app/docs/roles-and-permissions/#subscriberssql_query">SQL queries</a> across all lists and subscribers, regardless of list permissions.</td></tr>
+<tr><td></td><td><code>tx:send</code></td><td>Send transactional messages to subscribers</td></tr>
+<tr><td>campaigns</td><td><code>campaigns:get</code></td><td>Get and view campaigns belonging to permitted lists</td></tr>
+<tr><td></td><td><code>campaigns:get_all</code></td><td>Get and view campaigns across all lists</td></tr>
+<tr><td></td><td><code>campaigns:get_analytics</code></td><td>Access campaign performance metrics</td></tr>
+<tr><td></td><td><code>campaigns:manage</code></td><td>Create, update, and delete campaigns belonging to permitted lists</td></tr>
+<tr><td></td><td><code>campaigns:manage_all</code></td><td>Create, update, and delete campaigns across all lists</td></tr>
+<tr><td></td><td><code>campaigns:send</code></td><td>Start, schedule, pause, resume, and cancel campaigns. This is independent of manage permissions. This is required to send a campaign, even with <code>campaigns:manage_all</code></td></tr>
+<tr><td>bounces</td><td><code>bounces:get</code></td><td>Get email bounce records</td></tr>
+<tr><td></td><td><code>bounces:manage</code></td><td>Process and handle bounced emails</td></tr>
+<tr><td></td><td><code>webhooks:post_bounce</code></td><td>Receive bounce notifications via webhook</td></tr>
+<tr><td>media</td><td><code>media:get</code></td><td>Get uploaded media files</td></tr>
+<tr><td></td><td><code>media:manage</code></td><td>Upload, update, and delete media</td></tr>
+<tr><td>templates</td><td><code>templates:get</code></td><td>Get email templates</td></tr>
+<tr><td></td><td><code>templates:manage</code></td><td>Create, update, and delete templates</td></tr>
+<tr><td>users</td><td><code>users:get</code></td><td>Get system user accounts</td></tr>
+<tr><td></td><td><code>users:manage</code></td><td>Create, update, and delete user accounts. <strong>Warning:</strong> This permission allows creation of users with any role, including Super Admin. This permission should only be given to Super Admin level accounts</td></tr>
+<tr><td></td><td><code>roles:get</code></td><td>Get user roles and permissions</td></tr>
+<tr><td></td><td><code>roles:manage</code></td><td>Create and modify user and list roles. <strong>Warning:</strong> This permission allows users to grant themselves any permission by editing their own role. Only give it to Super Admin level accounts.</td></tr>
+<tr><td>settings</td><td><code>settings:get</code></td><td>Get system settings</td></tr>
+<tr><td></td><td><code>settings:manage</code></td><td>Modify system configuration</td></tr>
+<tr><td></td><td><code>settings:maintain</code></td><td>Perform system maintenance tasks. <strong>Warning:</strong> Maintenance can delete orphaned or blocklisted subscribers, unconfirmed subscriptions and analytics across all lists. Exporting analytics also requires <code>campaigns:get_analytics</code>, <code>campaigns:get_all</code> and <code>subscribers:get_all</code>.</td></tr>
+</tbody></table></div>
+<h2 id="list-roles"><a class="unstyled" href="#list-roles">List roles</a></h2>
+<p>A list role is a collection of permissions assigned per list. Each list can be assigned a view (read) or manage (update) permission. List roles are attached to user accounts. Only the lists defined in a list role are accessible by the user, be it on the admin UI or via API calls.</p>
+<p>Do note that the <code>lists:get_all</code> and <code>lists:manage_all</code> permissions in user roles override all per-list permissions.</p>
+<hr />
+<h2 id="passkeys"><a class="unstyled" href="#passkeys">Passkeys</a></h2>
+<p>Passkey login is disabled by default. Enable it under <strong>Settings → Security</strong> on an instance running on HTTPS or localhost.</p>
 <p>Users with password login enabled on their accounts can register multiple passkeys. Signing in with a passkey skips TOTP because the device already verifies the user.</p>
-<h2 id="audit-log">Audit log<a class="headerlink" href="#audit-log" title="Permanent link">&para;</a></h2>
-<p>Open <code>Settings -&gt; Audit log</code> to see activity across accounts. The audit tab on a user shows actions by that account. An administrator editing another account appears in the administrator's log. Deleting a user preserves their historical ID and username.</p>
+<h2 id="audit-log"><a class="unstyled" href="#audit-log">Audit log</a></h2>
+<p>Open <strong>Settings → Audit log</strong> to see activity across accounts. The audit tab on a user shows actions by that account. An administrator editing another account appears in the administrator's log. Deleting a user preserves their historical ID and username.</p>
 <p>Reserve <code>users:manage</code> for trusted administrators. It allows viewing and clearing individual users' logs. The global log also requires <code>settings:get</code> to view and <code>settings:manage</code> to clear.</p>
-<p>Entries have no automatic expiry. To remove older entries, use <code>DELETE /api/audit?before=2026-01-01T00:00:00Z</code> or <code>DELETE /api/users/{id}/audit?before=2026-01-01T00:00:00Z</code> with an RFC 3339 timestamp. Omitting <code>before</code> clears the entire selected history, including previous clear records. Each clear records the actor, scope and number of entries removed.</p>
-<h2 id="api-users">API users<a class="headerlink" href="#api-users" title="Permanent link">&para;</a></h2>
-<p>A user account can be of two types, a regular user or an API user. API users are meant for interacting with the listmonk APIs programmatically. API users get an automatically generated secret token.</p>
-<h2 id="subscriberssql_query"><code>subscribers:sql_query</code><a class="headerlink" href="#subscriberssql_query" title="Permanent link">&para;</a></h2>
+<h3 id="clear-old-entries"><a class="unstyled" href="#clear-old-entries">Clear old entries</a></h3>
+<p>Entries have no automatic expiry. To remove older entries, use the following requests with an RFC 3339 timestamp.</p>
+<div class="table mb-6"><table><thead><tr><th>Scope</th><th>Request</th></tr></thead><tbody>
+<tr><td>All accounts</td><td><code>DELETE /api/audit?before=2026-01-01T00:00:00Z</code></td></tr>
+<tr><td>One account</td><td><code>DELETE /api/users/{id}/audit?before=2026-01-01T00:00:00Z</code></td></tr>
+</tbody></table></div>
+<p><strong>Omitting <code>before</code> clears the entire selected history</strong>, including previous clear records. Each clear records the actor, scope and number of entries removed.</p>
+<h2 id="api-users"><a class="unstyled" href="#api-users">API users</a></h2>
+<p>A user account can be of two types, a regular user or an API user. API users are meant for interacting with the <a href="https://listmonk.app/docs/apis/apis/#auth">listmonk APIs</a> programmatically. API users get an automatically generated secret token.</p>
+<hr />
+<h2 id="subscriberssql_query"><a class="unstyled" href="#subscriberssql_query"><code>subscribers:sql_query</code></a></h2>
 <p>This permission allows users to write and execute arbitrary SQL queries on the database. Although it is executed as a read-only transaction disallowing changing of data in the database tables, it allows querying of all lists, subscribers and other data directly from the database superseding individual list and subscriber permissions.</p>
 <p>Raw SQL expressions also make it possible to obtain Postgres database configuration and potentially interact with other Postgres system features. Give this permission ONLY to trusted users.</p>
 <p>If this permission is being assigned to many users, it is highly recommended that you create a custom Postgres role disallowing any privileged operations. For example:</p>
-<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">listmonk_app</span><span class="w"> </span><span class="k">WITH</span>
-<span class="w">    </span><span class="n">LOGIN</span>
-<span class="w">    </span><span class="n">PASSWORD</span><span class="w"> </span><span class="s1">'...'</span>
-<span class="w">    </span><span class="n">NOSUPERUSER</span>
-<span class="w">    </span><span class="k">NOCREATEDB</span>
-<span class="w">    </span><span class="n">NOCREATEROLE</span>
-<span class="w">    </span><span class="n">NOREPLICATION</span><span class="p">;</span>
-</code></pre></div>
-
-
-
-
-
-
-
-
-
-
-
-
-                
-              </article>
-            </div>
-          
-          
-<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
-        </div>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">CREATE ROLE</span><span> listmonk_app </span><span style="color: #F97583;">WITH</span></span>
+<span class="giallo-l"><span style="color: #F97583;">    LOGIN</span></span>
+<span class="giallo-l"><span style="color: #F97583;">    PASSWORD</span><span style="color: #9ECBFF;"> &#39;...&#39;</span></span>
+<span class="giallo-l"><span>    NOSUPERUSER</span></span>
+<span class="giallo-l"><span>    NOCREATEDB</span></span>
+<span class="giallo-l"><span>    NOCREATEROLE</span></span>
+<span class="giallo-l"><span>    NOREPLICATION;</span></span></code></pre>
+      <hr>
+      <nav class="hstack justify-between" aria-label="Adjacent pages">
         
-      </main>
+        <a rel="prev" href="/docs/external-integration/">← Integrating with external systems</a>
+        
+        
+        <a rel="next" href="/docs/oidc/">OIDC SSO →</a>
+      </nav>
+      <footer class="mt-8 mb-8"><small class="text-light">CC BY-SA 4.0</small></footer>
+    </article>
+    
+    <nav class="toc vstack gap-2 text-light" aria-label="On this page">
+      <strong>On this page</strong>
       
-        <footer class="md-footer">
-  
-  <div class="md-footer-meta md-typeset">
-    <div class="md-footer-meta__inner md-grid">
-      <div class="md-copyright">
-  
-    <div class="md-copyright__highlight">
-      CC BY-SA 4.0
-    </div>
-  
-  
-    Made with
-    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
-      Material for MkDocs
-    </a>
-  
-</div>
+      <a class="unstyled" href="#user-roles">User roles</a>
       
-    </div>
+        
+      
+      
+      <a class="unstyled" href="#list-roles">List roles</a>
+      
+        
+      
+      
+      <a class="unstyled" href="#passkeys">Passkeys</a>
+      
+        
+      
+      
+      <a class="unstyled" href="#audit-log">Audit log</a>
+      
+        
+        <a href="#clear-old-entries" class="unstyled sub">Clear old entries</a>
+        
+      
+      
+      <a class="unstyled" href="#api-users">API users</a>
+      
+        
+      
+      
+      <a class="unstyled" href="#subscriberssql_query">subscribers:sql_query</a>
+      
+        
+      
+      
+    </nav>
+    
   </div>
-</footer>
-      
-    </div>
-    <div class="md-dialog" data-md-component="dialog">
-      <div class="md-dialog__inner md-typeset"></div>
-    </div>
-    
-    
-    
-      
-      
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.indexes", "navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
-    
-    
-      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-    
-  </body>
+</main>
+
+</body>
 </html>

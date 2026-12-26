@@ -1,1762 +1,264 @@
-
-<!doctype html>
-<html lang="en" class="no-js">
-  <head>
-    
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width,initial-scale=1">
-      
-      
-      
-      
-        <link rel="prev" href="../querying-and-segmentation/">
-      
-      
-        <link rel="next" href="../messengers/">
-      
-      
-        
-      
-      
-      <link rel="icon" href="../images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
-    
-    
-      
-        <title>Bounce processing - listmonk / Documentation</title>
-      
-    
-    
-      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
-      
-        
-        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
-      
-      
-
-
-    
-    
-      
-    
-    
-      
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"Roboto Mono"}</style>
-      
-    
-    
-      <link rel="stylesheet" href="../static/style.css">
-    
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
-    
-      
-
-    
-    
-  </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   
   
-    
-    
-    
-    
-    
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
   
-    
-    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
-    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
-    <label class="md-overlay" for="__drawer"></label>
-    <div data-md-component="skip">
-      
-        
-        <a href="#bounce-processing" class="md-skip">
-          Skip to content
-        </a>
-      
-    </div>
-    <div data-md-component="announce">
-      
-    </div>
-    
-    
-      
-
+  <title>Bounce processing - listmonk docs</title>
+  <meta name="description" content="Send e-mail campaigns and transactional e-mails. High performance and features packed into one app.">
+  <link rel="canonical" href="https://listmonk.app/docs/bounces/">
+  <meta property="og:title" content="Bounce processing - listmonk docs">
+  <meta property="og:image" content="https://listmonk.app/static/images/thumbnail.webp">
+  <link rel="icon" href="/static/images/favicon.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@knadh/oat/oat.min.css">
+  <link rel="stylesheet" href="/static/style.css">
   
+  <script>
+    // Apply the saved theme before the page renders.
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.style.colorScheme = theme;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/static/docs.css">
+  <script defer src="https://unpkg.com/@knadh/oat/oat.min.js"></script>
+  <script defer src="/search_index.en.js"></script>
+  <script defer src="/static/docs.js"></script>
 
-<header class="md-header md-header--shadow" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href=".." title="listmonk / Documentation" class="md-header__button md-logo" aria-label="listmonk / Documentation" data-md-component="logo">
-      
-  <img src="../images/favicon.png" alt="logo">
+</head>
 
-    </a>
-    <label class="md-header__button md-icon" for="__drawer">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
-    </label>
-    <div class="md-header__title" data-md-component="header-title">
-      <div class="md-header__ellipsis">
-        <div class="md-header__topic">
-          <span class="md-ellipsis">
-            listmonk / Documentation
-          </span>
-        </div>
-        <div class="md-header__topic" data-md-component="header-topic">
-          <span class="md-ellipsis">
-            
-              Bounce processing
-            
-          </span>
-        </div>
-      </div>
-    </div>
-    
-      
-    
-    
-    
-    
-      
-      
-        <label class="md-header__button md-icon" for="__search">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        </label>
-        <div class="md-search" data-md-component="search" role="dialog">
-  <label class="md-search__overlay" for="__search"></label>
-  <div class="md-search__inner" role="search">
-    <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
-      <label class="md-search__icon md-icon" for="__search">
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
-      </label>
-      <nav class="md-search__options" aria-label="Search">
-        
-        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </button>
-      </nav>
-      
-    </form>
-    <div class="md-search__output">
-      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
-        <div class="md-search-result" data-md-component="search-result">
-          <div class="md-search-result__meta">
-            Initializing search
-          </div>
-          <ol class="md-search-result__list" role="presentation"></ol>
-        </div>
-      </div>
-    </div>
+<body data-sidebar-layout>
+
+
+<nav data-topnav>
+  <button class="outline" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
+  <a href="/docs/" class="logo" aria-label="listmonk docs"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="163.03" height="30.38" viewBox="0 0 43.135 8.038" xmlns:v="https://vecta.io/nano"><circle cx="4.019" cy="4.019" r="3.149" fill="none" stroke="#0055d4" stroke-width="1.74"/><path fill="currentColor" d="M11.457 7.303q-.566 0-.879-.322-.313-.331-.313-.932V.712L11.5.572v5.442q0 .305.253.305.139 0 .244-.052l.253.879q-.357.157-.792.157zm2.619-4.754v4.615H12.84V2.549zM13.449.172q.331 0 .54.209.218.2.218.514 0 .313-.218.522-.209.2-.54.2-.331 0-.54-.2-.209-.209-.209-.522 0-.313.209-.514.209-.209.54-.209zm3.319 2.238q.975 0 1.672.557l-.47.705q-.583-.366-1.149-.366-.305 0-.47.113-.165.113-.165.305 0 .139.07.235.078.096.279.183.209.087.618.209.731.2 1.088.54.357.331.357.914 0 .462-.27.801-.261.34-.714.522-.453.174-1.01.174-.583 0-1.062-.174-.479-.183-.819-.496l.61-.679q.583.453 1.237.453.348 0 .549-.131.209-.139.209-.374 0-.183-.078-.287-.078-.104-.287-.192-.209-.096-.653-.218-.697-.192-1.036-.54-.331-.357-.331-.879 0-.392.226-.705.226-.313.636-.488.418-.183.967-.183zm5.342 4.536q-.253.174-.575.261-.313.096-.627.096-.714-.009-1.08-.409-.366-.401-.366-1.176V3.42h-.688v-.871h.688v-1.01l1.237-.148v1.158h1.062l-.122.871h-.94v2.273q0 .331.113.479.113.148.348.148.235 0 .522-.157zm5.493-4.536q.549 0 .879.374.34.374.34 1.019v3.361h-1.237V4.012q0-.679-.453-.679-.244 0-.427.157-.183.157-.374.488v3.187h-1.237V4.012q0-.679-.453-.679-.244 0-.427.165-.183.157-.366.479v3.187h-1.237V2.549h1.071l.096.575q.261-.348.583-.531.331-.183.758-.183.392 0 .679.2.287.192.418.549.287-.374.618-.557.34-.192.766-.192zm4.148 0q1.036 0 1.62.653.583.644.583 1.794 0 .731-.27 1.289-.261.549-.766.853-.496.305-1.176.305-1.036 0-1.628-.644-.583-.653-.583-1.803 0-.731.261-1.28.27-.557.766-.862.505-.305 1.193-.305zm0 .923q-.47 0-.705.374-.226.366-.226 1.149 0 .784.226 1.158.235.366.697.366.462 0 .688-.366.235-.374.235-1.158 0-.784-.226-1.149-.226-.374-.688-.374zm5.271-.923q.61 0 .949.374.34.366.34 1.019v3.361h-1.237V4.012q0-.374-.131-.522-.122-.157-.374-.157-.261 0-.479.165-.209.157-.409.479v3.187h-1.237V2.549h1.071l.096.583q.287-.357.627-.54.348-.183.784-.183zM40.2.572v6.592h-1.237V.712zm2.804 1.977l-1.472 2.029 1.602 2.586h-1.402l-1.489-2.525 1.48-2.09z"/></svg></a>
+  <div class="hstack gap-6">
+    <a href="/">Home</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/knadh/listmonk">GitHub&nbsp;↗</a>
   </div>
-</div>
+</nav>
+<aside data-sidebar>
+  <header>
+    <input type="search" placeholder="Search docs" aria-label="Search docs">
+    <div class="theme-switch hstack gap-1 mt-2" role="group" aria-label="Theme">
+      <button class="ghost small" value="" title="System" aria-label="System">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+      </button>
+      <button class="ghost small" value="light" title="Light" aria-label="Light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="ghost small" value="dark" title="Dark" aria-label="Dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav aria-label="Documentation">
+    <ul>
+      <li><a href="/docs/">Introduction</a></li>
       
-    
-    
+      <li class="mt-6"><strong>Getting Started</strong></li>
+      <li><a href="/docs/installation/">Installation</a></li>
+      
+      
+      
+      <li><a href="/docs/configuration/">Configuration</a></li>
+      
+      
+      
+      <li><a href="/docs/upgrade/">Upgrade</a></li>
+      
+      
+      
+      <li><a href="/docs/hosting/">3rd party hosting</a></li>
+      
+      
+      
+      <li><a href="/docs/tutorials/">Tutorials</a></li>
+      
+      
+      <li class="mt-6"><strong>Using listmonk</strong></li>
+      <li><a href="/docs/concepts/">Concepts</a></li>
+      
+      
+      
+      <li><a href="/docs/templating/">Templating</a></li>
+      
+      
+      
+      <li><a href="/docs/querying-and-segmentation/">Querying and segmenting subscribers</a></li>
+      
+      
+      
+      <li><a href="/docs/bounces/" aria-current="page">Bounce processing</a></li>
+      
+      
+      
+      <li><a href="/docs/messengers/">Messengers</a></li>
+      
+      
+      
+      <li><a href="/docs/archives/">Archives</a></li>
+      
+      
+      
+      <li><a href="/docs/i18n/">Internationalization</a></li>
+      
+      
+      
+      <li><a href="/docs/external-integration/">Integrating with external systems</a></li>
+      
+      
+      
+      <li><a href="/docs/roles-and-permissions/">User roles and permissions</a></li>
+      
+      
+      
+      <li><a href="/docs/oidc/">OIDC SSO</a></li>
+      
+      
+      <li class="mt-6"><strong>API</strong></li>
+      <li><a href="/docs/apis/apis/">API overview</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/sdks/">SDKs and libs</a></li>
+      
+      <li><a href="/docs/swagger/">Swagger (OpenAPI)</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/subscribers/">Subscribers</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/lists/">Lists</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/import/">Import</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/campaigns/">Campaigns</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/media/">Media</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/templates/">Templates</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/transactional/">Transactional</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/bounces/">Bounces</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/mcp/">MCP</a></li>
+      
+      
+      <li class="mt-6"><strong>Maintenance</strong></li>
+      <li><a href="/docs/maintenance/performance/">Performance</a></li>
+      
+      
+      <li class="mt-6"><strong>Contributions</strong></li>
+      <li><a href="/docs/developer-setup/">Developer setup</a></li>
+      
+      
+      
+      <li><a href="/docs/security-reports/">Security reports</a></li>
+      
+      
+    </ul>
   </nav>
-  
-</header>
-    
-    <div class="md-container" data-md-component="container">
-      
-      
-        
-          
-        
-      
-      <main class="md-main" data-md-component="main">
-        <div class="md-main__inner md-grid">
-          
-            
-              
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-
-
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
-  <label class="md-nav__title" for="__drawer">
-    <a href=".." title="listmonk / Documentation" class="md-nav__button md-logo" aria-label="listmonk / Documentation" data-md-component="logo">
-      
-  <img src="../images/favicon.png" alt="logo">
-
-    </a>
-    listmonk / Documentation
-  </label>
-  
-  <ul class="md-nav__list" data-md-scrollfix>
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href=".." class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Introduction
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Getting Started
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Getting Started
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../installation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Installation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../configuration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Configuration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../upgrade/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Upgrade
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
-        
-          
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Using listmonk
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Using listmonk
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../concepts/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Concepts
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../templating/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../querying-and-segmentation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Querying and segmenting subscribers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounce processing
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounce processing
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#pop3-bounce-mailbox" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        POP3 bounce mailbox
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="POP3 bounce mailbox">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#bounce-classification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bounce classification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#webhook-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Webhook API
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#external-webhooks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        External webhooks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#amazon-simple-email-service-ses" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Amazon Simple Email Service (SES)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#azure-communication-services-acs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Azure Communication Services (ACS)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#exporting-bounces" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Exporting bounces
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../messengers/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Messengers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../archives/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Archives
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../i18n/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Internationalization
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../external-integration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Integrating with external systems
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../roles-and-permissions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    User roles and permissions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../oidc/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    OIDC SSO
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
-        
-          
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    API
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    API
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/apis/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Introduction
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/sdks/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    SDKs and libs
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/subscribers/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Subscribers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/lists/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Lists
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/import/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Import
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/campaigns/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Campaigns
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/media/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Media
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/templates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/transactional/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Transactional
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/bounces/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounces
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/mcp/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MCP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Maintenance
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Maintenance
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../maintenance/performance/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
-        
-          
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Contributions
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Contributions
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../developer-setup/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer setup
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../security-reports/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Security reports
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-  </ul>
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-            
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#pop3-bounce-mailbox" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        POP3 bounce mailbox
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="POP3 bounce mailbox">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#bounce-classification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bounce classification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#webhook-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Webhook API
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#external-webhooks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        External webhooks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#amazon-simple-email-service-ses" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Amazon Simple Email Service (SES)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#azure-communication-services-acs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Azure Communication Services (ACS)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#exporting-bounces" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Exporting bounces
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-          
-          
-            <div class="md-content" data-md-component="content">
-              
-              <article class="md-content__inner md-typeset">
-                
-                  
-
-
-
-<h1 id="bounce-processing">Bounce processing<a class="headerlink" href="#bounce-processing" title="Permanent link">&para;</a></h1>
-<p>Enable bounce processing in Settings -&gt; Bounces. POP3 bounce scanning and APIs only become available once the setting is enabled.</p>
-<h2 id="pop3-bounce-mailbox">POP3 bounce mailbox<a class="headerlink" href="#pop3-bounce-mailbox" title="Permanent link">&para;</a></h2>
-<p>Configure the bounce mailbox in Settings -&gt; Bounces. Either the "From" e-mail that is set on a campaign (or in settings) should have a POP3 mailbox behind it to receive bounce e-mails, or you should configure a dedicated POP3 mailbox and add that address as the <code>Return-Path</code> (envelope sender) header in Settings -&gt; SMTP -&gt; Custom headers box. For example:</p>
-<div class="highlight"><pre><span></span><code>[
-    {"Return-Path": "your-bounce-inbox@site.com"}
-]
-</code></pre></div>
-<p>Some mail servers may also return the bounce to the <code>Reply-To</code> address, which can also be added to the header settings.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
+  <nav id="results" hidden aria-label="Search results" aria-live="polite"></nav>
+</aside>
+<main>
+  <div class="container flex">
+    <article>
+      <h1 id="bounce-processing"><a class="unstyled" href="#bounce-processing">Bounce processing</a></h1>
+<p>Enable bounce processing in <strong>Settings → Bounces</strong>. POP3 bounce scanning and APIs only become available once the setting is enabled.</p>
+<ul>
+<li>If your SMTP provider sends events, <a href="https://listmonk.app/docs/bounces/#external-webhooks">configure a webhook</a>.</li>
+<li>If you receive delivery failures by e-mail, <a href="https://listmonk.app/docs/bounces/#pop3-bounce-mailbox">connect a POP3 mailbox</a>.</li>
+<li>If you process mail logs or other data yourself, <a href="https://listmonk.app/docs/bounces/#webhook-api">report bounces via the API</a>.</li>
+</ul>
+<h2 id="pop3-bounce-mailbox"><a class="unstyled" href="#pop3-bounce-mailbox">POP3 bounce mailbox</a></h2>
+<div role="alert" data-variant="warning" class="flex-col gap-1 mb-4">
+  <strong>Use a dedicated mailbox</strong>
 <p>Do not use a primary POP3 inbox as the bounce mailbox. Create a dedicated mailbox specifically for bounces. listmonk downloads e-mails in the configured mailbox and deletes them from the mailbox after processing.</p>
 </div>
-<h3 id="bounce-classification">Bounce classification<a class="headerlink" href="#bounce-classification" title="Permanent link">&para;</a></h3>
-<p>listmonk applies a series of heuristics looking for keywords in the bounced mail body to guess if it is a 'soft' bounce or a 'hard' bounce. For instance, 4.x.x and 5.x.x error status codes, common strings such as "mailbox not found" etc. Content/media errors (<code>5.6.x</code>, including SMTPUTF8 failures) are treated as 'soft' to avoid blocklisting recipients by default for message compatibility issues. If none of the heuristics match, then the bounce mail is considered to be 'soft' by default.</p>
-<h2 id="webhook-api">Webhook API<a class="headerlink" href="#webhook-api" title="Permanent link">&para;</a></h2>
-<p>The bounce webhook API can be used to record bounce events with custom scripting. This could be by reading a mailbox, a database, or mail server logs.</p>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Endpoint</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>POST</code></td>
-<td>/webhooks/bounce</td>
-<td>Record a bounce event.</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>Name</th>
-<th>Type</th>
-<th>Required</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>subscriber_uuid</td>
-<td>string</td>
-<td></td>
-<td>The UUID of the subscriber. Either this or <code>email</code> is required.</td>
-</tr>
-<tr>
-<td>email</td>
-<td>string</td>
-<td></td>
-<td>The e-mail of the subscriber. Either this or <code>subscriber_uuid</code> is required.</td>
-</tr>
-<tr>
-<td>campaign_uuid</td>
-<td>string</td>
-<td></td>
-<td>UUID of the campaign for which the bounce happened.</td>
-</tr>
-<tr>
-<td>source</td>
-<td>string</td>
-<td>Yes</td>
-<td>A string indicating the source, eg: <code>api</code>, <code>my_script</code> etc.</td>
-</tr>
-<tr>
-<td>type</td>
-<td>string</td>
-<td>Yes</td>
-<td><code>hard</code> or <code>soft</code> bounce. Currently, this has no effect on how the bounce is treated.</td>
-</tr>
-<tr>
-<td>meta</td>
-<td>string</td>
-<td></td>
-<td>An optional escaped JSON string with arbitrary metadata about the bounce event.</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-u<span class="w"> </span><span class="s1">'api_username:access_token'</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s1">'http://localhost:9000/webhooks/bounce'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--data<span class="w"> </span><span class="s1">'{"email": "user1@mail.com", "campaign_uuid": "9f86b50d-5711-41c8-ab03-bc91c43d711b", "source": "api", "type": "hard", "meta": "{\"additional\": \"info\"}}'</span>
-</code></pre></div>
-<h2 id="external-webhooks">External webhooks<a class="headerlink" href="#external-webhooks" title="Permanent link">&para;</a></h2>
-<p>listmonk supports receiving bounce webhook events from the following SMTP providers.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Endpoint</th>
-<th style="text-align: left;">Description</th>
-<th style="text-align: left;">More info</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>https://listmonk.yoursite.com/webhooks/service/ses</code></td>
-<td style="text-align: left;">Amazon (AWS) SES</td>
-<td style="text-align: left;">See below</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>https://listmonk.yoursite.com/webhooks/service/azure</code></td>
-<td style="text-align: left;">Azure Communication Services (ACS)</td>
-<td style="text-align: left;"><a href="https://learn.microsoft.com/en-us/azure/event-grid/communication-services-email-events">More info</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>https://listmonk.yoursite.com/webhooks/service/sendgrid</code></td>
-<td style="text-align: left;">Sendgrid / Twilio Signed event webhook</td>
-<td style="text-align: left;"><a href="https://docs.sendgrid.com/for-developers/tracking-events/getting-started-event-webhook-security-features">More info</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>https://listmonk.yoursite.com/webhooks/service/postmark</code></td>
-<td style="text-align: left;">Postmark webhook</td>
-<td style="text-align: left;"><a href="https://postmarkapp.com/developer/webhooks/webhooks-overview">More info</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>https://listmonk.yoursite.com/webhooks/service/forwardemail</code></td>
-<td style="text-align: left;">Forward Email webhook</td>
-<td style="text-align: left;"><a href="https://forwardemail.net/en/faq#do-you-support-bounce-webhooks">More info</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>https://listmonk.yoursite.com/webhooks/service/lettermint</code></td>
-<td style="text-align: left;">Lettermint webhook</td>
-<td style="text-align: left;"><a href="https://lettermint.co/knowledge-base/guides/send-newsletter-with-listmonk">More info</a></td>
-</tr>
-</tbody>
-</table>
-<h2 id="amazon-simple-email-service-ses">Amazon Simple Email Service (SES)<a class="headerlink" href="#amazon-simple-email-service-ses" title="Permanent link">&para;</a></h2>
-<p>If using SES as your SMTP provider, automatic bounce processing is the recommended way to maintain your <a href="https://docs.aws.amazon.com/ses/latest/dg/monitor-sender-reputation.html">sender reputation</a>. The settings below are based on Amazon's <a href="https://docs.aws.amazon.com/ses/latest/dg/send-email-concepts-deliverability.html">recommendations</a>. Please note that your sending domain must be verified in SES before proceeding.</p>
 <ol>
-<li>In listmonk settings, go to the "Bounces" tab and configure the following:<ul>
-<li>Enable bounce processing: <code>Enabled</code><ul>
-<li>Soft:<ul>
-<li>Bounce count: <code>2</code></li>
-<li>Action: <code>None</code></li>
-</ul>
-</li>
-<li>Hard:<ul>
-<li>Bounce count: <code>1</code></li>
-<li>Action: <code>Blocklist</code></li>
-</ul>
-</li>
-<li>Complaint: <ul>
-<li>Bounce count: <code>1</code></li>
-<li>Action: <code>Blocklist</code></li>
-</ul>
-</li>
-</ul>
-</li>
-<li>Enable bounce webhooks: <code>Enabled</code></li>
-<li>Enable SES: <code>Enabled</code></li>
-</ul>
-</li>
+<li>Configure the bounce mailbox in <strong>Settings → Bounces</strong>.</li>
+<li>Either the "From" e-mail that is set on a campaign (or in settings) should have a POP3 mailbox behind it to receive bounce e-mails, or you should configure a dedicated POP3 mailbox and add that address as the <code>Return-Path</code> (envelope sender) header in <strong>Settings → SMTP → Custom headers</strong> box. For example:</li>
+</ol>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>[</span></span>
+<span class="giallo-l"><span>    {</span><span style="color: #79B8FF;">&quot;Return-Path&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;your-bounce-inbox@site.com&quot;</span><span>}</span></span>
+<span class="giallo-l"><span>]</span></span></code></pre>
+<p>Some mail servers may also return the bounce to the <code>Reply-To</code> address, which can also be added to the header settings.</p>
+<h3 id="bounce-classification"><a class="unstyled" href="#bounce-classification">Bounce classification</a></h3>
+<p>listmonk applies a series of heuristics looking for keywords in the bounced mail body to guess if it is a 'soft' bounce or a 'hard' bounce. For instance, 4.x.x and 5.x.x error status codes, common strings such as "mailbox not found" etc.</p>
+<p>Content/media errors (<code>5.6.x</code>, including SMTPUTF8 failures) are treated as 'soft' to avoid blocklisting recipients by default for message compatibility issues. If none of the heuristics match, then the bounce mail is considered to be 'soft' by default.</p>
+<h2 id="webhook-api"><a class="unstyled" href="#webhook-api">Webhook API</a></h2>
+<p>The bounce webhook API can be used to record bounce events with custom scripting. This could be by reading a mailbox, a database, or mail server logs.</p>
+<p>Send a <code>POST</code> request to <code>/webhooks/bounce</code> for each event. Identify the subscriber by e-mail or UUID.</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39; &#39;http://localhost:9000/webhooks/bounce&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    -H</span><span style="color: #9ECBFF;"> &#39;Content-Type: application/json&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    --data</span><span style="color: #9ECBFF;"> &#39;{</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">        &quot;email&quot;: &quot;user1@mail.com&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">        &quot;campaign_uuid&quot;: &quot;9f86b50d-5711-41c8-ab03-bc91c43d711b&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">        &quot;source&quot;: &quot;api&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">        &quot;type&quot;: &quot;hard&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">        &quot;meta&quot;: &quot;{\&quot;additional\&quot;: \&quot;info\&quot;}&quot;</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">    }&#39;</span></span></code></pre><div class="table mb-6"><table><thead><tr><th>Field</th><th>Required</th><th>Value</th></tr></thead><tbody>
+<tr><td><code>subscriber_uuid</code></td><td>Unless <code>email</code> is set</td><td>Subscriber UUID.</td></tr>
+<tr><td><code>email</code></td><td>Unless <code>subscriber_uuid</code> is set</td><td>Subscriber e-mail address.</td></tr>
+<tr><td><code>source</code></td><td>Yes</td><td>Name of the source, such as <code>api</code> or <code>my_script</code>.</td></tr>
+<tr><td><code>type</code></td><td>Yes</td><td><code>hard</code> or <code>soft</code>.</td></tr>
+<tr><td><code>campaign_uuid</code></td><td>No</td><td>UUID of the campaign that bounced.</td></tr>
+<tr><td><code>meta</code></td><td>No</td><td>Escaped JSON string with additional metadata.</td></tr>
+</tbody></table></div>
+<h2 id="external-webhooks"><a class="unstyled" href="#external-webhooks">External webhooks</a></h2>
+<p>listmonk supports receiving bounce webhook events from the following SMTP providers. Enable <strong>Bounce webhooks</strong> and your provider under <strong>Settings → Bounces</strong>. In your provider's dashboard, append the path below to your public listmonk URL.</p>
+<div class="table mb-6"><table><thead><tr><th>Provider</th><th>Webhook path</th></tr></thead><tbody>
+<tr><td><a href="https://listmonk.app/docs/bounces/#amazon-simple-email-service-ses">Amazon SES</a></td><td><code>/webhooks/service/ses</code></td></tr>
+<tr><td><a rel="external" href="https://learn.microsoft.com/en-us/azure/event-grid/communication-services-email-events">Azure Communication Services</a></td><td><code>/webhooks/service/azure</code></td></tr>
+<tr><td><a rel="external" href="https://docs.sendgrid.com/for-developers/tracking-events/getting-started-event-webhook-security-features">Twilio SendGrid (signed events)</a></td><td><code>/webhooks/service/sendgrid</code></td></tr>
+<tr><td><a rel="external" href="https://postmarkapp.com/developer/webhooks/webhooks-overview">Postmark</a></td><td><code>/webhooks/service/postmark</code></td></tr>
+<tr><td><a rel="external" href="https://forwardemail.net/en/faq#do-you-support-bounce-webhooks">Forward Email</a></td><td><code>/webhooks/service/forwardemail</code></td></tr>
+<tr><td><a rel="external" href="https://lettermint.co/knowledge-base/guides/send-newsletter-with-listmonk">Lettermint</a></td><td><code>/webhooks/service/lettermint</code></td></tr>
+</tbody></table></div>
+<h2 id="amazon-simple-email-service-ses"><a class="unstyled" href="#amazon-simple-email-service-ses">Amazon Simple Email Service (SES)</a></h2>
+<p>If using SES as your SMTP provider, automatic bounce processing is the recommended way to maintain your <a rel="external" href="https://docs.aws.amazon.com/ses/latest/dg/monitor-sender-reputation.html">sender reputation</a>. The settings below are based on Amazon's <a rel="external" href="https://docs.aws.amazon.com/ses/latest/dg/send-email-concepts-deliverability.html">recommendations</a>. Please note that your sending domain must be verified in SES before proceeding.</p>
+<h3 id="configure-listmonk"><a class="unstyled" href="#configure-listmonk">Configure listmonk</a></h3>
+<p>Under <strong>Settings → Bounces</strong>, enable bounce processing, bounce webhooks and SES. Set the action to take when a subscriber reaches each threshold.</p>
+<div class="table mb-6"><table><thead><tr><th>Event</th><th>Count</th><th>Action</th></tr></thead><tbody>
+<tr><td>Soft bounce</td><td>2</td><td>None</td></tr>
+<tr><td>Hard bounce</td><td>1</td><td>Blocklist</td></tr>
+<tr><td>Complaint</td><td>1</td><td>Blocklist</td></tr>
+</tbody></table></div>
+<h3 id="connect-ses-through-sns"><a class="unstyled" href="#connect-ses-through-sns">Connect SES through SNS</a></h3>
+<ol>
 <li>
-<p>In the AWS console, go to <a href="https://console.aws.amazon.com/sns/">Simple Notification Service</a> and create a new topic with the following settings:</p>
+<p>In the AWS console, go to <a rel="external" href="https://console.aws.amazon.com/sns/">Simple Notification Service</a> and create a new topic with the following settings:</p>
 <ul>
 <li>Type: <code>Standard</code></li>
 <li>Name: <code>ses-bounces</code> (or any other name)</li>
 </ul>
+</li>
+<li>
 <p>Copy the topic ARN into "Allowed SNS topic ARNs" in listmonk bounce settings (one ARN per line) and save before creating the subscription.</p>
 </li>
 <li>
@@ -1767,28 +269,42 @@
 <li>Enable raw message delivery: <code>Disabled</code> (unchecked)</li>
 </ul>
 </li>
-<li>SES will then make a request to your listmonk instance to confirm the subscription. After a page refresh, the subscription should have a status of "Confirmed". If not, your endpoint may be incorrect or not publicly accessible.</li>
-<li>In the AWS console, go to <a href="https://console.aws.amazon.com/ses/">Simple Email Service</a> and click "Identities" in the left sidebar.</li>
-<li>Click your domain and go to the "Notifications" tab.</li>
-<li>Next to "Feedback notifications", click "Edit".</li>
-<li>For both "Bounce feedback" and "Complaint feedback", use the following settings:<ul>
+<li>
+<p>SNS will then make a request to your listmonk instance to confirm the subscription. After a page refresh, the subscription should have a status of "Confirmed". If not, your endpoint may be incorrect or not publicly accessible.</p>
+</li>
+<li>
+<p>In the AWS console, go to <a rel="external" href="https://console.aws.amazon.com/ses/">Simple Email Service</a> and click "Identities" in the left sidebar.</p>
+</li>
+<li>
+<p>Click your domain and go to the "Notifications" tab.</p>
+</li>
+<li>
+<p>Next to "Feedback notifications", click "Edit".</p>
+</li>
+<li>
+<p>For both "Bounce feedback" and "Complaint feedback", use the following settings:</p>
+<ul>
 <li>SNS topic: <code>ses-bounces</code> (or whatever you named it)</li>
 <li>Include original email headers: <code>Enabled</code> (checked)</li>
 </ul>
 </li>
-<li>Repeat steps 6-8 for any <code>Email address</code> identities you send from using listmonk</li>
-<li>Bounce processing should now be working. You can test it with <a href="https://docs.aws.amazon.com/ses/latest/dg/send-an-email-from-console.html#send-email-simulator">SES simulator addresses</a>. Add them as subscribers, send them campaign previews, and ensure that the appropriate action was taken after the configured bounce count was reached.<ul>
-<li>Soft bounce: <code>ooto@simulator.amazonses.com</code></li>
-<li>Hard bounce: <code>bounce@simulator.amazonses.com</code></li>
-<li>Complaint: <code>complaint@simulator.amazonses.com</code></li>
-</ul>
+<li>
+<p>Repeat steps 6-8 for any <code>Email address</code> identities you send from using listmonk</p>
 </li>
-<li>You can optionally <a href="https://docs.aws.amazon.com/ses/latest/dg/monitor-sending-activity-using-notifications-email.html#monitor-sending-activity-using-notifications-email-disabling">disable email feedback forwarding</a>.</li>
 </ol>
-<h2 id="azure-communication-services-acs">Azure Communication Services (ACS)<a class="headerlink" href="#azure-communication-services-acs" title="Permanent link">&para;</a></h2>
+<h3 id="test-delivery"><a class="unstyled" href="#test-delivery">Test delivery</a></h3>
+<p>Bounce processing should now be working. You can test it with <a rel="external" href="https://docs.aws.amazon.com/ses/latest/dg/send-an-email-from-console.html#send-email-simulator">SES simulator addresses</a>. Add them as subscribers, send them campaign previews, and ensure that the appropriate action was taken after the configured bounce count was reached.</p>
+<ul>
+<li>Soft bounce — <code>ooto@simulator.amazonses.com</code></li>
+<li>Hard bounce — <code>bounce@simulator.amazonses.com</code></li>
+<li>Complaint — <code>complaint@simulator.amazonses.com</code></li>
+</ul>
+<p>You can optionally <a rel="external" href="https://docs.aws.amazon.com/ses/latest/dg/monitor-sending-activity-using-notifications-email.html#monitor-sending-activity-using-notifications-email-disabling">disable email feedback forwarding</a>.</p>
+<h2 id="azure-communication-services-acs"><a class="unstyled" href="#azure-communication-services-acs">Azure Communication Services (ACS)</a></h2>
 <p>If you use Azure Communication Services Email, listmonk can receive delivery report events from Azure Event Grid and turn them into bounces.</p>
 <ol>
-<li>In listmonk settings, go to "Bounces" and configure:<ul>
+<li>In listmonk settings, go to "Bounces" and configure:
+<ul>
 <li>Enable bounce processing: <code>Enabled</code></li>
 <li>Enable bounce webhooks: <code>Enabled</code></li>
 <li>Enable Azure ACS: <code>Enabled</code></li>
@@ -1797,88 +313,88 @@
 </ul>
 </li>
 <li>In listmonk settings, go to "SMTP" and use the <code>Azure ACS</code> quick preset to fill SMTP defaults.</li>
-<li>In Azure, create an Event Grid subscription for your ACS Email events with:<ul>
+<li>In Azure, create an Event Grid subscription for your ACS Email events with:
+<ul>
 <li>Endpoint type: <code>Web Hook</code></li>
-<li>Endpoint URL: <code>https://listmonk.yoursite.com/webhooks/service/azure</code></li>
+<li>Endpoint URL: <code>https://listmonk.yoursite.com/webhooks/service/azure</code>
+<ul>
 <li>If using query-param auth, append <code>?code=&lt;your-shared-secret&gt;</code>.</li>
 <li>If using header auth, configure Event Grid to include the same secret in the header name configured in listmonk.</li>
+</ul>
+</li>
 </ul>
 </li>
 <li>During subscription creation, Event Grid sends a subscription validation event. listmonk automatically returns <code>validationResponse</code> for this handshake.</li>
 <li>Subscribe to <code>Microsoft.Communication.EmailDeliveryReportReceived</code> events. listmonk maps relevant statuses to bounce records.</li>
 <li>Send test mail and verify bounces in listmonk.</li>
 </ol>
-<h2 id="exporting-bounces">Exporting bounces<a class="headerlink" href="#exporting-bounces" title="Permanent link">&para;</a></h2>
-<p>Bounces can be exported via the JSON API:
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-u<span class="w"> </span><span class="s1">'username:password'</span><span class="w"> </span><span class="s1">'http://localhost:9000/api/bounces'</span>
-</code></pre></div></p>
-<p>Or by querying the database directly:
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">bounces</span><span class="p">.</span><span class="n">created_at</span><span class="p">,</span>
-<span class="w">    </span><span class="n">bounces</span><span class="p">.</span><span class="n">subscriber_id</span><span class="p">,</span>
-<span class="w">    </span><span class="n">subscribers</span><span class="p">.</span><span class="n">uuid</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">subscriber_uuid</span><span class="p">,</span>
-<span class="w">    </span><span class="n">subscribers</span><span class="p">.</span><span class="n">email</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">email</span>
-<span class="k">FROM</span><span class="w"> </span><span class="n">bounces</span>
-<span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">subscribers</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="p">(</span><span class="n">subscribers</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bounces</span><span class="p">.</span><span class="n">subscriber_id</span><span class="p">)</span>
-<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">bounces</span><span class="p">.</span><span class="n">created_at</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span>
-</code></pre></div></p>
-
-
-
-
-
-
-
-
-
-
-
-
-                
-              </article>
-            </div>
-          
-          
-<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
-        </div>
+<h2 id="exporting-bounces"><a class="unstyled" href="#exporting-bounces">Exporting bounces</a></h2>
+<p>Bounces can be exported via the <a href="https://listmonk.app/docs/apis/bounces/#get-apibounces">JSON API</a>:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39; &#39;http://localhost:9000/api/bounces&#39;</span></span></code></pre>
+<p>Or by querying the database directly:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT</span><span style="color: #79B8FF;"> bounces</span><span>.</span><span style="color: #79B8FF;">created_at</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    bounces</span><span>.</span><span style="color: #79B8FF;">subscriber_id</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    subscribers</span><span>.</span><span style="color: #79B8FF;">uuid</span><span style="color: #F97583;"> AS</span><span> subscriber_uuid,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    subscribers</span><span>.</span><span style="color: #79B8FF;">email</span><span style="color: #F97583;"> AS</span><span> email</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> bounces</span></span>
+<span class="giallo-l"><span style="color: #F97583;">LEFT JOIN</span><span> subscribers </span><span style="color: #F97583;">ON</span><span> (</span><span style="color: #79B8FF;">subscribers</span><span>.</span><span style="color: #79B8FF;">id</span><span style="color: #F97583;"> =</span><span style="color: #79B8FF;"> bounces</span><span>.</span><span style="color: #79B8FF;">subscriber_id</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #F97583;">ORDER BY</span><span style="color: #79B8FF;"> bounces</span><span>.</span><span style="color: #79B8FF;">created_at</span><span style="color: #F97583;"> DESC LIMIT</span><span style="color: #79B8FF;"> 1000</span><span>;</span></span></code></pre>
+      <hr>
+      <nav class="hstack justify-between" aria-label="Adjacent pages">
         
-      </main>
+        <a rel="prev" href="/docs/querying-and-segmentation/">← Querying and segmenting subscribers</a>
+        
+        
+        <a rel="next" href="/docs/messengers/">Messengers →</a>
+      </nav>
+      <footer class="mt-8 mb-8"><small class="text-light">CC BY-SA 4.0</small></footer>
+    </article>
+    
+    <nav class="toc vstack gap-2 text-light" aria-label="On this page">
+      <strong>On this page</strong>
       
-        <footer class="md-footer">
-  
-  <div class="md-footer-meta md-typeset">
-    <div class="md-footer-meta__inner md-grid">
-      <div class="md-copyright">
-  
-    <div class="md-copyright__highlight">
-      CC BY-SA 4.0
-    </div>
-  
-  
-    Made with
-    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
-      Material for MkDocs
-    </a>
-  
-</div>
+      <a class="unstyled" href="#pop3-bounce-mailbox">POP3 bounce mailbox</a>
       
-    </div>
+        
+        <a href="#bounce-classification" class="unstyled sub">Bounce classification</a>
+        
+      
+      
+      <a class="unstyled" href="#webhook-api">Webhook API</a>
+      
+        
+      
+      
+      <a class="unstyled" href="#external-webhooks">External webhooks</a>
+      
+        
+      
+      
+      <a class="unstyled" href="#amazon-simple-email-service-ses">Amazon Simple Email Service (SES)</a>
+      
+        
+        <a href="#configure-listmonk" class="unstyled sub">Configure listmonk</a>
+        
+        <a href="#connect-ses-through-sns" class="unstyled sub">Connect SES through SNS</a>
+        
+        <a href="#test-delivery" class="unstyled sub">Test delivery</a>
+        
+      
+      
+      <a class="unstyled" href="#azure-communication-services-acs">Azure Communication Services (ACS)</a>
+      
+        
+      
+      
+      <a class="unstyled" href="#exporting-bounces">Exporting bounces</a>
+      
+        
+      
+      
+    </nav>
+    
   </div>
-</footer>
-      
-    </div>
-    <div class="md-dialog" data-md-component="dialog">
-      <div class="md-dialog__inner md-typeset"></div>
-    </div>
-    
-    
-    
-      
-      
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.indexes", "navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
-    
-    
-      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-    
-  </body>
+</main>
+
+</body>
 </html>

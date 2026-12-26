@@ -14,10 +14,6 @@ a {
   text-decoration: none;
 }
 
-h1, h2, h3, h4 {
-  letter-spacing: -0.02em;
-}
-
 pre {
   background: var(--foreground);
   color: var(--muted);
@@ -234,7 +230,7 @@ main > section.hero {
   }
 }
 
-#hosting a {
+.hosting a {
   transition: transform var(--transition-fast);
 
   &:hover {
@@ -242,7 +238,7 @@ main > section.hero {
   }
 }
 
-#hosting img {
+.hosting img {
   height: var(--space-8);
   width: auto;
   max-width: 9rem;
@@ -306,7 +302,7 @@ main > section.hero {
 
 @media (prefers-reduced-motion: reduce) {
   a.button.large:hover,
-  #hosting a:hover {
+  .hosting a:hover {
     transform: none;
   }
 }

@@ -1,1736 +1,211 @@
-
-<!doctype html>
-<html lang="en" class="no-js">
-  <head>
-    
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width,initial-scale=1">
-      
-      
-      
-      
-        <link rel="prev" href="../concepts/">
-      
-      
-        <link rel="next" href="../querying-and-segmentation/">
-      
-      
-        
-      
-      
-      <link rel="icon" href="../images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
-    
-    
-      
-        <title>Templating - listmonk / Documentation</title>
-      
-    
-    
-      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
-      
-        
-        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
-      
-      
-
-
-    
-    
-      
-    
-    
-      
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"Roboto Mono"}</style>
-      
-    
-    
-      <link rel="stylesheet" href="../static/style.css">
-    
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
-    
-      
-
-    
-    
-  </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   
   
-    
-    
-    
-    
-    
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
   
-    
-    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
-    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
-    <label class="md-overlay" for="__drawer"></label>
-    <div data-md-component="skip">
-      
-        
-        <a href="#templating" class="md-skip">
-          Skip to content
-        </a>
-      
-    </div>
-    <div data-md-component="announce">
-      
-    </div>
-    
-    
-      
-
+  <title>Templating - listmonk docs</title>
+  <meta name="description" content="Send e-mail campaigns and transactional e-mails. High performance and features packed into one app.">
+  <link rel="canonical" href="https://listmonk.app/docs/templating/">
+  <meta property="og:title" content="Templating - listmonk docs">
+  <meta property="og:image" content="https://listmonk.app/static/images/thumbnail.webp">
+  <link rel="icon" href="/static/images/favicon.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@knadh/oat/oat.min.css">
+  <link rel="stylesheet" href="/static/style.css">
   
+  <script>
+    // Apply the saved theme before the page renders.
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.style.colorScheme = theme;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/static/docs.css">
+  <script defer src="https://unpkg.com/@knadh/oat/oat.min.js"></script>
+  <script defer src="/search_index.en.js"></script>
+  <script defer src="/static/docs.js"></script>
 
-<header class="md-header md-header--shadow" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href=".." title="listmonk / Documentation" class="md-header__button md-logo" aria-label="listmonk / Documentation" data-md-component="logo">
-      
-  <img src="../images/favicon.png" alt="logo">
+</head>
 
-    </a>
-    <label class="md-header__button md-icon" for="__drawer">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
-    </label>
-    <div class="md-header__title" data-md-component="header-title">
-      <div class="md-header__ellipsis">
-        <div class="md-header__topic">
-          <span class="md-ellipsis">
-            listmonk / Documentation
-          </span>
-        </div>
-        <div class="md-header__topic" data-md-component="header-topic">
-          <span class="md-ellipsis">
-            
-              Templating
-            
-          </span>
-        </div>
-      </div>
-    </div>
-    
-      
-    
-    
-    
-    
-      
-      
-        <label class="md-header__button md-icon" for="__search">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        </label>
-        <div class="md-search" data-md-component="search" role="dialog">
-  <label class="md-search__overlay" for="__search"></label>
-  <div class="md-search__inner" role="search">
-    <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
-      <label class="md-search__icon md-icon" for="__search">
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
-      </label>
-      <nav class="md-search__options" aria-label="Search">
-        
-        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </button>
-      </nav>
-      
-    </form>
-    <div class="md-search__output">
-      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
-        <div class="md-search-result" data-md-component="search-result">
-          <div class="md-search-result__meta">
-            Initializing search
-          </div>
-          <ol class="md-search-result__list" role="presentation"></ol>
-        </div>
-      </div>
-    </div>
+<body data-sidebar-layout>
+
+
+<nav data-topnav>
+  <button class="outline" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
+  <a href="/docs/" class="logo" aria-label="listmonk docs"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="163.03" height="30.38" viewBox="0 0 43.135 8.038" xmlns:v="https://vecta.io/nano"><circle cx="4.019" cy="4.019" r="3.149" fill="none" stroke="#0055d4" stroke-width="1.74"/><path fill="currentColor" d="M11.457 7.303q-.566 0-.879-.322-.313-.331-.313-.932V.712L11.5.572v5.442q0 .305.253.305.139 0 .244-.052l.253.879q-.357.157-.792.157zm2.619-4.754v4.615H12.84V2.549zM13.449.172q.331 0 .54.209.218.2.218.514 0 .313-.218.522-.209.2-.54.2-.331 0-.54-.2-.209-.209-.209-.522 0-.313.209-.514.209-.209.54-.209zm3.319 2.238q.975 0 1.672.557l-.47.705q-.583-.366-1.149-.366-.305 0-.47.113-.165.113-.165.305 0 .139.07.235.078.096.279.183.209.087.618.209.731.2 1.088.54.357.331.357.914 0 .462-.27.801-.261.34-.714.522-.453.174-1.01.174-.583 0-1.062-.174-.479-.183-.819-.496l.61-.679q.583.453 1.237.453.348 0 .549-.131.209-.139.209-.374 0-.183-.078-.287-.078-.104-.287-.192-.209-.096-.653-.218-.697-.192-1.036-.54-.331-.357-.331-.879 0-.392.226-.705.226-.313.636-.488.418-.183.967-.183zm5.342 4.536q-.253.174-.575.261-.313.096-.627.096-.714-.009-1.08-.409-.366-.401-.366-1.176V3.42h-.688v-.871h.688v-1.01l1.237-.148v1.158h1.062l-.122.871h-.94v2.273q0 .331.113.479.113.148.348.148.235 0 .522-.157zm5.493-4.536q.549 0 .879.374.34.374.34 1.019v3.361h-1.237V4.012q0-.679-.453-.679-.244 0-.427.157-.183.157-.374.488v3.187h-1.237V4.012q0-.679-.453-.679-.244 0-.427.165-.183.157-.366.479v3.187h-1.237V2.549h1.071l.096.575q.261-.348.583-.531.331-.183.758-.183.392 0 .679.2.287.192.418.549.287-.374.618-.557.34-.192.766-.192zm4.148 0q1.036 0 1.62.653.583.644.583 1.794 0 .731-.27 1.289-.261.549-.766.853-.496.305-1.176.305-1.036 0-1.628-.644-.583-.653-.583-1.803 0-.731.261-1.28.27-.557.766-.862.505-.305 1.193-.305zm0 .923q-.47 0-.705.374-.226.366-.226 1.149 0 .784.226 1.158.235.366.697.366.462 0 .688-.366.235-.374.235-1.158 0-.784-.226-1.149-.226-.374-.688-.374zm5.271-.923q.61 0 .949.374.34.366.34 1.019v3.361h-1.237V4.012q0-.374-.131-.522-.122-.157-.374-.157-.261 0-.479.165-.209.157-.409.479v3.187h-1.237V2.549h1.071l.096.583q.287-.357.627-.54.348-.183.784-.183zM40.2.572v6.592h-1.237V.712zm2.804 1.977l-1.472 2.029 1.602 2.586h-1.402l-1.489-2.525 1.48-2.09z"/></svg></a>
+  <div class="hstack gap-6">
+    <a href="/">Home</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/knadh/listmonk">GitHub&nbsp;↗</a>
   </div>
-</div>
+</nav>
+<aside data-sidebar>
+  <header>
+    <input type="search" placeholder="Search docs" aria-label="Search docs">
+    <div class="theme-switch hstack gap-1 mt-2" role="group" aria-label="Theme">
+      <button class="ghost small" value="" title="System" aria-label="System">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+      </button>
+      <button class="ghost small" value="light" title="Light" aria-label="Light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="ghost small" value="dark" title="Dark" aria-label="Dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav aria-label="Documentation">
+    <ul>
+      <li><a href="/docs/">Introduction</a></li>
       
-    
-    
+      <li class="mt-6"><strong>Getting Started</strong></li>
+      <li><a href="/docs/installation/">Installation</a></li>
+      
+      
+      
+      <li><a href="/docs/configuration/">Configuration</a></li>
+      
+      
+      
+      <li><a href="/docs/upgrade/">Upgrade</a></li>
+      
+      
+      
+      <li><a href="/docs/hosting/">3rd party hosting</a></li>
+      
+      
+      
+      <li><a href="/docs/tutorials/">Tutorials</a></li>
+      
+      
+      <li class="mt-6"><strong>Using listmonk</strong></li>
+      <li><a href="/docs/concepts/">Concepts</a></li>
+      
+      
+      
+      <li><a href="/docs/templating/" aria-current="page">Templating</a></li>
+      
+      
+      
+      <li><a href="/docs/querying-and-segmentation/">Querying and segmenting subscribers</a></li>
+      
+      
+      
+      <li><a href="/docs/bounces/">Bounce processing</a></li>
+      
+      
+      
+      <li><a href="/docs/messengers/">Messengers</a></li>
+      
+      
+      
+      <li><a href="/docs/archives/">Archives</a></li>
+      
+      
+      
+      <li><a href="/docs/i18n/">Internationalization</a></li>
+      
+      
+      
+      <li><a href="/docs/external-integration/">Integrating with external systems</a></li>
+      
+      
+      
+      <li><a href="/docs/roles-and-permissions/">User roles and permissions</a></li>
+      
+      
+      
+      <li><a href="/docs/oidc/">OIDC SSO</a></li>
+      
+      
+      <li class="mt-6"><strong>API</strong></li>
+      <li><a href="/docs/apis/apis/">API overview</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/sdks/">SDKs and libs</a></li>
+      
+      <li><a href="/docs/swagger/">Swagger (OpenAPI)</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/subscribers/">Subscribers</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/lists/">Lists</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/import/">Import</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/campaigns/">Campaigns</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/media/">Media</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/templates/">Templates</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/transactional/">Transactional</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/bounces/">Bounces</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/mcp/">MCP</a></li>
+      
+      
+      <li class="mt-6"><strong>Maintenance</strong></li>
+      <li><a href="/docs/maintenance/performance/">Performance</a></li>
+      
+      
+      <li class="mt-6"><strong>Contributions</strong></li>
+      <li><a href="/docs/developer-setup/">Developer setup</a></li>
+      
+      
+      
+      <li><a href="/docs/security-reports/">Security reports</a></li>
+      
+      
+    </ul>
   </nav>
-  
-</header>
-    
-    <div class="md-container" data-md-component="container">
-      
-      
-        
-          
-        
-      
-      <main class="md-main" data-md-component="main">
-        <div class="md-main__inner md-grid">
-          
-            
-              
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-
-
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
-  <label class="md-nav__title" for="__drawer">
-    <a href=".." title="listmonk / Documentation" class="md-nav__button md-logo" aria-label="listmonk / Documentation" data-md-component="logo">
-      
-  <img src="../images/favicon.png" alt="logo">
-
-    </a>
-    listmonk / Documentation
-  </label>
-  
-  <ul class="md-nav__list" data-md-scrollfix>
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href=".." class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Introduction
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Getting Started
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Getting Started
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../installation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Installation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../configuration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Configuration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../upgrade/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Upgrade
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
-        
-          
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Using listmonk
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Using listmonk
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../concepts/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Concepts
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templating
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#campaign-templates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Campaign templates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#transactional-templates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Transactional templates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#template-expressions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Template expressions
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Template expressions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#subscriber-fields" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Subscriber fields
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#campaigns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Campaigns
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Functions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sprig-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sprig functions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-template" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example template
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-campaign-body" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example campaign body
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#system-templates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        System templates
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="System templates">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#public-pages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Public pages
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#system-e-mails" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        System e-mails
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../querying-and-segmentation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Querying and segmenting subscribers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../bounces/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounce processing
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../messengers/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Messengers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../archives/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Archives
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../i18n/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Internationalization
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../external-integration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Integrating with external systems
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../roles-and-permissions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    User roles and permissions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../oidc/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    OIDC SSO
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
-        
-          
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    API
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    API
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/apis/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Introduction
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/sdks/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    SDKs and libs
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/subscribers/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Subscribers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/lists/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Lists
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/import/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Import
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/campaigns/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Campaigns
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/media/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Media
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/templates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/transactional/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Transactional
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/bounces/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounces
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/mcp/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MCP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Maintenance
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Maintenance
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../maintenance/performance/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
-        
-          
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Contributions
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Contributions
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../developer-setup/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer setup
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../security-reports/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Security reports
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-  </ul>
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-            
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#campaign-templates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Campaign templates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#transactional-templates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Transactional templates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#template-expressions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Template expressions
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Template expressions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#subscriber-fields" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Subscriber fields
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#campaigns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Campaigns
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Functions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sprig-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sprig functions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-template" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example template
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-campaign-body" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example campaign body
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#system-templates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        System templates
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="System templates">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#public-pages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Public pages
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#system-e-mails" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        System e-mails
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-          
-          
-            <div class="md-content" data-md-component="content">
-              
-              <article class="md-content__inner md-typeset">
-                
-                  
-
-
-
-<h1 id="templating">Templating<a class="headerlink" href="#templating" title="Permanent link">&para;</a></h1>
+  <nav id="results" hidden aria-label="Search results" aria-live="polite"></nav>
+</aside>
+<main>
+  <div class="container flex">
+    <article>
+      <h1 id="templating"><a class="unstyled" href="#templating">Templating</a></h1>
 <p>A template is a re-usable HTML design that can be used across campaigns and transactional messages. Most commonly, templates have standard header and footer areas with logos and branding elements, where campaign content is inserted in the middle.</p>
-<p>listmonk supports <a href="https://pkg.go.dev/text/template">Go template</a> expressions that let you create powerful, dynamic HTML templates. It also integrates 100+ useful <a href="https://masterminds.github.io/sprig/">Sprig template functions</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Sprig template functions are powerful and Turing-complete, allowing programming of complex behaviour in templates. This means that it is also possible to program undesired behaviour, such as overloading memory on the host by concatenating large strings in a loop. Ensure that templating (campaigns, templates) permissions are given only to trusted users.</p>
-</div>
-<h2 id="campaign-templates">Campaign templates<a class="headerlink" href="#campaign-templates" title="Permanent link">&para;</a></h2>
-<p>Campaign templates are used in e-mail campaigns. These templates are created and managed on the UI under <code>Campaigns -&gt; Templates</code>, and are selected when creating new campaigns.</p>
-<h2 id="transactional-templates">Transactional templates<a class="headerlink" href="#transactional-templates" title="Permanent link">&para;</a></h2>
-<p>Transactional templates are used for sending arbitrary transactional messages using the transactional API. These templates are created and managed on the UI under <code>Campaigns -&gt; Templates</code>.</p>
-<h2 id="template-expressions">Template expressions<a class="headerlink" href="#template-expressions" title="Permanent link">&para;</a></h2>
+<p>listmonk supports <a rel="external" href="https://pkg.go.dev/text/template">Go template</a> expressions that let you create powerful, dynamic HTML templates. It also integrates 100+ useful <a rel="external" href="https://masterminds.github.io/sprig/">Sprig template functions</a>.</p>
+<h2 id="campaign-templates"><a class="unstyled" href="#campaign-templates">Campaign templates</a></h2>
+<p>Campaign templates are used in e-mail campaigns. These templates are created and managed on the UI under <strong>Campaigns → Templates</strong>, and are selected when creating new campaigns.</p>
+<p>The expression <code>{{ template "content" . }}</code> should appear exactly once in every template denoting the spot where an e-mail's content is inserted.</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="html"><span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">p</span><span>&gt;Hello {{ .Subscriber.FirstName }},&lt;/</span><span style="color: #85E89D;">p</span><span>&gt;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>{{ template &quot;content&quot; . }}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">a</span><span style="color: #B392F0;"> href</span><span>=</span><span style="color: #9ECBFF;">&quot;{{ UnsubscribeURL }}&quot;</span><span>&gt;Unsubscribe&lt;/</span><span style="color: #85E89D;">a</span><span>&gt;</span></span></code></pre>
+<p>For use with plaintext campaigns, create a template with no HTML content and just the placeholder <code>{{ template "content" . }}</code>.</p>
+<h2 id="transactional-templates"><a class="unstyled" href="#transactional-templates">Transactional templates</a></h2>
+<p>Transactional templates are used for sending arbitrary transactional messages using the <a href="https://listmonk.app/docs/apis/transactional/">transactional API</a>. These templates are created and managed on the UI under <strong>Campaigns → Templates</strong>.</p>
+<p>Write the entire message in the template. Pass values in the <code>data</code> field of a transactional API request and read them with <code>.Tx.Data</code>.</p>
+<p>With <code>{"order_id": 42}</code>, the template <code>Order {{ .Tx.Data.order_id }} has shipped.</code> produces <strong>Order 42 has shipped.</strong></p>
+<hr />
+<h2 id="template-expressions"><a class="unstyled" href="#template-expressions">Template expressions</a></h2>
 <p>There are several template functions and expressions that can be used in campaign and template bodies. They are written in the form <code>{{ .Subscriber.Email }}</code>, that is, an expression between double curly braces <code>{{</code> and <code>}}</code>. Template expressions are supported in:</p>
 <ul>
 <li>Campaign body and alt body</li>
@@ -1740,347 +215,202 @@
 <li>Transactional message body and alt body</li>
 <li>Transactional message subject</li>
 </ul>
-<h3 id="subscriber-fields">Subscriber fields<a class="headerlink" href="#subscriber-fields" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Expression</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>{{ .Subscriber.UUID }}</code></td>
-<td>The randomly generated unique ID of the subscriber</td>
-</tr>
-<tr>
-<td><code>{{ .Subscriber.Email }}</code></td>
-<td>E-mail ID of the subscriber</td>
-</tr>
-<tr>
-<td><code>{{ .Subscriber.Name }}</code></td>
-<td>Name of the subscriber</td>
-</tr>
-<tr>
-<td><code>{{ .Subscriber.FirstName }}</code></td>
-<td>First name of the subscriber (automatically extracted from the name)</td>
-</tr>
-<tr>
-<td><code>{{ .Subscriber.LastName }}</code></td>
-<td>Last name of the subscriber (automatically extracted from the name)</td>
-</tr>
-<tr>
-<td><code>{{ .Subscriber.Status }}</code></td>
-<td>Status of the subscriber (enabled, disabled, blocklisted)</td>
-</tr>
-<tr>
-<td><code>{{ .Subscriber.Attribs }}</code></td>
-<td>Map of arbitrary attributes. Fields can be accessed with <code>.</code>, eg: <code>.Subscriber.Attribs.city</code></td>
-</tr>
-<tr>
-<td><code>{{ .Subscriber.CreatedAt }}</code></td>
-<td>Timestamp when the subscriber was first added</td>
-</tr>
-<tr>
-<td><code>{{ .Subscriber.UpdatedAt }}</code></td>
-<td>Timestamp when the subscriber was modified</td>
-</tr>
-</tbody>
-</table>
-<h3 id="campaigns">Campaigns<a class="headerlink" href="#campaigns" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Expression</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>{{ .Campaign.UUID }}</code></td>
-<td>The randomly generated unique ID of the campaign</td>
-</tr>
-<tr>
-<td><code>{{ .Campaign.Name }}</code></td>
-<td>Internal name of the campaign</td>
-</tr>
-<tr>
-<td><code>{{ .Campaign.Subject }}</code></td>
-<td>E-mail subject of the campaign</td>
-</tr>
-<tr>
-<td><code>{{ .Campaign.FromEmail }}</code></td>
-<td>The e-mail address from which the campaign is being sent</td>
-</tr>
-</tbody>
-</table>
-<h3 id="functions">Functions<a class="headerlink" href="#functions" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Function</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>{{ Date "2006-01-01" }}</code></td>
-<td>Prints the current datetime for the given format expressed as a <a href="https://yourbasic.org/golang/format-parse-string-time-date-example/">Go date layout</a></td>
-</tr>
-<tr>
-<td><code>{{ TrackLink "https://link.com" }}</code></td>
-<td>Takes a URL and generates a tracking URL over it. For use in campaign bodies and templates.</td>
-</tr>
-<tr>
-<td><code>https://link.com@TrackLink</code></td>
-<td>Shorthand for <code>TrackLink</code>. Eg: <code>&lt;a href="https://link.com@TrackLink"&gt;Link&lt;/a&gt;</code></td>
-</tr>
-<tr>
-<td><code>{{ TrackView }}</code></td>
-<td>Inserts a single tracking pixel. Should only be used once, ideally in the template footer.</td>
-</tr>
-<tr>
-<td><code>{{ IsPreview }}</code></td>
-<td>Returns <code>true</code> when previewing a campaign or template in the editor, and <code>false</code> otherwise.</td>
-</tr>
-<tr>
-<td><code>{{ UnsubscribeURL }}</code></td>
-<td>Unsubscription and Manage preferences URL. Ideal for use in the template footer.</td>
-</tr>
-<tr>
-<td><code>{{ ManageURL }}</code></td>
-<td>URL to request a link to manage preferences and data, which is e-mailed to the subscriber and expires in an hour.</td>
-</tr>
-<tr>
-<td><code>{{ MessageURL }}</code></td>
-<td>URL to view the hosted version of an e-mail message.</td>
-</tr>
-<tr>
-<td><code>{{ OptinURL }}</code></td>
-<td>URL to the double opt-in confirmation page. With signed links enabled, tied to the campaign's target lists; empty without target lists.</td>
-</tr>
-<tr>
-<td><code>{{ Safe "&lt;!-- comment --&gt;" }}</code></td>
-<td>Add any HTML code as it is.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="sprig-functions">Sprig functions<a class="headerlink" href="#sprig-functions" title="Permanent link">&para;</a></h3>
-<p>listmonk integrates the Sprig library that offers 100+ utility functions for working with strings, numbers, dates etc. that can be used in templating. Refer to the <a href="https://masterminds.github.io/sprig/">Sprig documentation</a> for the full list of functions.</p>
-<h3 id="example-template">Example template<a class="headerlink" href="#example-template" title="Permanent link">&para;</a></h3>
-<p>The expression <code>{{ template "content" . }}</code> should appear exactly once in every template denoting the spot where an e-mail's content is inserted. Here's a sample HTML e-mail that has a fixed header and footer that inserts the content in the middle.</p>
-<div class="highlight"><pre><span></span><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
-<span class="p">&lt;</span><span class="nt">html</span><span class="p">&gt;</span>
-  <span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
-    <span class="p">&lt;</span><span class="nt">style</span><span class="p">&gt;</span>
-<span class="w">      </span><span class="nt">body</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#eee</span><span class="p">;</span>
-<span class="w">        </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
-<span class="w">        </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="kt">px</span><span class="p">;</span>
-<span class="w">        </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#111</span><span class="p">;</span>
-<span class="w">      </span><span class="p">}</span>
-<span class="w">      </span><span class="nt">header</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="k">border-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#ddd</span><span class="p">;</span>
-<span class="w">        </span><span class="k">padding-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="kt">px</span><span class="p">;</span>
-<span class="w">        </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="kt">px</span><span class="p">;</span>
-<span class="w">      </span><span class="p">}</span>
-<span class="w">      </span><span class="p">.</span><span class="nc">container</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fff</span><span class="p">;</span>
-<span class="w">        </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">450</span><span class="kt">px</span><span class="p">;</span>
-<span class="w">        </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
-<span class="w">        </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="kt">px</span><span class="p">;</span>
-<span class="w">      </span><span class="p">}</span>
-<span class="w">    </span><span class="p">&lt;/</span><span class="nt">style</span><span class="p">&gt;</span>
-  <span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
-  <span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
-    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">class</span><span class="o">=</span><span class="s">"container"</span><span class="p">&gt;</span>
-      <span class="p">&lt;</span><span class="nt">header</span><span class="p">&gt;</span>
-        <span class="cm">&lt;!-- This will appear in the header of all e-mails.</span>
-<span class="cm">             The subscriber's name will be automatically inserted here. //--&gt;</span>
-        Hi {{ .Subscriber.FirstName }}!
-      <span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
-
-      <span class="cm">&lt;!-- This is where the e-mail body will be inserted //--&gt;</span>
-      <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"content"</span><span class="p">&gt;</span>
-        {{ template "content" . }}
-      <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
-
-      <span class="p">&lt;</span><span class="nt">footer</span><span class="p">&gt;</span>
-        Copyright 2019. All rights Reserved.
-      <span class="p">&lt;/</span><span class="nt">footer</span><span class="p">&gt;</span>
-
-      <span class="cm">&lt;!-- The tracking pixel will be inserted here //--&gt;</span>
-      {{ TrackView }}
-    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
-  <span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
-<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
-</code></pre></div>
-<div class="admonition info">
-<p class="admonition-title">Info</p>
-<p>For use with plaintext campaigns, create a template with no HTML content and just the placeholder <code>{{ template "content" . }}</code></p>
+<h3 id="subscriber-fields"><a class="unstyled" href="#subscriber-fields">Subscriber fields</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Expression</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>{{ .Subscriber.UUID }}</code></td><td>The randomly generated unique ID of the subscriber</td></tr>
+<tr><td><code>{{ .Subscriber.Email }}</code></td><td>E-mail ID of the subscriber</td></tr>
+<tr><td><code>{{ .Subscriber.Name }}</code></td><td>Name of the subscriber</td></tr>
+<tr><td><code>{{ .Subscriber.FirstName }}</code></td><td>First name of the subscriber (automatically extracted from the name)</td></tr>
+<tr><td><code>{{ .Subscriber.LastName }}</code></td><td>Last name of the subscriber (automatically extracted from the name)</td></tr>
+<tr><td><code>{{ .Subscriber.Status }}</code></td><td>Status of the subscriber (enabled, disabled, blocklisted)</td></tr>
+<tr><td><code>{{ .Subscriber.Attribs }}</code></td><td>Map of arbitrary attributes. Fields can be accessed with <code>.</code>, eg: <code>.Subscriber.Attribs.city</code></td></tr>
+<tr><td><code>{{ .Subscriber.CreatedAt }}</code></td><td>Timestamp when the subscriber was first added</td></tr>
+<tr><td><code>{{ .Subscriber.UpdatedAt }}</code></td><td>Timestamp when the subscriber was modified</td></tr>
+</tbody></table></div>
+<h3 id="campaigns"><a class="unstyled" href="#campaigns">Campaign fields</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Expression</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>{{ .Campaign.UUID }}</code></td><td>The randomly generated unique ID of the campaign</td></tr>
+<tr><td><code>{{ .Campaign.Name }}</code></td><td>Internal name of the campaign</td></tr>
+<tr><td><code>{{ .Campaign.Subject }}</code></td><td>E-mail subject of the campaign</td></tr>
+<tr><td><code>{{ .Campaign.FromEmail }}</code></td><td>The e-mail address from which the campaign is being sent</td></tr>
+</tbody></table></div>
+<h3 id="functions"><a class="unstyled" href="#functions">Functions</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>{{ Date "2006-01-02" }}</code></td><td>Prints the current datetime for the given format expressed as a <a rel="external" href="https://yourbasic.org/golang/format-parse-string-time-date-example/">Go date layout</a></td></tr>
+<tr><td><code>{{ TrackLink "https://link.com" }}</code></td><td>Takes a URL and generates a tracking URL over it. For use in campaign bodies and templates.</td></tr>
+<tr><td><code>https://link.com@TrackLink</code></td><td>Shorthand for <code>TrackLink</code>. Eg: <code>&lt;a href="https://link.com@TrackLink"&gt;Link&lt;/a&gt;</code></td></tr>
+<tr><td><code>{{ TrackView }}</code></td><td>Inserts a single tracking pixel. Should only be used once, ideally in the template footer.</td></tr>
+<tr><td><code>{{ IsPreview }}</code></td><td>Returns <code>true</code> when previewing a campaign or template in the editor, and <code>false</code> otherwise.</td></tr>
+<tr><td><code>{{ UnsubscribeURL }}</code></td><td>Unsubscription and Manage preferences URL. Ideal for use in the template footer.</td></tr>
+<tr><td><code>{{ ManageURL }}</code></td><td>URL to request a link to manage preferences and data, which is e-mailed to the subscriber and expires in an hour.</td></tr>
+<tr><td><code>{{ MessageURL }}</code></td><td>URL to view the hosted version of an e-mail message.</td></tr>
+<tr><td><code>{{ OptinURL }}</code></td><td>URL to the double opt-in confirmation page. With signed links enabled, tied to the campaign's target lists; empty without target lists.</td></tr>
+<tr><td><code>{{ Safe "&lt;!-- comment --&gt;" }}</code></td><td>Add any HTML code as it is.</td></tr>
+</tbody></table></div>
+<h3 id="sprig-functions"><a class="unstyled" href="#sprig-functions">Sprig functions</a></h3>
+<p>listmonk integrates the Sprig library that offers 100+ utility functions for working with strings, numbers, dates etc. that can be used in templating. Refer to the <a rel="external" href="https://masterminds.github.io/sprig/">Sprig documentation</a> for the full list of functions.</p>
+<div role="alert" data-variant="warning" class="flex-col gap-1 mb-4">
+  <strong>Limit template editing to trusted users</strong>
+<p>Sprig template functions are powerful and Turing-complete, allowing programming of complex behaviour in templates. This means that it is also possible to program undesired behaviour, such as overloading memory on the host by concatenating large strings in a loop. Ensure that templating (campaigns, templates) permissions are given only to trusted users.</p>
 </div>
-<h3 id="example-campaign-body">Example campaign body<a class="headerlink" href="#example-campaign-body" title="Permanent link">&para;</a></h3>
-<p>Campaign bodies can be composed using the built-in WYSIWYG editor or as raw HTML documents. Assuming that the subscriber has a set of <a href="../querying-and-segmentation/#sample-attributes">attributes defined</a>, this example shows how to render those values in a campaign.</p>
-<div class="highlight"><pre><span></span><code>Hey, did you notice how the template showed your first name?
-Your last name is {{.Subscriber.LastName }}.
-
-You have done {{ .Subscriber.Attribs.projects }} projects.
-
-
-{{ if eq .Subscriber.Attribs.city "Bengaluru" }}
-  You live in Bangalore!
-{{ else }}
-  Where do you live?
-{{ end }}
-
-
-Here is a link for you to click that will be tracked.
-&lt;a href="{{ TrackLink "https://google.com" }}"&gt;Google&lt;/a&gt;
-</code></pre></div>
+<hr />
+<h2 id="examples"><a class="unstyled" href="#examples">Examples</a></h2>
+<h3 id="example-template"><a class="unstyled" href="#example-template">Example template</a></h3>
+<p>Here's a sample HTML e-mail that has a fixed header and footer that inserts the content in the middle.</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="html"><span class="giallo-l"><span>&lt;!</span><span style="color: #85E89D;">DOCTYPE</span><span style="color: #B392F0;"> html</span><span>&gt;</span></span>
+<span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">html</span><span>&gt;</span></span>
+<span class="giallo-l"><span>  &lt;</span><span style="color: #85E89D;">head</span><span>&gt;</span></span>
+<span class="giallo-l"><span>    &lt;</span><span style="color: #85E89D;">style</span><span>&gt;</span></span>
+<span class="giallo-l"><span style="color: #85E89D;">      body</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        background</span><span>:</span><span style="color: #79B8FF;"> #eee</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        font-family</span><span>:</span><span style="color: #79B8FF;"> Arial</span><span>,</span><span style="color: #79B8FF;"> sans-serif</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        font-size</span><span>:</span><span style="color: #79B8FF;"> 6</span><span style="color: #F97583;">px</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        color</span><span>:</span><span style="color: #79B8FF;"> #111</span><span>;</span></span>
+<span class="giallo-l"><span>      }</span></span>
+<span class="giallo-l"><span style="color: #85E89D;">      header</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        border-bottom</span><span>:</span><span style="color: #79B8FF;"> 1</span><span style="color: #F97583;">px</span><span style="color: #79B8FF;"> solid #ddd</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        padding-bottom</span><span>:</span><span style="color: #79B8FF;"> 30</span><span style="color: #F97583;">px</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        margin-bottom</span><span>:</span><span style="color: #79B8FF;"> 30</span><span style="color: #F97583;">px</span><span>;</span></span>
+<span class="giallo-l"><span>      }</span></span>
+<span class="giallo-l"><span style="color: #B392F0;">      .container</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        background</span><span>:</span><span style="color: #79B8FF;"> #fff</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        width</span><span>:</span><span style="color: #79B8FF;"> 450</span><span style="color: #F97583;">px</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        margin</span><span>:</span><span style="color: #79B8FF;"> 0 auto</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">        padding</span><span>:</span><span style="color: #79B8FF;"> 30</span><span style="color: #F97583;">px</span><span>;</span></span>
+<span class="giallo-l"><span>      }</span></span>
+<span class="giallo-l"><span>    &lt;/</span><span style="color: #85E89D;">style</span><span>&gt;</span></span>
+<span class="giallo-l"><span>  &lt;/</span><span style="color: #85E89D;">head</span><span>&gt;</span></span>
+<span class="giallo-l"><span>  &lt;</span><span style="color: #85E89D;">body</span><span>&gt;</span></span>
+<span class="giallo-l"><span>    &lt;</span><span style="color: #85E89D;">section</span><span style="color: #B392F0;"> class</span><span>=</span><span style="color: #9ECBFF;">&quot;container&quot;</span><span>&gt;</span></span>
+<span class="giallo-l"><span>      &lt;</span><span style="color: #85E89D;">header</span><span>&gt;</span></span>
+<span class="giallo-l"><span style="color: #6A737D;">        &lt;!-- This will appear in the header of all e-mails.</span></span>
+<span class="giallo-l"><span style="color: #6A737D;">             The subscriber&#39;s name will be automatically inserted here. //--&gt;</span></span>
+<span class="giallo-l"><span>        Hi {{ .Subscriber.FirstName }}!</span></span>
+<span class="giallo-l"><span>      &lt;/</span><span style="color: #85E89D;">header</span><span>&gt;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #6A737D;">      &lt;!-- This is where the e-mail body will be inserted //--&gt;</span></span>
+<span class="giallo-l"><span>      &lt;</span><span style="color: #85E89D;">div</span><span style="color: #B392F0;"> class</span><span>=</span><span style="color: #9ECBFF;">&quot;content&quot;</span><span>&gt;</span></span>
+<span class="giallo-l"><span>        {{ template &quot;content&quot; . }}</span></span>
+<span class="giallo-l"><span>      &lt;/</span><span style="color: #85E89D;">div</span><span>&gt;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>      &lt;</span><span style="color: #85E89D;">footer</span><span>&gt;</span></span>
+<span class="giallo-l"><span>        Copyright 2019. All rights Reserved.</span></span>
+<span class="giallo-l"><span>      &lt;/</span><span style="color: #85E89D;">footer</span><span>&gt;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #6A737D;">      &lt;!-- The tracking pixel will be inserted here //--&gt;</span></span>
+<span class="giallo-l"><span>      {{ TrackView }}</span></span>
+<span class="giallo-l"><span>    &lt;/</span><span style="color: #85E89D;">section</span><span>&gt;</span></span>
+<span class="giallo-l"><span>  &lt;/</span><span style="color: #85E89D;">body</span><span>&gt;</span></span>
+<span class="giallo-l"><span>&lt;/</span><span style="color: #85E89D;">html</span><span>&gt;</span></span></code></pre><h3 id="example-campaign-body"><a class="unstyled" href="#example-campaign-body">Example campaign body</a></h3>
+<p>Campaign bodies can be composed using the built-in WYSIWYG editor or as raw HTML documents. Assuming that the subscriber has a set of <a href="https://listmonk.app/docs/querying-and-segmentation/#sample-attributes">attributes defined</a>, this example shows how to render those values in a campaign.</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="html"><span class="giallo-l"><span>Hey, did you notice how the template showed your first name?</span></span>
+<span class="giallo-l"><span>Your last name is {{ .Subscriber.LastName }}.</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>You have done {{ .Subscriber.Attribs.projects }} projects.</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>{{ if eq .Subscriber.Attribs.city &quot;Bengaluru&quot; }}</span></span>
+<span class="giallo-l"><span>  You live in Bangalore!</span></span>
+<span class="giallo-l"><span>{{ else }}</span></span>
+<span class="giallo-l"><span>  Where do you live?</span></span>
+<span class="giallo-l"><span>{{ end }}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>Here is a link for you to click that will be tracked.</span></span>
+<span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">a</span><span style="color: #B392F0;"> href</span><span>=</span><span style="color: #9ECBFF;">&quot;{{ TrackLink &quot;</span><span style="color: #B392F0;">https:</span><span style="color: #FDAEB7;font-style: italic;">//google.com&quot;</span><span style="color: #B392F0;"> }}</span><span style="color: #FDAEB7;font-style: italic;">&quot;</span><span>&gt;Google&lt;/</span><span style="color: #85E89D;">a</span><span>&gt;</span></span>
+<span class="giallo-l"></span></code></pre>
 <p>The above example uses an <code>if</code> condition to show one of two messages depending on the value of a subscriber attribute. Many such dynamic expressions are possible with Go templating expressions.</p>
-<h2 id="system-templates">System templates<a class="headerlink" href="#system-templates" title="Permanent link">&para;</a></h2>
-<p>System templates are used for rendering public user-facing pages such as the subscription management page, and in automatically generated system e-mails such as the opt-in confirmation e-mail. These are bundled into listmonk but can be customized by copying the <a href="https://github.com/knadh/listmonk/tree/master/static">static directory</a> locally, and passing its path to listmonk with the <code>./listmonk --static-dir=your/custom/path</code> flag.</p>
-<p>You can fetch the static files with:<br>
-<code>mkdir -p /home/ubuntu/listmonk/static ; wget -O - https://github.com/knadh/listmonk/archive/master.tar.gz | tar xz -C /home/ubuntu/listmonk/static --strip=2 "listmonk-master/static"</code></p>
-<p><a href="https://yasoob.me/posts/setting-up-listmonk-opensource-newsletter-mailing/#custom-static-files">Docker example</a>, <a href="https://github.com/knadh/listmonk/blob/master/listmonk-simple.service">binary example</a>.</p>
-<h3 id="public-pages">Public pages<a class="headerlink" href="#public-pages" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>/static/public/</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>index.html</code></td>
-<td>Base template with the header and footer that all pages use.</td>
-</tr>
-<tr>
-<td><code>home.html</code></td>
-<td>Landing page on the root domain with the login button.</td>
-</tr>
-<tr>
-<td><code>message.html</code></td>
-<td>Generic success / failure message page.</td>
-</tr>
-<tr>
-<td><code>optin.html</code></td>
-<td>Opt-in confirmation page.</td>
-</tr>
-<tr>
-<td><code>subscription.html</code></td>
-<td>Subscription management page with options for data export and wipe.</td>
-</tr>
-<tr>
-<td><code>subscription-form.html</code></td>
-<td>List selection and subscription form page.</td>
-</tr>
-</tbody>
-</table>
-<p>To edit the appearance of the public pages using CSS and Javascript, head to Settings &gt; Appearance &gt; Public:</p>
-<p><img alt="image" src="https://user-images.githubusercontent.com/55474996/153739792-93074af6-d1dd-40aa-8cde-c02ea4bbb67b.png" /></p>
-<h3 id="system-e-mails">System e-mails<a class="headerlink" href="#system-e-mails" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>/static/email-templates/</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>base.html</code></td>
-<td>Base template with the header and footer that all system generated e-mails use.</td>
-</tr>
-<tr>
-<td><code>campaign-status.html</code></td>
-<td>E-mail notification that is sent to admins on campaign start, completion etc.</td>
-</tr>
-<tr>
-<td><code>import-status.html</code></td>
-<td>E-mail notification that is sent to admins on finish of an import job.</td>
-</tr>
-<tr>
-<td><code>subscriber-data.html</code></td>
-<td>E-mail that is sent to subscribers when they request a full dump of their private data.</td>
-</tr>
-<tr>
-<td><code>subscriber-optin.html</code></td>
-<td>Automatic opt-in confirmation e-mail that is sent to an unconfirmed subscriber when they are added.</td>
-</tr>
-<tr>
-<td><code>subscriber-optin-campaign.html</code></td>
-<td>E-mail content that's inserted into a campaign body when starting an opt-in campaign from the lists page.</td>
-</tr>
-<tr>
-<td><code>default.tpl</code></td>
-<td>Default campaign template that is created in Campaigns -&gt; Templates when listmonk is first installed. This is not used after that.</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition info">
-<p class="admonition-title">Info</p>
-<p>To turn system e-mail templates to plaintext, remove <code>&lt;!doctype html&gt;</code> from base.html and remove all HTML tags from the templates while retaining the Go templating code.</p>
+<hr />
+<h2 id="system-templates"><a class="unstyled" href="#system-templates">System templates</a></h2>
+<p>System templates are used for rendering public user-facing pages such as the subscription management page, and in automatically generated system e-mails such as the opt-in confirmation e-mail. These are bundled into listmonk but can be customized by copying the <a rel="external" href="https://github.com/knadh/listmonk/tree/master/static">static directory</a> locally, and passing its path to listmonk with the <code>./listmonk --static-dir=your/custom/path</code> flag.</p>
+<p>You can fetch the static files with:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">mkdir</span><span style="color: #79B8FF;"> -p</span><span style="color: #9ECBFF;"> /home/ubuntu/listmonk/static</span></span>
+<span class="giallo-l"><span style="color: #B392F0;">wget</span><span style="color: #79B8FF;"> -O</span><span style="color: #9ECBFF;"> - https://github.com/knadh/listmonk/archive/master.tar.gz</span><span style="color: #F97583;"> |</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #B392F0;">  tar</span><span style="color: #9ECBFF;"> xz</span><span style="color: #79B8FF;"> -C</span><span style="color: #9ECBFF;"> /home/ubuntu/listmonk/static</span><span style="color: #79B8FF;"> --strip=2</span><span style="color: #9ECBFF;"> &quot;listmonk-master/static&quot;</span></span></code></pre>
+<p><a rel="external" href="https://yasoob.me/posts/setting-up-listmonk-opensource-newsletter-mailing/#custom-static-files">Docker example</a>, <a rel="external" href="https://github.com/knadh/listmonk/blob/master/listmonk-simple.service">binary example</a>.</p>
+<h3 id="public-pages"><a class="unstyled" href="#public-pages">Public pages</a></h3>
+<div class="table mb-6"><table><thead><tr><th>File in <code>static/public/templates/</code></th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>index.html</code></td><td>Base template with the header and footer that all pages use.</td></tr>
+<tr><td><code>home.html</code></td><td>Landing page on the root domain with the login button.</td></tr>
+<tr><td><code>message.html</code></td><td>Generic success / failure message page.</td></tr>
+<tr><td><code>optin.html</code></td><td>Opt-in confirmation page.</td></tr>
+<tr><td><code>subscription.html</code></td><td>Subscription management page with options for data export and wipe.</td></tr>
+<tr><td><code>subscription-form.html</code></td><td>List selection and subscription form page.</td></tr>
+</tbody></table></div>
+<p>To edit the appearance of the public pages using CSS and JavaScript, head to <strong>Settings → Appearance → Public</strong>:</p>
+<p><img src="https://user-images.githubusercontent.com/55474996/153739792-93074af6-d1dd-40aa-8cde-c02ea4bbb67b.png" alt="Custom CSS and JavaScript settings for public pages" /></p>
+<h3 id="system-e-mails"><a class="unstyled" href="#system-e-mails">System e-mails</a></h3>
+<div class="table mb-6"><table><thead><tr><th>File in <code>static/email-templates/</code></th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>base.html</code></td><td>Base template with the header and footer that all system generated e-mails use.</td></tr>
+<tr><td><code>campaign-status.html</code></td><td>E-mail notification that is sent to admins on campaign start, completion etc.</td></tr>
+<tr><td><code>import-status.html</code></td><td>E-mail notification that is sent to admins on finish of an import job.</td></tr>
+<tr><td><code>subscriber-data.html</code></td><td>E-mail that is sent to subscribers when they request a full dump of their private data.</td></tr>
+<tr><td><code>subscriber-optin.html</code></td><td>Automatic opt-in confirmation e-mail that is sent to an unconfirmed subscriber when they are added.</td></tr>
+<tr><td><code>subscriber-optin-campaign.html</code></td><td>E-mail content that's inserted into a campaign body when starting an opt-in campaign from the lists page.</td></tr>
+<tr><td><code>default.tpl</code></td><td>Default campaign template that is created in <strong>Campaigns → Templates</strong> when listmonk is first installed. This is not used after that.</td></tr>
+</tbody></table></div>
+<div role="alert" class="flex-col gap-1 mb-4">
+  <strong>Note</strong>
+<p>To turn system e-mail templates to plaintext, remove <code>&lt;!doctype html&gt;</code> from <code>base.html</code> and remove all HTML tags from the templates while retaining the Go templating code.</p>
 </div>
 
-
-
-
-
-
-
-
-
-
-
-
-                
-              </article>
-            </div>
-          
-          
-<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
-        </div>
+      <hr>
+      <nav class="hstack justify-between" aria-label="Adjacent pages">
         
-      </main>
+        <a rel="prev" href="/docs/concepts/">← Concepts</a>
+        
+        
+        <a rel="next" href="/docs/querying-and-segmentation/">Querying and segmenting subscribers →</a>
+      </nav>
+      <footer class="mt-8 mb-8"><small class="text-light">CC BY-SA 4.0</small></footer>
+    </article>
+    
+    <nav class="toc vstack gap-2 text-light" aria-label="On this page">
+      <strong>On this page</strong>
       
-        <footer class="md-footer">
-  
-  <div class="md-footer-meta md-typeset">
-    <div class="md-footer-meta__inner md-grid">
-      <div class="md-copyright">
-  
-    <div class="md-copyright__highlight">
-      CC BY-SA 4.0
-    </div>
-  
-  
-    Made with
-    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
-      Material for MkDocs
-    </a>
-  
-</div>
+      <a class="unstyled" href="#campaign-templates">Campaign templates</a>
       
-    </div>
+        
+      
+      
+      <a class="unstyled" href="#transactional-templates">Transactional templates</a>
+      
+        
+      
+      
+      <a class="unstyled" href="#template-expressions">Template expressions</a>
+      
+        
+        <a href="#subscriber-fields" class="unstyled sub">Subscriber fields</a>
+        
+        <a href="#campaigns" class="unstyled sub">Campaign fields</a>
+        
+        <a href="#functions" class="unstyled sub">Functions</a>
+        
+        <a href="#sprig-functions" class="unstyled sub">Sprig functions</a>
+        
+      
+      
+      <a class="unstyled" href="#examples">Examples</a>
+      
+        
+        <a href="#example-template" class="unstyled sub">Example template</a>
+        
+        <a href="#example-campaign-body" class="unstyled sub">Example campaign body</a>
+        
+      
+      
+      <a class="unstyled" href="#system-templates">System templates</a>
+      
+        
+        <a href="#public-pages" class="unstyled sub">Public pages</a>
+        
+        <a href="#system-e-mails" class="unstyled sub">System e-mails</a>
+        
+      
+      
+    </nav>
+    
   </div>
-</footer>
-      
-    </div>
-    <div class="md-dialog" data-md-component="dialog">
-      <div class="md-dialog__inner md-typeset"></div>
-    </div>
-    
-    
-    
-      
-      
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.indexes", "navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
-    
-    
-      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-    
-  </body>
+</main>
+
+</body>
 </html>

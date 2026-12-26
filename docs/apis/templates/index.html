@@ -1,2393 +1,428 @@
-
-<!doctype html>
-<html lang="en" class="no-js">
-  <head>
-    
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width,initial-scale=1">
-      
-      
-      
-      
-        <link rel="prev" href="../media/">
-      
-      
-        <link rel="next" href="../transactional/">
-      
-      
-        
-      
-      
-      <link rel="icon" href="../../images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
-    
-    
-      
-        <title>Templates - listmonk / Documentation</title>
-      
-    
-    
-      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
-      
-        
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
-      
-      
-
-
-    
-    
-      
-    
-    
-      
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"Roboto Mono"}</style>
-      
-    
-    
-      <link rel="stylesheet" href="../../static/style.css">
-    
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
-    
-      
-
-    
-    
-  </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   
   
-    
-    
-    
-    
-    
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
   
-    
-    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
-    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
-    <label class="md-overlay" for="__drawer"></label>
-    <div data-md-component="skip">
-      
-        
-        <a href="#api-templates" class="md-skip">
-          Skip to content
-        </a>
-      
-    </div>
-    <div data-md-component="announce">
-      
-    </div>
-    
-    
-      
-
+  <title>Templates - listmonk docs</title>
+  <meta name="description" content="Send e-mail campaigns and transactional e-mails. High performance and features packed into one app.">
+  <link rel="canonical" href="https://listmonk.app/docs/apis/templates/">
+  <meta property="og:title" content="Templates - listmonk docs">
+  <meta property="og:image" content="https://listmonk.app/static/images/thumbnail.webp">
+  <link rel="icon" href="/static/images/favicon.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@knadh/oat/oat.min.css">
+  <link rel="stylesheet" href="/static/style.css">
   
+  <script>
+    // Apply the saved theme before the page renders.
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.style.colorScheme = theme;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/static/docs.css">
+  <script defer src="https://unpkg.com/@knadh/oat/oat.min.js"></script>
+  <script defer src="/search_index.en.js"></script>
+  <script defer src="/static/docs.js"></script>
 
-<header class="md-header md-header--shadow" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../.." title="listmonk / Documentation" class="md-header__button md-logo" aria-label="listmonk / Documentation" data-md-component="logo">
-      
-  <img src="../../images/favicon.png" alt="logo">
+</head>
 
-    </a>
-    <label class="md-header__button md-icon" for="__drawer">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
-    </label>
-    <div class="md-header__title" data-md-component="header-title">
-      <div class="md-header__ellipsis">
-        <div class="md-header__topic">
-          <span class="md-ellipsis">
-            listmonk / Documentation
-          </span>
-        </div>
-        <div class="md-header__topic" data-md-component="header-topic">
-          <span class="md-ellipsis">
-            
-              Templates
-            
-          </span>
-        </div>
-      </div>
-    </div>
-    
-      
-    
-    
-    
-    
-      
-      
-        <label class="md-header__button md-icon" for="__search">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        </label>
-        <div class="md-search" data-md-component="search" role="dialog">
-  <label class="md-search__overlay" for="__search"></label>
-  <div class="md-search__inner" role="search">
-    <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
-      <label class="md-search__icon md-icon" for="__search">
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
-      </label>
-      <nav class="md-search__options" aria-label="Search">
-        
-        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </button>
-      </nav>
-      
-    </form>
-    <div class="md-search__output">
-      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
-        <div class="md-search-result" data-md-component="search-result">
-          <div class="md-search-result__meta">
-            Initializing search
-          </div>
-          <ol class="md-search-result__list" role="presentation"></ol>
-        </div>
-      </div>
-    </div>
+<body data-sidebar-layout>
+
+
+<nav data-topnav>
+  <button class="outline" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
+  <a href="/docs/" class="logo" aria-label="listmonk docs"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="163.03" height="30.38" viewBox="0 0 43.135 8.038" xmlns:v="https://vecta.io/nano"><circle cx="4.019" cy="4.019" r="3.149" fill="none" stroke="#0055d4" stroke-width="1.74"/><path fill="currentColor" d="M11.457 7.303q-.566 0-.879-.322-.313-.331-.313-.932V.712L11.5.572v5.442q0 .305.253.305.139 0 .244-.052l.253.879q-.357.157-.792.157zm2.619-4.754v4.615H12.84V2.549zM13.449.172q.331 0 .54.209.218.2.218.514 0 .313-.218.522-.209.2-.54.2-.331 0-.54-.2-.209-.209-.209-.522 0-.313.209-.514.209-.209.54-.209zm3.319 2.238q.975 0 1.672.557l-.47.705q-.583-.366-1.149-.366-.305 0-.47.113-.165.113-.165.305 0 .139.07.235.078.096.279.183.209.087.618.209.731.2 1.088.54.357.331.357.914 0 .462-.27.801-.261.34-.714.522-.453.174-1.01.174-.583 0-1.062-.174-.479-.183-.819-.496l.61-.679q.583.453 1.237.453.348 0 .549-.131.209-.139.209-.374 0-.183-.078-.287-.078-.104-.287-.192-.209-.096-.653-.218-.697-.192-1.036-.54-.331-.357-.331-.879 0-.392.226-.705.226-.313.636-.488.418-.183.967-.183zm5.342 4.536q-.253.174-.575.261-.313.096-.627.096-.714-.009-1.08-.409-.366-.401-.366-1.176V3.42h-.688v-.871h.688v-1.01l1.237-.148v1.158h1.062l-.122.871h-.94v2.273q0 .331.113.479.113.148.348.148.235 0 .522-.157zm5.493-4.536q.549 0 .879.374.34.374.34 1.019v3.361h-1.237V4.012q0-.679-.453-.679-.244 0-.427.157-.183.157-.374.488v3.187h-1.237V4.012q0-.679-.453-.679-.244 0-.427.165-.183.157-.366.479v3.187h-1.237V2.549h1.071l.096.575q.261-.348.583-.531.331-.183.758-.183.392 0 .679.2.287.192.418.549.287-.374.618-.557.34-.192.766-.192zm4.148 0q1.036 0 1.62.653.583.644.583 1.794 0 .731-.27 1.289-.261.549-.766.853-.496.305-1.176.305-1.036 0-1.628-.644-.583-.653-.583-1.803 0-.731.261-1.28.27-.557.766-.862.505-.305 1.193-.305zm0 .923q-.47 0-.705.374-.226.366-.226 1.149 0 .784.226 1.158.235.366.697.366.462 0 .688-.366.235-.374.235-1.158 0-.784-.226-1.149-.226-.374-.688-.374zm5.271-.923q.61 0 .949.374.34.366.34 1.019v3.361h-1.237V4.012q0-.374-.131-.522-.122-.157-.374-.157-.261 0-.479.165-.209.157-.409.479v3.187h-1.237V2.549h1.071l.096.583q.287-.357.627-.54.348-.183.784-.183zM40.2.572v6.592h-1.237V.712zm2.804 1.977l-1.472 2.029 1.602 2.586h-1.402l-1.489-2.525 1.48-2.09z"/></svg></a>
+  <div class="hstack gap-6">
+    <a href="/">Home</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/knadh/listmonk">GitHub&nbsp;↗</a>
   </div>
-</div>
+</nav>
+<aside data-sidebar>
+  <header>
+    <input type="search" placeholder="Search docs" aria-label="Search docs">
+    <div class="theme-switch hstack gap-1 mt-2" role="group" aria-label="Theme">
+      <button class="ghost small" value="" title="System" aria-label="System">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+      </button>
+      <button class="ghost small" value="light" title="Light" aria-label="Light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="ghost small" value="dark" title="Dark" aria-label="Dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav aria-label="Documentation">
+    <ul>
+      <li><a href="/docs/">Introduction</a></li>
       
-    
-    
+      <li class="mt-6"><strong>Getting Started</strong></li>
+      <li><a href="/docs/installation/">Installation</a></li>
+      
+      
+      
+      <li><a href="/docs/configuration/">Configuration</a></li>
+      
+      
+      
+      <li><a href="/docs/upgrade/">Upgrade</a></li>
+      
+      
+      
+      <li><a href="/docs/hosting/">3rd party hosting</a></li>
+      
+      
+      
+      <li><a href="/docs/tutorials/">Tutorials</a></li>
+      
+      
+      <li class="mt-6"><strong>Using listmonk</strong></li>
+      <li><a href="/docs/concepts/">Concepts</a></li>
+      
+      
+      
+      <li><a href="/docs/templating/">Templating</a></li>
+      
+      
+      
+      <li><a href="/docs/querying-and-segmentation/">Querying and segmenting subscribers</a></li>
+      
+      
+      
+      <li><a href="/docs/bounces/">Bounce processing</a></li>
+      
+      
+      
+      <li><a href="/docs/messengers/">Messengers</a></li>
+      
+      
+      
+      <li><a href="/docs/archives/">Archives</a></li>
+      
+      
+      
+      <li><a href="/docs/i18n/">Internationalization</a></li>
+      
+      
+      
+      <li><a href="/docs/external-integration/">Integrating with external systems</a></li>
+      
+      
+      
+      <li><a href="/docs/roles-and-permissions/">User roles and permissions</a></li>
+      
+      
+      
+      <li><a href="/docs/oidc/">OIDC SSO</a></li>
+      
+      
+      <li class="mt-6"><strong>API</strong></li>
+      <li><a href="/docs/apis/apis/">API overview</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/sdks/">SDKs and libs</a></li>
+      
+      <li><a href="/docs/swagger/">Swagger (OpenAPI)</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/subscribers/">Subscribers</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/lists/">Lists</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/import/">Import</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/campaigns/">Campaigns</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/media/">Media</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/templates/" aria-current="page">Templates</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/transactional/">Transactional</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/bounces/">Bounces</a></li>
+      
+      
+      
+      <li><a href="/docs/apis/mcp/">MCP</a></li>
+      
+      
+      <li class="mt-6"><strong>Maintenance</strong></li>
+      <li><a href="/docs/maintenance/performance/">Performance</a></li>
+      
+      
+      <li class="mt-6"><strong>Contributions</strong></li>
+      <li><a href="/docs/developer-setup/">Developer setup</a></li>
+      
+      
+      
+      <li><a href="/docs/security-reports/">Security reports</a></li>
+      
+      
+    </ul>
   </nav>
-  
-</header>
-    
-    <div class="md-container" data-md-component="container">
-      
-      
-        
-          
-        
-      
-      <main class="md-main" data-md-component="main">
-        <div class="md-main__inner md-grid">
-          
-            
-              
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-
-
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
-  <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="listmonk / Documentation" class="md-nav__button md-logo" aria-label="listmonk / Documentation" data-md-component="logo">
-      
-  <img src="../../images/favicon.png" alt="logo">
-
-    </a>
-    listmonk / Documentation
-  </label>
-  
-  <ul class="md-nav__list" data-md-scrollfix>
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../.." class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Introduction
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Getting Started
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Getting Started
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../installation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Installation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../configuration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Configuration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../upgrade/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Upgrade
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Using listmonk
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Using listmonk
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Concepts
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../templating/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../querying-and-segmentation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Querying and segmenting subscribers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../bounces/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounce processing
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../messengers/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Messengers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../archives/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Archives
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../i18n/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Internationalization
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../external-integration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Integrating with external systems
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../roles-and-permissions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    User roles and permissions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../oidc/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    OIDC SSO
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
-        
-          
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    API
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    API
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../apis/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Introduction
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../sdks/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    SDKs and libs
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../subscribers/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Subscribers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../lists/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Lists
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../import/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Import
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../campaigns/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Campaigns
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../media/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Media
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templates
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#get-apitemplates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        GET /api/templates
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="GET /api/templates">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-request" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#get-apitemplatestemplate_id" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        GET /api/templates/{template_id}
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="GET /api/templates/{template_id}">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#get-apitemplatestemplate_idpreview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        GET /api/templates/{template_id}/preview
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="GET /api/templates/{template_id}/preview">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-apitemplates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        POST /api/templates
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="POST /api/templates">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#put-apitemplatestemplate_id" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PUT /api/templates/{template_id}
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#put-apitemplatestemplate_iddefault" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PUT /api/templates/{template_id}/default
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="PUT /api/templates/{template_id}/default">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#delete-apitemplatestemplate_id" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DELETE /api/templates/{template_id}
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="DELETE /api/templates/{template_id}">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../transactional/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Transactional
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../bounces/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounces
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../mcp/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MCP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Maintenance
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Maintenance
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../maintenance/performance/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
-        
-          
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Contributions
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Contributions
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../developer-setup/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer setup
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../security-reports/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Security reports
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-  </ul>
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-            
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#get-apitemplates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        GET /api/templates
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="GET /api/templates">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-request" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#get-apitemplatestemplate_id" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        GET /api/templates/{template_id}
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="GET /api/templates/{template_id}">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#get-apitemplatestemplate_idpreview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        GET /api/templates/{template_id}/preview
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="GET /api/templates/{template_id}/preview">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-apitemplates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        POST /api/templates
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="POST /api/templates">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#put-apitemplatestemplate_id" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PUT /api/templates/{template_id}
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#put-apitemplatestemplate_iddefault" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PUT /api/templates/{template_id}/default
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="PUT /api/templates/{template_id}/default">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#delete-apitemplatestemplate_id" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DELETE /api/templates/{template_id}
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="DELETE /api/templates/{template_id}">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#parameters_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-request_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Request
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-response_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example Response
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-          
-          
-            <div class="md-content" data-md-component="content">
-              
-              <article class="md-content__inner md-typeset">
-                
-                  
-
-
-
-<h1 id="api-templates">API / Templates<a class="headerlink" href="#api-templates" title="Permanent link">&para;</a></h1>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Method</th>
-<th style="text-align: left;">Endpoint</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">GET</td>
-<td style="text-align: left;"><a href="#get-apitemplates">/api/templates</a></td>
-<td style="text-align: left;">Retrieve all templates</td>
-</tr>
-<tr>
-<td style="text-align: left;">GET</td>
-<td style="text-align: left;"><a href="#get-apitemplatestemplate_id">/api/templates/{template_id}</a></td>
-<td style="text-align: left;">Retrieve a template</td>
-</tr>
-<tr>
-<td style="text-align: left;">GET</td>
-<td style="text-align: left;"><a href="#get-apitemplatestemplate_idpreview">/api/templates/{template_id}/preview</a></td>
-<td style="text-align: left;">Retrieve template HTML preview</td>
-</tr>
-<tr>
-<td style="text-align: left;">POST</td>
-<td style="text-align: left;"><a href="#post-apitemplates">/api/templates</a></td>
-<td style="text-align: left;">Create a template</td>
-</tr>
-<tr>
-<td style="text-align: left;">POST</td>
-<td style="text-align: left;">/api/templates/preview</td>
-<td style="text-align: left;">Render and preview a template</td>
-</tr>
-<tr>
-<td style="text-align: left;">PUT</td>
-<td style="text-align: left;"><a href="#put-apitemplatestemplate_id">/api/templates/{template_id}</a></td>
-<td style="text-align: left;">Update a template</td>
-</tr>
-<tr>
-<td style="text-align: left;">PUT</td>
-<td style="text-align: left;"><a href="#put-apitemplatestemplate_iddefault">/api/templates/{template_id}/default</a></td>
-<td style="text-align: left;">Set default template</td>
-</tr>
-<tr>
-<td style="text-align: left;">DELETE</td>
-<td style="text-align: left;"><a href="#delete-apitemplatestemplate_id">/api/templates/{template_id}</a></td>
-<td style="text-align: left;">Delete a template</td>
-</tr>
-</tbody>
-</table>
+  <nav id="results" hidden aria-label="Search results" aria-live="polite"></nav>
+</aside>
+<main>
+  <div class="container flex">
+    <article>
+      <h1 id="api-templates"><a class="unstyled" href="#api-templates">API / Templates</a></h1>
+<p><a href="/docs/apis/templates/#post-apitemplates">Create a template</a> and <a href="/docs/apis/templates/#get-apitemplatestemplate_idpreview">preview its HTML</a>. See <a href="/docs/templating/">Templating</a> for the expressions available in campaign and transactional templates.</p>
+<div class="table mb-6"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead><tbody>
+<tr><td>GET</td><td><a href="https://listmonk.app/docs/apis/templates/#get-apitemplates">/api/templates</a></td><td>Retrieve all templates.</td></tr>
+<tr><td>POST</td><td><a href="https://listmonk.app/docs/apis/templates/#post-apitemplates">/api/templates</a></td><td>Create a template.</td></tr>
+<tr><td>GET</td><td><a href="https://listmonk.app/docs/apis/templates/#get-apitemplatestemplate_id">/api/templates/{template_id}</a></td><td>Retrieve a template.</td></tr>
+<tr><td>PUT</td><td><a href="https://listmonk.app/docs/apis/templates/#put-apitemplatestemplate_id">/api/templates/{template_id}</a></td><td>Update a template.</td></tr>
+<tr><td>DELETE</td><td><a href="https://listmonk.app/docs/apis/templates/#delete-apitemplatestemplate_id">/api/templates/{template_id}</a></td><td>Delete a template.</td></tr>
+<tr><td>GET</td><td><a href="https://listmonk.app/docs/apis/templates/#get-apitemplatestemplate_idpreview">/api/templates/{template_id}/preview</a></td><td>Retrieve template HTML preview.</td></tr>
+<tr><td>POST</td><td><a href="https://listmonk.app/docs/apis/templates/#post-apitemplatespreview">/api/templates/preview</a></td><td>Preview a template before saving it.</td></tr>
+<tr><td>PUT</td><td><a href="https://listmonk.app/docs/apis/templates/#put-apitemplatestemplate_iddefault">/api/templates/{template_id}/default</a></td><td>Set default template.</td></tr>
+</tbody></table></div>
 <hr />
-<h4 id="get-apitemplates">GET /api/templates<a class="headerlink" href="#get-apitemplates" title="Permanent link">&para;</a></h4>
+<h2 id="get-apitemplates"><a class="unstyled" href="#get-apitemplates">GET /api/templates</a></h2>
 <p>Retrieve all templates.</p>
-<h5 id="example-request">Example Request<a class="headerlink" href="#example-request" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-u<span class="w"> </span><span class="s2">"api_user:token"</span><span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s1">'http://localhost:9000/api/templates'</span>
-</code></pre></div>
-<h5 id="example-response">Example Response<a class="headerlink" href="#example-response" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-14T17:36:41.288578+01:00"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-14T17:36:41.288578+01:00"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Default template"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{{ template \"content\" . }}"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"body_source"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"campaign"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"is_default"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
-<span class="p">}</span>
-</code></pre></div>
+<h3 id="parameters"><a class="unstyled" href="#parameters">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>query</code></td><td>string</td><td>No</td><td>Search by template name.</td></tr>
+<tr><td><code>order_by</code></td><td>string</td><td>No</td><td>Sort by <code>name</code>, <code>type</code>, <code>created_at</code>, or <code>updated_at</code>.</td></tr>
+<tr><td><code>order</code></td><td>string</td><td>No</td><td><code>asc</code> for ascending or <code>desc</code> for descending.</td></tr>
+<tr><td><code>no_body</code></td><td>boolean</td><td>No</td><td>Omit template bodies.</td></tr>
+</tbody></table></div>
+<h3 id="example-request"><a class="unstyled" href="#example-request">Example request</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39; &#39;http://localhost:9000/api/templates&#39;</span></span></code></pre><h3 id="example-response"><a class="unstyled" href="#example-response">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">  &quot;data&quot;</span><span>: [</span></span>
+<span class="giallo-l"><span>    {</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;id&quot;</span><span>:</span><span style="color: #79B8FF;"> 1</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;created_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;updated_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;name&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;Default template&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;body&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;{{ template </span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;">content</span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;"> . }}&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;body_source&quot;</span><span>:</span><span style="color: #79B8FF;"> null</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;type&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;campaign&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;is_default&quot;</span><span>:</span><span style="color: #79B8FF;"> true</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>  ]</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
 <hr />
-<h4 id="get-apitemplatestemplate_id">GET /api/templates/{template_id}<a class="headerlink" href="#get-apitemplatestemplate_id" title="Permanent link">&para;</a></h4>
+<h2 id="post-apitemplates"><a class="unstyled" href="#post-apitemplates">POST /api/templates</a></h2>
+<p>Create a template. For a campaign template, include <code>{{ template "content" . }}</code> where the campaign body should appear. For a transactional template, supply a subject.</p>
+<h3 id="parameters-1"><a class="unstyled" href="#parameters-1">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>name</code></td><td>string</td><td>Yes</td><td>Name of the template.</td></tr>
+<tr><td><code>type</code></td><td>string</td><td>Yes</td><td>Type of the template (<code>campaign</code>, <code>campaign_visual</code>, or <code>tx</code>).</td></tr>
+<tr><td><code>subject</code></td><td>string</td><td>For <code>tx</code></td><td>Subject line for the template (only for <code>tx</code>)</td></tr>
+<tr><td><code>body_source</code></td><td>string</td><td>No</td><td>If type is <code>campaign_visual</code>, the JSON source for the email-builder template.</td></tr>
+<tr><td><code>body</code></td><td>string</td><td>Yes</td><td>HTML body of the template.</td></tr>
+</tbody></table></div>
+<h3 id="example-request-1"><a class="unstyled" href="#example-request-1">Example request</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39; &#39;http://localhost:9000/api/templates&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    -H</span><span style="color: #9ECBFF;"> &#39;Content-Type: application/json&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    --data</span><span style="color: #9ECBFF;"> &#39;{</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">      &quot;name&quot;: &quot;New template&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">      &quot;type&quot;: &quot;campaign&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">      &quot;body&quot;: &quot;&lt;h1&gt;Newsletter&lt;/h1&gt;{{ template \&quot;content\&quot; . }}&quot;</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">    }&#39;</span></span></code></pre><h3 id="example-response-1"><a class="unstyled" href="#example-response-1">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">  &quot;data&quot;</span><span>: {</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;id&quot;</span><span>:</span><span style="color: #79B8FF;"> 2</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;created_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;updated_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;name&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;New template&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;body&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;&lt;h1&gt;Newsletter&lt;/h1&gt;{{ template </span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;">content</span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;"> . }}&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;body_source&quot;</span><span>:</span><span style="color: #79B8FF;"> null</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;type&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;campaign&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;is_default&quot;</span><span>:</span><span style="color: #79B8FF;"> false</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<hr />
+<h2 id="get-apitemplatestemplate_id"><a class="unstyled" href="#get-apitemplatestemplate_id">GET /api/templates/{template_id}</a></h2>
 <p>Retrieve a specific template.</p>
-<h5 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h5>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Name</th>
-<th style="text-align: left;">Type</th>
-<th style="text-align: left;">Required</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">template_id</td>
-<td style="text-align: left;">number</td>
-<td style="text-align: left;">Yes</td>
-<td style="text-align: left;">ID of the template to retrieve</td>
-</tr>
-</tbody>
-</table>
-<h5 id="example-request_1">Example Request<a class="headerlink" href="#example-request_1" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-u<span class="w"> </span><span class="s2">"api_user:token"</span><span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s1">'http://localhost:9000/api/templates/1'</span>
-</code></pre></div>
-<h5 id="example-response_1">Example Response<a class="headerlink" href="#example-response_1" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-14T17:36:41.288578+01:00"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-14T17:36:41.288578+01:00"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Default template"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{{ template \"content\" . }}"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"body_source"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"campaign"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"is_default"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
+<h3 id="parameters-2"><a class="unstyled" href="#parameters-2">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>template_id</code></td><td>number</td><td>Yes</td><td>ID of the template to retrieve.</td></tr>
+<tr><td><code>no_body</code></td><td>boolean</td><td>No</td><td>Omit the template body.</td></tr>
+</tbody></table></div>
+<h3 id="example-request-2"><a class="unstyled" href="#example-request-2">Example request</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39; &#39;http://localhost:9000/api/templates/1&#39;</span></span></code></pre><h3 id="example-response-2"><a class="unstyled" href="#example-response-2">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">  &quot;data&quot;</span><span>: {</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;id&quot;</span><span>:</span><span style="color: #79B8FF;"> 1</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;created_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;updated_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;name&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;Default template&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;body&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;{{ template </span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;">content</span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;"> . }}&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;body_source&quot;</span><span>:</span><span style="color: #79B8FF;"> null</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;type&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;campaign&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;is_default&quot;</span><span>:</span><span style="color: #79B8FF;"> true</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
 <hr />
-<h4 id="get-apitemplatestemplate_idpreview">GET /api/templates/{template_id}/preview<a class="headerlink" href="#get-apitemplatestemplate_idpreview" title="Permanent link">&para;</a></h4>
-<p>Retrieve the HTML preview of a template.</p>
-<h5 id="parameters_1">Parameters<a class="headerlink" href="#parameters_1" title="Permanent link">&para;</a></h5>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Name</th>
-<th style="text-align: left;">Type</th>
-<th style="text-align: left;">Required</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">template_id</td>
-<td style="text-align: left;">number</td>
-<td style="text-align: left;">Yes</td>
-<td style="text-align: left;">ID of the template to preview</td>
-</tr>
-</tbody>
-</table>
-<h5 id="example-request_2">Example Request<a class="headerlink" href="#example-request_2" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-u<span class="w"> </span><span class="s2">"api_user:token"</span><span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s1">'http://localhost:9000/api/templates/1/preview'</span>
-</code></pre></div>
-<h5 id="example-response_2">Example Response<a class="headerlink" href="#example-response_2" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Hi there<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis et elit ac elit sollicitudin condimentum non a magna.
-    Sed tempor mauris in facilisis vehicula. Aenean nisl urna, accumsan ac tincidunt vitae, interdum cursus massa.
-    Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam varius turpis et turpis lacinia placerat.
-    Aenean id ligula a orci lacinia blandit at eu felis. Phasellus vel lobortis lacus. Suspendisse leo elit, luctus sed
-    erat ut, venenatis fermentum ipsum. Donec bibendum neque quis.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
-
-<span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;</span>Sub heading<span class="p">&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Nam luctus dui non placerat mattis. Morbi non accumsan orci, vel interdum urna. Duis faucibus id nunc ut euismod.
-    Curabitur et eros id erat feugiat fringilla in eget neque. Aliquam accumsan cursus eros sed faucibus.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
-
-<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Here is a link to <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"https://listmonk.app"</span> <span class="na">target</span><span class="o">=</span><span class="s">"_blank"</span><span class="p">&gt;</span>listmonk<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
-</code></pre></div>
+<h2 id="put-apitemplatestemplate_id"><a class="unstyled" href="#put-apitemplatestemplate_id">PUT /api/templates/{template_id}</a></h2>
+<p>Update a template. Refer to parameters from <a href="/docs/apis/templates/#post-apitemplates">POST /api/templates</a>.</p>
 <hr />
-<h4 id="post-apitemplates">POST /api/templates<a class="headerlink" href="#post-apitemplates" title="Permanent link">&para;</a></h4>
-<p>Create a template.</p>
-<h5 id="parameters_2">Parameters<a class="headerlink" href="#parameters_2" title="Permanent link">&para;</a></h5>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Name</th>
-<th style="text-align: left;">Type</th>
-<th style="text-align: left;">Required</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">name</td>
-<td style="text-align: left;">string</td>
-<td style="text-align: left;">Yes</td>
-<td style="text-align: left;">Name of the template</td>
-</tr>
-<tr>
-<td style="text-align: left;">type</td>
-<td style="text-align: left;">string</td>
-<td style="text-align: left;">Yes</td>
-<td style="text-align: left;">Type of the template (<code>campaign</code>, <code>campaign_visual</code>, or <code>tx</code>)</td>
-</tr>
-<tr>
-<td style="text-align: left;">subject</td>
-<td style="text-align: left;">string</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">Subject line for the template (only for <code>tx</code>)</td>
-</tr>
-<tr>
-<td style="text-align: left;">body_source</td>
-<td style="text-align: left;">string</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">If type is <code>campaign_visual</code>, the JSON source for the email-builder tempalate</td>
-</tr>
-<tr>
-<td style="text-align: left;">body</td>
-<td style="text-align: left;">string</td>
-<td style="text-align: left;">Yes</td>
-<td style="text-align: left;">HTML body of the template</td>
-</tr>
-</tbody>
-</table>
-<h5 id="example-request_3">Example Request<a class="headerlink" href="#example-request_3" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-u<span class="w"> </span><span class="s2">"api_user:token"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s1">'http://localhost:9000/api/templates'</span><span class="w"> </span><span class="se">\</span>
--H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
--d<span class="w"> </span><span class="s1">'{</span>
-<span class="s1">    "name": "New template",</span>
-<span class="s1">    "type": "campaign",</span>
-<span class="s1">    "subject": "Your Weekly Newsletter",</span>
-<span class="s1">    "body": "&lt;h1&gt;Header&lt;/h1&gt;&lt;p&gt;Content goes here&lt;/p&gt;"</span>
-<span class="s1">}'</span>
-</code></pre></div>
-<h5 id="example-response_3">Example Response<a class="headerlink" href="#example-response_3" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-14T17:36:41.288578+01:00"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-14T17:36:41.288578+01:00"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Default template"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{{ template \"content\" . }}"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"body_source"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"campaign"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"is_default"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
-<span class="p">}</span>
-</code></pre></div>
+<h3 id="parameters-3"><a class="unstyled" href="#parameters-3">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>template_id</code></td><td>number</td><td>Yes</td><td>Template ID.</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>Yes</td><td>Name of the template.</td></tr>
+<tr><td><code>type</code></td><td>string</td><td>Yes</td><td>Type of the template (<code>campaign</code>, <code>campaign_visual</code>, or <code>tx</code>).</td></tr>
+<tr><td><code>subject</code></td><td>string</td><td>For <code>tx</code></td><td>Subject line for the template (only for <code>tx</code>)</td></tr>
+<tr><td><code>body_source</code></td><td>string</td><td>No</td><td>If type is <code>campaign_visual</code>, the JSON source for the email-builder template.</td></tr>
+<tr><td><code>body</code></td><td>string</td><td>Yes</td><td>HTML body of the template.</td></tr>
+</tbody></table></div>
+<h3 id="example-request-3"><a class="unstyled" href="#example-request-3">Example request</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39;</span><span style="color: #79B8FF;"> -X</span><span style="color: #9ECBFF;"> PUT &#39;http://localhost:9000/api/templates/1&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    -H</span><span style="color: #9ECBFF;"> &#39;Content-Type: application/json&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    --data</span><span style="color: #9ECBFF;"> &#39;{</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">      &quot;name&quot;: &quot;New template&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">      &quot;type&quot;: &quot;campaign&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">      &quot;body&quot;: &quot;&lt;h1&gt;Newsletter&lt;/h1&gt;{{ template \&quot;content\&quot; . }}&quot;</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">    }&#39;</span></span></code></pre><h3 id="example-response-3"><a class="unstyled" href="#example-response-3">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">  &quot;data&quot;</span><span>: {</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;id&quot;</span><span>:</span><span style="color: #79B8FF;"> 1</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;created_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;updated_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;name&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;New template&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;body&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;&lt;h1&gt;Newsletter&lt;/h1&gt;{{ template </span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;">content</span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;"> . }}&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;body_source&quot;</span><span>:</span><span style="color: #79B8FF;"> null</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;type&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;campaign&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    &quot;is_default&quot;</span><span>:</span><span style="color: #79B8FF;"> false</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
 <hr />
-<h4 id="put-apitemplatestemplate_id">PUT /api/templates/{template_id}<a class="headerlink" href="#put-apitemplatestemplate_id" title="Permanent link">&para;</a></h4>
-<p>Update a template.</p>
-<blockquote>
-<p>Refer to parameters from <a href="#post-apitemplates">POST /api/templates</a></p>
-</blockquote>
-<hr />
-<h4 id="put-apitemplatestemplate_iddefault">PUT /api/templates/{template_id}/default<a class="headerlink" href="#put-apitemplatestemplate_iddefault" title="Permanent link">&para;</a></h4>
-<p>Set a template as the default.</p>
-<h5 id="parameters_3">Parameters<a class="headerlink" href="#parameters_3" title="Permanent link">&para;</a></h5>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Name</th>
-<th style="text-align: left;">Type</th>
-<th style="text-align: left;">Required</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">template_id</td>
-<td style="text-align: left;">number</td>
-<td style="text-align: left;">Yes</td>
-<td style="text-align: left;">ID of the template to set as default</td>
-</tr>
-</tbody>
-</table>
-<h5 id="example-request_4">Example Request<a class="headerlink" href="#example-request_4" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-u<span class="w"> </span><span class="s2">"api_user:token"</span><span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s1">'http://localhost:9000/api/templates/1/default'</span>
-</code></pre></div>
-<h5 id="example-response_4">Example Response<a class="headerlink" href="#example-response_4" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-14T17:36:41.288578+01:00"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-14T17:36:41.288578+01:00"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Default template"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{{ template \"content\" . }}"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"body_source"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"campaign"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"is_default"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
-<hr />
-<h4 id="delete-apitemplatestemplate_id">DELETE /api/templates/{template_id}<a class="headerlink" href="#delete-apitemplatestemplate_id" title="Permanent link">&para;</a></h4>
+<h2 id="delete-apitemplatestemplate_id"><a class="unstyled" href="#delete-apitemplatestemplate_id">DELETE /api/templates/{template_id}</a></h2>
 <p>Delete a template.</p>
-<h5 id="parameters_4">Parameters<a class="headerlink" href="#parameters_4" title="Permanent link">&para;</a></h5>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Name</th>
-<th style="text-align: left;">Type</th>
-<th style="text-align: left;">Required</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">template_id</td>
-<td style="text-align: left;">number</td>
-<td style="text-align: left;">Yes</td>
-<td style="text-align: left;">ID of the template to delete</td>
-</tr>
-</tbody>
-</table>
-<h5 id="example-request_5">Example Request<a class="headerlink" href="#example-request_5" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-u<span class="w"> </span><span class="s2">"api_user:token"</span><span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span><span class="s1">'http://localhost:9000/api/templates/35'</span>
-</code></pre></div>
-<h5 id="example-response_5">Example Response<a class="headerlink" href="#example-response_5" title="Permanent link">&para;</a></h5>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-<span class="p">}</span>
-</code></pre></div>
-
-
-
-
-
-
-
-
-
-
-
-
-                
-              </article>
-            </div>
-          
-          
-<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
-        </div>
+<h3 id="parameters-4"><a class="unstyled" href="#parameters-4">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>template_id</code></td><td>number</td><td>Yes</td><td>ID of the template to delete.</td></tr>
+</tbody></table></div>
+<h3 id="example-request-4"><a class="unstyled" href="#example-request-4">Example request</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39;</span><span style="color: #79B8FF;"> -X</span><span style="color: #9ECBFF;"> DELETE &#39;http://localhost:9000/api/templates/35&#39;</span></span></code></pre><h3 id="example-response-4"><a class="unstyled" href="#example-response-4">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">  &quot;data&quot;</span><span>:</span><span style="color: #79B8FF;"> true</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<hr />
+<h2 id="get-apitemplatestemplate_idpreview"><a class="unstyled" href="#get-apitemplatestemplate_idpreview">GET /api/templates/{template_id}/preview</a></h2>
+<p>Retrieve the HTML preview of a template.</p>
+<h3 id="parameters-5"><a class="unstyled" href="#parameters-5">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>template_id</code></td><td>number</td><td>Yes</td><td>ID of the template to preview.</td></tr>
+</tbody></table></div>
+<h3 id="example-request-5"><a class="unstyled" href="#example-request-5">Example request</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39; &#39;http://localhost:9000/api/templates/1/preview&#39;</span></span></code></pre><h3 id="example-response-5"><a class="unstyled" href="#example-response-5">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="html"><span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">p</span><span>&gt;Hi there&lt;/</span><span style="color: #85E89D;">p</span><span>&gt;</span></span>
+<span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">p</span><span>&gt;Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis et elit ac elit sollicitudin condimentum non a magna.</span></span>
+<span class="giallo-l"><span>	Sed tempor mauris in facilisis vehicula. Aenean nisl urna, accumsan ac tincidunt vitae, interdum cursus massa.</span></span>
+<span class="giallo-l"><span>	Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam varius turpis et turpis lacinia placerat.</span></span>
+<span class="giallo-l"><span>	Aenean id ligula a orci lacinia blandit at eu felis. Phasellus vel lobortis lacus. Suspendisse leo elit, luctus sed</span></span>
+<span class="giallo-l"><span>	erat ut, venenatis fermentum ipsum. Donec bibendum neque quis.&lt;/</span><span style="color: #85E89D;">p</span><span>&gt;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">h3</span><span>&gt;Sub heading&lt;/</span><span style="color: #85E89D;">h3</span><span>&gt;</span></span>
+<span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">p</span><span>&gt;Nam luctus dui non placerat mattis. Morbi non accumsan orci, vel interdum urna. Duis faucibus id nunc ut euismod.</span></span>
+<span class="giallo-l"><span>	Curabitur et eros id erat feugiat fringilla in eget neque. Aliquam accumsan cursus eros sed faucibus.&lt;/</span><span style="color: #85E89D;">p</span><span>&gt;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">p</span><span>&gt;Here is a link to &lt;</span><span style="color: #85E89D;">a</span><span style="color: #B392F0;"> href</span><span>=</span><span style="color: #9ECBFF;">&quot;https://listmonk.app&quot;</span><span style="color: #B392F0;"> target</span><span>=</span><span style="color: #9ECBFF;">&quot;_blank&quot;</span><span>&gt;listmonk&lt;/</span><span style="color: #85E89D;">a</span><span>&gt;.&lt;/</span><span style="color: #85E89D;">p</span><span>&gt;</span></span></code></pre>
+<hr />
+<h2 id="post-apitemplatespreview"><a class="unstyled" href="#post-apitemplatespreview">POST /api/templates/preview</a></h2>
+<p>Preview a template before saving it.</p>
+<h3 id="parameters-6"><a class="unstyled" href="#parameters-6">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>template_type</code></td><td>string</td><td>No</td><td>Template type. Defaults to <code>campaign</code>.</td></tr>
+<tr><td><code>body</code></td><td>string</td><td>Yes</td><td>Template body.</td></tr>
+</tbody></table></div>
+<h3 id="example-request-6"><a class="unstyled" href="#example-request-6">Example request</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39; &#39;http://localhost:9000/api/templates/preview&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    --data-urlencode</span><span style="color: #9ECBFF;"> &#39;template_type=tx&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    --data-urlencode</span><span style="color: #9ECBFF;"> &#39;body=&lt;p&gt;Hi there&lt;/p&gt;&#39;</span></span></code></pre><h3 id="example-response-6"><a class="unstyled" href="#example-response-6">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="html"><span class="giallo-l"><span>&lt;</span><span style="color: #85E89D;">p</span><span>&gt;Hi there&lt;/</span><span style="color: #85E89D;">p</span><span>&gt;</span></span></code></pre>
+<hr />
+<h2 id="put-apitemplatestemplate_iddefault"><a class="unstyled" href="#put-apitemplatestemplate_iddefault">PUT /api/templates/{template_id}/default</a></h2>
+<p>Set a template as the default. Returns the list of templates.</p>
+<h3 id="parameters-7"><a class="unstyled" href="#parameters-7">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>template_id</code></td><td>number</td><td>Yes</td><td>ID of the template to set as default.</td></tr>
+</tbody></table></div>
+<h3 id="example-request-7"><a class="unstyled" href="#example-request-7">Example request</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39;</span><span style="color: #79B8FF;"> -X</span><span style="color: #9ECBFF;"> PUT &#39;http://localhost:9000/api/templates/1/default&#39;</span></span></code></pre><h3 id="example-response-7"><a class="unstyled" href="#example-response-7">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">  &quot;data&quot;</span><span>: [</span></span>
+<span class="giallo-l"><span>    {</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;id&quot;</span><span>:</span><span style="color: #79B8FF;"> 1</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;created_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;updated_at&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;2020-03-14T17:36:41.288578+01:00&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;name&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;Default template&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;body&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;{{ template </span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;">content</span><span style="color: #79B8FF;">\&quot;</span><span style="color: #9ECBFF;"> . }}&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;body_source&quot;</span><span>:</span><span style="color: #79B8FF;"> null</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;type&quot;</span><span>:</span><span style="color: #9ECBFF;"> &quot;campaign&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">      &quot;is_default&quot;</span><span>:</span><span style="color: #79B8FF;"> true</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>  ]</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+      <hr>
+      <nav class="hstack justify-between" aria-label="Adjacent pages">
         
-      </main>
+        <a rel="prev" href="/docs/apis/media/">← Media</a>
+        
+        
+        <a rel="next" href="/docs/apis/transactional/">Transactional →</a>
+      </nav>
+      <footer class="mt-8 mb-8"><small class="text-light">CC BY-SA 4.0</small></footer>
+    </article>
+    
+    <nav class="toc vstack gap-2 text-light" aria-label="On this page">
+      <strong>On this page</strong>
       
-        <footer class="md-footer">
-  
-  <div class="md-footer-meta md-typeset">
-    <div class="md-footer-meta__inner md-grid">
-      <div class="md-copyright">
-  
-    <div class="md-copyright__highlight">
-      CC BY-SA 4.0
-    </div>
-  
-  
-    Made with
-    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
-      Material for MkDocs
-    </a>
-  
-</div>
+      <a class="unstyled" href="#get-apitemplates">GET <wbr>/api<wbr>/templates</a>
       
-    </div>
+      
+      <a class="unstyled" href="#post-apitemplates">POST <wbr>/api<wbr>/templates</a>
+      
+      
+      <a class="unstyled" href="#get-apitemplatestemplate_id">GET <wbr>/api<wbr>/templates<wbr>/{template_id}</a>
+      
+      
+      <a class="unstyled" href="#put-apitemplatestemplate_id">PUT <wbr>/api<wbr>/templates<wbr>/{template_id}</a>
+      
+      
+      <a class="unstyled" href="#delete-apitemplatestemplate_id">DELETE <wbr>/api<wbr>/templates<wbr>/{template_id}</a>
+      
+      
+      <a class="unstyled" href="#get-apitemplatestemplate_idpreview">GET <wbr>/api<wbr>/templates<wbr>/{template_id}<wbr>/preview</a>
+      
+      
+      <a class="unstyled" href="#post-apitemplatespreview">POST <wbr>/api<wbr>/templates<wbr>/preview</a>
+      
+      
+      <a class="unstyled" href="#put-apitemplatestemplate_iddefault">PUT <wbr>/api<wbr>/templates<wbr>/{template_id}<wbr>/default</a>
+      
+      
+    </nav>
+    
   </div>
-</footer>
-      
-    </div>
-    <div class="md-dialog" data-md-component="dialog">
-      <div class="md-dialog__inner md-typeset"></div>
-    </div>
-    
-    
-    
-      
-      
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
-    
-    
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-    
-  </body>
+</main>
+
+</body>
 </html>
