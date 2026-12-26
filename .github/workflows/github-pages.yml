@@ -40,13 +40,6 @@ jobs:
       - name: Build website and docs
         run: ./zola --root docs build
 
-      - name: Generate Swagger UI
-        uses: Legion2/swagger-ui-action@v1
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          spec-file: ./docs/swagger/collections.yaml
-          output: ./docs/public/docs/swagger
-
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:

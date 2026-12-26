@@ -9,5 +9,15 @@ Run `zola build` to generate `public/`. Both use [Zola](https://www.getzola.org/
   `extra.group` on the first page of each group. Wrap Go template examples in
   `{% raw %}` and `{% endraw %}`.
 - `static/i18n/` contains the translation UI.
-- GitHub Actions refreshes the release data and generates `/docs/swagger/` from
-  `swagger/collections.yaml` when publishing.
+- GitHub Actions refreshes the release data when publishing.
+
+## API reference
+
+Edit `static/docs/swagger/collections.yaml` and preview it at
+[`/docs/swagger/`](http://127.0.0.1:1111/docs/swagger/) with `zola serve`.
+[Scalar](https://github.com/scalar/scalar) renders the OpenAPI spec in the browser.
+
+To update Scalar, replace the files in `static/docs/swagger/scalar/` with
+`dist/browser/standalone.js`, `LICENSE`, and `THIRD_PARTY_NOTICES` from the
+[`@scalar/api-reference` npm package](https://registry.npmjs.org/@scalar/api-reference/-/api-reference-1.89.0.tgz)
+(currently 1.89.0).

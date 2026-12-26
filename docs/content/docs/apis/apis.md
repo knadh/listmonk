@@ -92,4 +92,4 @@ All timestamp fields are in the format `2019-01-01T09:00:00.000000+05:30`. The s
 
 ## OpenAPI (Swagger) spec
 
-The auto-generated OpenAPI (Swagger) specification site for the APIs is available at [**listmonk.app/docs/swagger**](https://listmonk.app/docs/swagger/).
+Browse the [interactive API reference](/docs/swagger/) or download the [OpenAPI specification](/docs/swagger/collections.yaml).

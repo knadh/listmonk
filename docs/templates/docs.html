@@ -48,6 +48,9 @@
       {% for item in docs.pages %}
       {% if item.extra.group %}<li class="mt-6"><strong>{{ item.extra.group }}</strong></li>{% endif %}
       <li><a href="{{ item.path }}"{% if item.path == current_path %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+      {% if item.path == "/docs/apis/sdks/" %}
+      <li><a href="/docs/swagger/">Swagger (OpenAPI)</a></li>
+      {% endif %}
       {% endfor %}
     </ul>
   </nav>

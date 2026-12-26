@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>listmonk API reference</title>
+  <link rel="icon" href="/static/images/favicon.webp">
+  <style>
+    #app .back-to-docs {
+      align-self: flex-start;
+      margin: 1.25rem 1.25rem 0.25rem;
+      color: var(--scalar-sidebar-color-2);
+      font-size: 14px;
+      text-decoration: none;
+    }
+    #app .back-to-docs img { display: block; margin-bottom: 0.75rem; }
+    .dark-mode .back-to-docs img { filter: invert(1) hue-rotate(180deg); }
+    #app .back-to-docs:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <noscript>Enable JavaScript to browse the API reference or <a href="./collections.yaml">download the OpenAPI specification</a>.</noscript>
+  <template id="docs-link">
+    <a class="back-to-docs" href="/docs/">
+      <img src="/static/images/logo.svg" alt="listmonk" width="130" height="24">
+      ← Back to docs
+    </a>
+  </template>
+  <div id="app"></div>
+  <script src="./scalar/standalone.js"></script>
+  <script>
+    function addBackLink() {
+      document.querySelectorAll('#app .t-doc__sidebar').forEach(sidebar => {
+        if (!sidebar.querySelector('.back-to-docs')) {
+          sidebar.prepend(document.getElementById('docs-link').content.cloneNode(true));
+        }
+      });
+    }
+
+    Scalar.createApiReference('#app', {
+      url: './collections.yaml',
+      agent: { disabled: true },
+      showDeveloperTools: 'never',
+      hideClientButton: true,
+      withDefaultFonts: false,
+      onLoaded() {
+        addBackLink();
+        // Scalar creates the mobile sidebar each time the menu opens.
+        const header = document.querySelector('#app .t-doc__header');
+        if (header) new MutationObserver(addBackLink).observe(header, { childList: true });
+      },
+    });
+  </script>
+</body>
+</html>
