@@ -23,7 +23,7 @@
 | Method | Endpoint | Description |
 | ------ | -------- | ----------- |
 {% for e in endpoints -%}
-| {{ e.method }} | [{{ e.url }}](#{{ e.anchor }}) | {{ e.op.summary }} |
+| <span class="badge outline">{{ e.method }}</span> | [{{ e.url }}](#{{ e.anchor }}) | {{ e.op.summary }} |
 {% endfor %}
 
 {% for e in endpoints %}
