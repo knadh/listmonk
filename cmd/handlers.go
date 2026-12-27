@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"net/http"
 	"net/url"
 	"path"
@@ -31,10 +32,7 @@ var reUUID = regexp.MustCompile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[
 // registerHandlers registers HTTP handlers.
 func initHTTPHandlers(e *echo.Echo, a *App) {
 	e.HTTPErrorHandler = a.handleHTTPErr
-	e.Pre(middleware.RemoveTrailingSlashWithConfig(middleware.RemoveTrailingSlashConfig{
-		RedirectCode: http.StatusPermanentRedirect,
-		Skipper:      skipAdminTrailingSlash,
-	}))
+	e.Pre(a.routePath)
 
 	// Configure CORS middleware if domains are configured.
 	if corsOrigins := trustedURLsToCORSOrigins(a.cfg.Security.TrustedURLs); len(corsOrigins) > 0 {
@@ -56,15 +54,12 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 
 				// On no-auth, redirect to login page
 				if _, ok := u.(*echo.HTTPError); ok {
-					u, _ := url.Parse(a.urlCfg.LoginURL)
-					q := url.Values{}
-					q.Set("next", c.Request().RequestURI)
-					u.RawQuery = q.Encode()
-					return c.Redirect(http.StatusTemporaryRedirect, u.String())
+					target := a.urlCfg.URI(c.Request().URL.RequestURI())
+					return c.Redirect(http.StatusTemporaryRedirect, a.urlCfg.URI("/admin/login")+"?next="+url.QueryEscape(target))
 				}
 
 				if a.requiresTwofaSetup(c) {
-					return c.Redirect(http.StatusFound, uriProfile)
+					return c.Redirect(http.StatusFound, a.urlCfg.URI(uriProfile))
 				}
 
 				return next(c)
@@ -582,12 +577,37 @@ func renderSandboxedHTML(c *echo.Context, body string) error {
 	return c.HTML(http.StatusOK, body)
 }
 
-// skipAdminTrailingSlash excludes assets and non-admin URLs from canonical redirects.
-func skipAdminTrailingSlash(c *echo.Context) bool {
-	p := strings.TrimRight(c.Request().URL.Path, "/")
-	return (p != uriAdmin && !strings.HasPrefix(p, uriAdmin+"/")) ||
-		p == uriAdmin+"/static" || strings.HasPrefix(p, uriAdmin+"/static/") ||
-		p == uriAdmin+"/custom.css" || p == uriAdmin+"/custom.js"
+// routePath strips the configured mount before routing and redirects admin
+// pages with trailing slashes.
+func (a *App) routePath(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		u := c.Request().URL
+		if root := a.urlCfg.RootPath; root != "" {
+			// Match Echo's literal route boundary. An encoded slash belongs to a segment.
+			if p := cmp.Or(u.RawPath, u.Path); p != root && !strings.HasPrefix(p, root+"/") {
+				return echo.ErrNotFound
+			}
+
+			u.Path = cmp.Or(strings.TrimPrefix(u.Path, root), "/")
+			u.RawPath = strings.TrimPrefix(u.RawPath, root)
+		}
+
+		// Canonicalise trailing slashes on admin pages except for asset URLs.
+		p := cmp.Or(u.RawPath, u.Path)
+		if !strings.HasSuffix(p, "/") || !strings.HasPrefix(p, uriAdmin+"/") || strings.HasPrefix(p, uriAdmin+"/static/") {
+			return next(c)
+		}
+
+		target := strings.TrimRight(u.EscapedPath(), "/")
+		if target == uriAdmin+"/custom.css" || target == uriAdmin+"/custom.js" {
+			return next(c)
+		}
+
+		if u.ForceQuery || u.RawQuery != "" {
+			target += "?" + u.RawQuery
+		}
+		return c.Redirect(http.StatusPermanentRedirect, a.urlCfg.URI(target))
+	}
 }
 
 // requiresTwofaSetup reports whether the request must wait until the user sets up 2FA.

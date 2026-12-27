@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"net/mail"
 	"net/url"
+	"path"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -29,6 +31,8 @@ import (
 // This bounds each manager queue to 200000 entries, independently of the
 // individual controls exposed by the performance form.
 const maxSettingsRateProduct = 100000
+
+var reRootPath = regexp.MustCompile(`^/[a-zA-Z0-9._~/-]+$`)
 
 func (a *App) validateSettings(s models.Settings) error {
 	if err := validateSettings(s); err != nil {
@@ -91,7 +95,10 @@ func validateSettings(s models.Settings) error {
 	text(s.AppSiteName, "app.site_name", true)
 	check(settingsURL(s.AppRootURL, false), "app.root_url", "must be an canonical URL")
 	if u, e := url.Parse(s.AppRootURL); e == nil {
-		check(u.RawQuery == "" && !u.ForceQuery && u.Fragment == "", "app.root_url", "must not contain a query or fragment")
+		check(!strings.ContainsAny(s.AppRootURL, "?#"), "app.root_url", "must not contain a query or fragment")
+
+		p := strings.TrimRight(u.EscapedPath(), "/")
+		check(p == "" || (path.Clean(p) == p && reRootPath.MatchString(p) && !strings.Contains(p, "..")), "app.root_url", "must have a plain path without special characters")
 	}
 	check(s.AppLogoURL == "" || settingsURL(s.AppLogoURL, true), "app.logo_url", "must be a canonical URL or an absolute path")
 	check(s.AppFaviconURL == "" || settingsURL(s.AppFaviconURL, true), "app.favicon_url", "must be a canonical URL or an absolute path")

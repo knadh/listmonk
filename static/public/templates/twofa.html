@@ -4,7 +4,7 @@
 <section>
 	<h4 class="page-title">{{ .L.T "users.twoFA"}}</h4>
 
-	<form method="post" action="/admin/login/twofa">
+	<form method="post" action="{{ URI "/admin/login/twofa" }}">
 		<input type="hidden" name="token" value="{{ .Data.Token }}" />
 		<input type="hidden" name="next" value="{{ .Data.NextURI }}" />
 		<div data-field>

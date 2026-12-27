@@ -1,3 +1,5 @@
+import { urls } from './config.js';
+
 // <visual-editor> is a WebComponent wrapping the self-hosted email-builder UMD
 // (loaded on demand into an iframe).
 class VisualEditor extends HTMLElement {
@@ -19,7 +21,7 @@ class VisualEditor extends HTMLElement {
     if (initial) {
       try { this._pending = JSON.parse(initial); } catch (e) { this._pending = null; }
     }
-    const base = this.getAttribute('base') || '/admin/static/email-builder';
+    const base = this.getAttribute('base') || `${urls.admin}/static/email-builder`;
     const script = new URL(`${base}/email-builder.umd.js`, document.baseURI).href
       .replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 

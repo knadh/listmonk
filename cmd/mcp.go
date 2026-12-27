@@ -541,7 +541,7 @@ func (a *App) mcpCall(c *echo.Context, t mcpTool, args map[string]any) (any, *mc
 		segs[i] = url.PathEscape(fmt.Sprint(v))
 		delete(args, k)
 	}
-	uri := strings.Join(segs, "/")
+	uri := a.urlCfg.URI(strings.Join(segs, "/"))
 
 	// Remaining args go in the query string for GET/DELETE and in the JSON body otherwise.
 	var body io.Reader

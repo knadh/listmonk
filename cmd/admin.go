@@ -14,6 +14,7 @@ import (
 
 type serverConfig struct {
 	RootURL            string   `json:"root_url"`
+	RootPath           string   `json:"root_path"`
 	FromEmail          string   `json:"from_email"`
 	FromEmails         []string `json:"from_emails"`
 	PublicSubscription struct {
@@ -42,6 +43,7 @@ type serverConfig struct {
 func (a *App) makeServerConfig() (serverConfig, error) {
 	out := serverConfig{
 		RootURL:       a.urlCfg.RootURL,
+		RootPath:      a.urlCfg.RootPath,
 		FromEmail:     a.cfg.FromEmail,
 		FromEmails:    a.cfg.FromEmails,
 		Lang:          a.cfg.Lang,
@@ -153,12 +155,31 @@ func (a *App) GetDashboardCounts(c *echo.Context) error {
 // ReloadApp sends a reload signal to the app, causing a full restart.
 func (a *App) ReloadApp(c *echo.Context) error {
 	a.audit(c, "app.reload_requested", nil)
+
+	return a.restart(c)
+}
+
+// restart schedules an app restart and responds to the request. If the path in the saved
+// root URL has changed, the response has the new admin URL also because without that,
+// the UI refresh will 404.
+func (a *App) restart(c *echo.Context) error {
+	s, err := a.core.GetSettings()
+	if err != nil {
+		return err
+	}
+
 	go func() {
 		<-time.After(time.Millisecond * 500)
 
 		// Send the reload signal to trigger the wait loop in main.
 		a.chReload <- syscall.SIGHUP
 	}()
+
+	if u := (&UrlConfig{RootPath: getRootPath(s.AppRootURL)}); u.RootPath != a.urlCfg.RootPath {
+		return c.JSON(http.StatusOK, okResp{struct {
+			RedirectURL string `json:"redirect_url"`
+		}{u.URI(uriAdmin + "/settings")}})
+	}
 
 	return c.JSON(http.StatusOK, okResp{true})
 }

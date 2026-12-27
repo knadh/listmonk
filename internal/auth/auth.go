@@ -58,6 +58,7 @@ type Config struct {
 	OIDC            OIDCConfig
 	BasicAuth       BasicAuthConfig
 	SessionDuration time.Duration
+	RootPath        string
 }
 
 // Callbacks takes two callback functions required by simplesessions.
@@ -444,6 +445,7 @@ func (o *Auth) SaveSession(u User, method, oidcToken string, c *echo.Context) er
 	os, browser := parseUA(ua)
 	if err := sess.SetMulti(map[string]any{
 		"user_id":     u.ID,
+		"root_path":   o.cfg.RootPath,
 		"oidc_token":  oidcToken,
 		"method":      method,
 		"ip":          c.RealIP(),
@@ -520,6 +522,12 @@ func (o *Auth) validateSession(c *echo.Context) (*simplesessions.Session, User, 
 	vars, err := sess.GetAll()
 	if err != nil {
 		return nil, User{}, echo.NewHTTPError(http.StatusInternalServerError, err.Error())
+	}
+
+	// Browsers also send parent-path cookies after logout under a subpath.
+	// Sessions without a stored path belong to the original root installation.
+	if root, _ := vars["root_path"].(string); root != o.cfg.RootPath {
+		return nil, User{}, echo.NewHTTPError(http.StatusForbidden, "invalid session")
 	}
 
 	// Validate the user ID in the session.

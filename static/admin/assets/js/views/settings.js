@@ -3,7 +3,7 @@ import {
   api,
   config,
   i18n,
-  urls,
+  waitForRestart,
 } from '../main.js';
 import * as u from '../utils.js';
 
@@ -458,8 +458,18 @@ function component(settings, userRoles, listRoles) {
       // Strip display-only fields.
       form.smtp.forEach((s) => { delete s.strEmailHeaders; delete s.showHeaders; });
 
+      // If root path is changing, show a warning.
+      const path = new URL(form['app.root_url']).pathname.replace(/\/+$/, '');
+      if (path !== config.root_path) {
+        const message = i18n.ts('settings.general.rootPathChangeConfirm', { path: path || '/' });
+        if (!(await u.confirm(message))) {
+          return;
+        }
+      }
+
+      let result;
       try {
-        const result = await api('settings', '/settings', 'PUT', form);
+        result = await api('settings', '/settings', 'PUT', form);
         // Running campaigns can defer restart.
         if (result.needs_restart) {
           u.reload();
@@ -469,29 +479,24 @@ function component(settings, userRoles, listRoles) {
         return;
       }
 
-      this._awaitRestart();
-    },
-
-    // The settings save request returns instantly, but the backend restarts after
-    // that. Poll for completeion and then refresh the settings on the form.
-    _awaitRestart() {
       this.isRestarting = true;
-      const poll = setInterval(() => {
-        fetch(`${urls.api}/health`).then(async (r) => {
-          if (r.ok) {
-            clearInterval(poll);
-            try {
-              this.form = normalize(await api('settings', '/settings'));
-              u.toast(i18n.ts('globals.messages.updated', { name: i18n.t('globals.terms.settings') }), 'success');
-            } catch {
-              // A new 2FA policy may require enrollment, which the reload redirects to.
-              window.location.reload();
-            } finally {
-              this.isRestarting = false;
-            }
-          }
-        }).catch(() => { });
-      }, 500);
+      await waitForRestart(result.redirect_url);
+
+      // The root path has changed. Go to the new admin URL.
+      if (result.redirect_url) {
+        u.redirect(result.redirect_url, { message: i18n.ts('globals.messages.updated', { name: i18n.t('globals.terms.settings') }) });
+        return;
+      }
+
+      try {
+        this.form = normalize(await api('settings', '/settings'));
+        u.toast(i18n.ts('globals.messages.updated', { name: i18n.t('globals.terms.settings') }), 'success');
+      } catch {
+        // A new 2FA policy may require enrollment, which the reload redirects to.
+        window.location.reload();
+      } finally {
+        this.isRestarting = false;
+      }
     },
   };
 }

@@ -530,6 +530,7 @@
     "settings.general.fromEmailHelp": "One address per line. At least one is required. The first is the default for campaigns and system emails and cannot contain template expressions.",
     "settings.general.logoURL": "Logo URL",
     "settings.general.logoURLHelp": "(Optional) full URL to the static logo to be displayed on user-facing views such as the unsubscription page.",
+    "settings.general.rootPathChangeConfirm": "Warning: You are changing the installation path to {path}. All old URLs will break. You may be logged out and will need to do a fresh login.",
     "settings.general.rootURL": "Root URL",
     "settings.general.rootURLHelp": "Public URL of the installation (no trailing slash).",
     "settings.general.sendOptinConfirmHelp": "Send an opt-in confirmation e-mail when subscribers sign up via the public form or when they are added by the admin.",

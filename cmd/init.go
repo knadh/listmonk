@@ -75,7 +75,6 @@ type UrlConfig struct {
 	RootPath     string
 	LogoURL      string `koanf:"logo_url"`
 	FaviconURL   string `koanf:"favicon_url"`
-	LoginURL     string `koanf:"login_url"`
 	UnsubURL     string
 	ManageURL    string
 	LinkTrackURL string
@@ -512,23 +511,15 @@ func initSettings(query string, db *sqlx.DB, ko *koanf.Koanf) {
 }
 
 func initUrlConfig(ko *koanf.Koanf) *UrlConfig {
-	root := strings.TrimSuffix(ko.String("app.root_url"), "/")
-
-	// rootPath is the path component of the root URL set in config.
-	// It's used as the base path for all admin/static asset URLs.
-	var rootPath, basePath string
-	if u, err := url.Parse(root); err == nil {
-		basePath = strings.TrimSuffix(u.Path, "/")
-		rootPath = strings.TrimSuffix(path.Join("/", basePath), "/") + "/"
-	}
+	root := strings.TrimRight(ko.String("app.root_url"), "/")
+	rootPath := getRootPath(root)
 
 	return &UrlConfig{
-		Signer:     initURLSigner(ko, basePath),
+		Signer:     initURLSigner(ko, rootPath),
 		RootURL:    root,
 		RootPath:   rootPath,
 		LogoURL:    ko.String("app.logo_url"),
 		FaviconURL: ko.String("app.favicon_url"),
-		LoginURL:   path.Join(uriAdmin, "/login"),
 
 		// Static URLS.
 		// url.com/subscription/{campaign_uuid}/{subscriber_uuid}
@@ -552,6 +543,22 @@ func initUrlConfig(ko *koanf.Koanf) *UrlConfig {
 		// url.com/campaign/{campaign_uuid}/{subscriber_uuid}/px.png
 		ViewTrackURL: fmt.Sprintf("%s/campaign/%%s/%%s/px.png", root),
 	}
+}
+
+// getRootPath returns the path in the root URL, eg: /listmonk.
+// Returns an empty string if it's /.
+func getRootPath(rootURL string) string {
+	u, err := url.Parse(rootURL)
+	if err != nil {
+		return ""
+	}
+
+	return strings.TrimRight(path.Join("/", u.Path), "/")
+}
+
+// URI returns the public path for an internal listmonk path.
+func (u *UrlConfig) URI(p string) string {
+	return u.RootPath + "/" + strings.TrimLeft(p, "/")
 }
 
 // initURLSigner inits the URL signer with the secret key from config.
@@ -1342,18 +1349,7 @@ func initTplFuncs(i *i18n.I18n, u *UrlConfig) template.FuncMap {
 		"RootURL": func() string {
 			return u.RootURL
 		},
-		// URI prefixes an absolute app path with the root path (if any) so that
-		// server-rendered links/assets resolve correctly when the app is hosted
-		// under a sub-path. It's a no-op for a root-level install.
-		"URI": func(p string) string {
-			out, err := url.JoinPath(u.RootPath, p)
-			if err != nil {
-				lo.Printf("error joining path %s with root path %s: %v", p, u.RootPath, err)
-				return u.RootPath + p
-			}
-
-			return out
-		},
+		"URI": u.URI,
 		"LogoURL": func() string {
 			return u.LogoURL
 		},
@@ -1377,7 +1373,7 @@ func initTplFuncs(i *i18n.I18n, u *UrlConfig) template.FuncMap {
 			}
 
 			name = template.HTMLEscapeString(name)
-			return template.HTML(fmt.Sprintf(`<svg class="icon"><use href="%sadmin/static/%s#icon-%s"></use></svg>`, u.RootPath, f, name))
+			return template.HTML(fmt.Sprintf(`<svg class="icon"><use href="%s/%s#icon-%s"></use></svg>`, u.URI("/admin/static"), f, name))
 		},
 		// Auto-generated colour gradient CSS avatar.
 		"Initials": makeInitials,
@@ -1489,7 +1485,7 @@ func initTplFuncs(i *i18n.I18n, u *UrlConfig) template.FuncMap {
 }
 
 // initAuth initializes the auth module with the given DB connection and
-func initAuth(co *core.Core, db *sql.DB, ko *koanf.Koanf) (bool, *auth.Auth) {
+func initAuth(co *core.Core, db *sql.DB, ko *koanf.Koanf, urls *UrlConfig) (bool, *auth.Auth) {
 	var oidcCfg auth.OIDCConfig
 
 	// If OIDC is enabled, set up the OIDC config.
@@ -1517,6 +1513,7 @@ func initAuth(co *core.Core, db *sql.DB, ko *koanf.Koanf) (bool, *auth.Auth) {
 		},
 		SetCookie: func(cookie *http.Cookie, w any) error {
 			c := w.(*echo.Context)
+			cookie.Path = urls.URI("/")
 			cookie.SameSite = http.SameSiteLaxMode
 			c.SetCookie(cookie)
 			return nil
@@ -1530,6 +1527,7 @@ func initAuth(co *core.Core, db *sql.DB, ko *koanf.Koanf) (bool, *auth.Auth) {
 	a, err := auth.New(auth.Config{
 		OIDC:            oidcCfg,
 		SessionDuration: getSessDuration(ko),
+		RootPath:        urls.RootPath,
 	}, db, cb, lo)
 	if err != nil {
 		lo.Fatalf("error initializing auth: %v", err)

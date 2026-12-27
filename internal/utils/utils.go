@@ -61,8 +61,8 @@ func GenerateRandomString(n int) (string, error) {
 	return string(bytes), nil
 }
 
-// SanitizeURI takes a URL or URI, removes the domain from it, returns only the URI.
-// This is used for cleaning "next" redirect URLs/URIs to prevent open redirects.
+// SanitizeURI prevents open redirects after login by keeping only the
+// local path and query from the "next" URL.
 func SanitizeURI(u string) string {
 	u = strings.TrimSpace(u)
 	if u == "" {
@@ -74,7 +74,11 @@ func SanitizeURI(u string) string {
 		return "/"
 	}
 
-	return path.Clean(p.EscapedPath())
+	uri := path.Clean("/" + p.EscapedPath())
+	if p.RawQuery != "" {
+		uri += "?" + p.RawQuery
+	}
+	return uri
 }
 
 // NilToSlice returns an empty slice if s is nil, otherwise s unchanged.

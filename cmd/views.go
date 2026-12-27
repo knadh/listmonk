@@ -64,7 +64,8 @@ func canManageList(user auth.User, id int) bool {
 // Useful for paginated admin views where empty pages should redirect to the first page after deletions for example.
 func renderPaginated(c *echo.Context, name string, data any, page models.PageProps, numRows int) error {
 	if numRows == 0 && page.Page > 1 {
-		return c.Redirect(http.StatusSeeOther, page.FilterURL(c.Request().URL.Path))
+		a := c.Get("app").(*App)
+		return c.Redirect(http.StatusSeeOther, page.FilterURL(a.urlCfg.URI(c.Request().URL.EscapedPath())))
 	}
 
 	return c.Render(http.StatusOK, name, data)

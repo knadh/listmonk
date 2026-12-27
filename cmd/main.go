@@ -236,7 +236,7 @@ func main() {
 		importer = initImporter(queries, db, core, i18n, ko)
 
 		// Initialize the auth manager.
-		hasUsers, auth = initAuth(core, db.DB, ko)
+		hasUsers, auth = initAuth(core, db.DB, ko, urlCfg)
 
 		// Initialize the webhook/POP3 bounce processor.
 		bounce *bounce.Manager

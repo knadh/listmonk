@@ -1,9 +1,12 @@
 import '@knadh/oat';
 import Alpine from 'alpinejs';
-import { tagAutocomplete, tagNode } from './tag-selector.js';
+import { config, urls } from './config.js';
 import { I18n } from './i18n.js';
 import { register as registerTable } from './table.js';
+import { tagAutocomplete, tagNode } from './tag-selector.js';
 import * as u from './utils.js';
+
+export { config, urls };
 
 // ==============================
 // Private constants.
@@ -63,21 +66,23 @@ function setupAlpine() {
         return;
       }
 
+      let resp;
       try {
-        await api('reload', '/admin/reload', 'POST');
+        resp = await api('reload', '/admin/reload', 'POST');
       } catch {
         return;
       }
 
       u.toast(i18n.ts('globals.messages.updated', { name: i18n.t('globals.terms.settings') }));
-      const poll = setInterval(() => {
-        fetch(`${urls.api}/health`).then((r) => {
-          if (r.ok) {
-            clearInterval(poll);
-            window.location.reload();
-          }
-        }).catch(() => { });
-      }, 500);
+
+      // root_url changed. Redirect to new URL.
+      await waitForRestart(resp.redirect_url);
+      if (resp.redirect_url) {
+        u.redirect(resp.redirect_url);
+        return;
+      }
+
+      window.location.reload();
     },
 
     async onLogout(logoutURL, loginURL) {
@@ -132,17 +137,6 @@ function getStore() {
 
 
 // ==============================
-// Public constants.
-export const urls = {
-  api: '/api',
-  admin: '/admin',
-};
-
-// Server config.
-export const config = {
-  ...((typeof window !== 'undefined' && window._LM_CONFIG) || {}),
-};
-
 // Initialize i18n and attach it to utils.
 export const i18n = new I18n((typeof window !== 'undefined' && window._LM_I18N) || {});
 u.setI18n(i18n);
@@ -150,6 +144,19 @@ u.setI18n(i18n);
 
 // ========
 // Public functions.
+
+// Poll a URL until it responds,
+// If the root path changes, poll the new admin URL as the old health URL stops working.
+export async function waitForRestart(url = `${urls.api}/health`) {
+  const signal = AbortSignal.timeout(60000);
+  while (!signal.aborted) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const resp = await fetch(url, { signal }).catch(() => null);
+    if (resp?.ok) {
+      return;
+    }
+  }
+}
 
 // ListTag is the object used in the <ot-taginput> list selector.
 export class ListTag {

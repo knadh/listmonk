@@ -252,7 +252,7 @@ func TestSignBasePath(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Path as received by listmonk (prefix stripped by the proxy).
+	// Path after listmonk strips the configured prefix before routing.
 	u := *signed
 	u.Path = "/subscription/campaign/subscriber"
 	if _, ok := s.Verify(&u); !ok {

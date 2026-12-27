@@ -158,7 +158,7 @@ func (a *App) LoginSetupPage(c *echo.Context) error {
 			a.Lock()
 			a.needsUserSetup = false
 			a.Unlock()
-			return c.Redirect(http.StatusFound, utils.SanitizeURI(c.FormValue("next")))
+			return c.Redirect(http.StatusFound, a.loginNext(c.FormValue("next")))
 		}
 	}
 
@@ -176,25 +176,21 @@ func (a *App) TwofaPage(c *echo.Context) error {
 
 	if c.Request().Method == http.MethodPost {
 		token = strings.TrimSpace(c.FormValue("token"))
-		next = utils.SanitizeURI(c.FormValue("next"))
+		next = a.loginNext(c.FormValue("next"))
 	} else {
 		token = strings.TrimSpace(c.QueryParam("token"))
-		next = utils.SanitizeURI(c.QueryParam("next"))
+		next = a.loginNext(c.QueryParam("next"))
 	}
 
 	// If there's no token, redirect.
 	if len(token) < tmpAuthTokenLen {
-		return c.Redirect(http.StatusFound, uriAdmin)
-	}
-
-	if next == "" || next == "/" {
-		next = uriAdmin
+		return c.Redirect(http.StatusFound, a.urlCfg.URI(uriAdmin))
 	}
 
 	// Validate the 2FA temp token.
 	data, err := tmptokens.Check(token)
 	if err != nil {
-		return c.Redirect(http.StatusFound, uriAdmin)
+		return c.Redirect(http.StatusFound, a.urlCfg.URI(uriAdmin))
 	}
 
 	userID, ok := data.(int)
@@ -252,10 +248,7 @@ func (a *App) OIDCLogin(c *echo.Context) error {
 	}
 
 	// Sanitize the URL and make it relative.
-	next := utils.SanitizeURI(c.FormValue("next"))
-	if next == "/" {
-		next = uriAdmin
-	}
+	next := a.loginNext(c.FormValue("next"))
 
 	// Preparethe OIDC payload to send to the provider.
 	state := oidcState{Nonce: nonce, Next: next}
@@ -286,7 +279,7 @@ func (a *App) setOIDCVerifierCookie(c *echo.Context, verifier string) {
 		Value:    verifier,
 		HttpOnly: true,
 		Secure:   strings.HasPrefix(a.urlCfg.RootURL, "https://"),
-		Path:     "/",
+		Path:     a.urlCfg.URI("/"),
 		SameSite: http.SameSiteLaxMode,
 	}
 
@@ -403,7 +396,7 @@ func (a *App) OIDCFinish(c *echo.Context) error {
 	a.auditUser(c, user, "auth.login", models.JSON{"method": auth.LoginOIDC})
 
 	// Redirect to the next page.
-	return c.Redirect(http.StatusFound, utils.SanitizeURI(state.Next))
+	return c.Redirect(http.StatusFound, a.loginNext(state.Next))
 }
 
 // ForgotPage renders the forgot password page and handles the forgot password form.
@@ -455,12 +448,29 @@ func (a *App) ResetPage(c *echo.Context) error {
 	return a.renderResetPasswordPage(c, token, email, "")
 }
 
+// loginNext resolves the login destination once, including across 2FA and OIDC.
+func (a *App) loginNext(raw string) string {
+	next := utils.SanitizeURI(raw)
+	p, _, _ := strings.Cut(next, "?")
+	if p == "/" || p == a.urlCfg.RootPath {
+		return a.urlCfg.URI(uriAdmin)
+	}
+
+	// At an /admin mount, only /admin/admin/... is already prefixed.
+	prefix := a.urlCfg.RootPath
+	if prefix == uriAdmin {
+		prefix = a.urlCfg.URI(uriAdmin)
+	}
+	if p == prefix || strings.HasPrefix(p, prefix+"/") {
+		return next
+	}
+
+	return a.urlCfg.URI(next)
+}
+
 // renderLoginPage renders the login page and handles the login form.
 func (a *App) renderLoginPage(c *echo.Context, loginErr error) error {
-	next := utils.SanitizeURI(c.FormValue("next"))
-	if next == "/" {
-		next = uriAdmin
-	}
+	next := a.loginNext(c.FormValue("next"))
 
 	var (
 		oidcProviderName = ""
@@ -523,7 +533,7 @@ func (a *App) renderLoginPage(c *echo.Context, loginErr error) error {
 		Value:    nonce,
 		HttpOnly: true,
 		Secure:   strings.HasPrefix(a.urlCfg.RootURL, "https://"),
-		Path:     "/",
+		Path:     a.urlCfg.URI("/"),
 		SameSite: http.SameSiteLaxMode,
 	})
 	out.Nonce = nonce
@@ -534,10 +544,7 @@ func (a *App) renderLoginPage(c *echo.Context, loginErr error) error {
 
 // renderLoginSetupPage renders the first time user setup page.
 func (a *App) renderLoginSetupPage(c *echo.Context, loginErr error) error {
-	next := utils.SanitizeURI(c.FormValue("next"))
-	if next == "/" {
-		next = uriAdmin
-	}
+	next := a.loginNext(c.FormValue("next"))
 
 	out := loginTpl{
 		Title:   a.i18n.T("globals.buttons.login"),
@@ -676,7 +683,7 @@ func (a *App) verifyIdentity(c *echo.Context, req identityRequest) (err error) {
 // If 2FA is enabled, that's prompted, otherwise, the session is set and the user
 // is redirected to the next page.
 func (a *App) finishPasswordLogin(c *echo.Context, user auth.User, next string) error {
-	next = utils.SanitizeURI(next)
+	next = a.loginNext(next)
 
 	// If TOTP is enabled for the user, create a temp token and redirect to the 2FA page.
 	if user.TwofaType == models.TwofaTypeTOTP {
@@ -691,7 +698,7 @@ func (a *App) finishPasswordLogin(c *echo.Context, user auth.User, next string) 
 		tmptokens.Set(token, twofaTokenTTL, user.ID)
 
 		// Redirect to 2FA page.
-		return c.Redirect(http.StatusFound, fmt.Sprintf("%s/login/twofa?token=%s&next=%s", uriAdmin, token, url.QueryEscape(next)))
+		return c.Redirect(http.StatusFound, fmt.Sprintf("%s/login/twofa?token=%s&next=%s", a.urlCfg.URI(uriAdmin), token, url.QueryEscape(next)))
 	}
 
 	// When only a passkey is enrolled, a password (including a reset) cannot satisfy 2FA.
@@ -938,7 +945,7 @@ func (a *App) doTwofaVerify(c *echo.Context, token string, userID int, next stri
 
 	// Invalidate the token atomically to prevent concurrency/replay.
 	if _, err := tmptokens.Get(token); err != nil {
-		return c.Redirect(http.StatusFound, uriAdmin)
+		return c.Redirect(http.StatusFound, a.urlCfg.URI(uriAdmin))
 	}
 
 	if err := a.auth.SaveSession(user, auth.LoginTOTP, "", c); err != nil {

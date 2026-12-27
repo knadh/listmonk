@@ -10,7 +10,6 @@ import (
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/knadh/listmonk/internal/auth"
 	"github.com/knadh/listmonk/internal/tmptokens"
-	"github.com/knadh/listmonk/internal/utils"
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v5"
 )
@@ -214,5 +213,5 @@ func (a *App) finishPasskeyLogin(c *echo.Context, credential string) error {
 	}
 	a.auditUser(c, user, "auth.login", models.JSON{"method": auth.LoginPasskey})
 
-	return c.Redirect(http.StatusFound, utils.SanitizeURI(c.FormValue("next")))
+	return c.Redirect(http.StatusFound, a.loginNext(c.FormValue("next")))
 }

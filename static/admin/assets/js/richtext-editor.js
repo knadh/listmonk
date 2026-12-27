@@ -3,6 +3,7 @@ import Squire from 'squire-rte';
 import DOMPurify from 'dompurify';
 import { beautifyHTML } from './content.js';
 import { setupTable } from './richtext/table.js';
+import { urls } from './config.js';
 import { toast } from './utils.js';
 import {
   i18n, t, closestInSelection, PALETTE, EMOJIS, CHARS,
@@ -534,7 +535,7 @@ class RichtextEditor extends HTMLElement {
         const body = new FormData();
         body.set('file', blob, blob.name || `image.${blob.type.split('/')[1].split('+')[0]}`);
 
-        const resp = await fetch('/api/media', {
+        const resp = await fetch(`${urls.api}/media`, {
           method: 'POST', body, signal, headers: { Accept: 'application/json' },
         });
 

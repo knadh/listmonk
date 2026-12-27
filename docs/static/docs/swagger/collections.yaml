@@ -3643,6 +3643,9 @@ paths:
                       - type: object
                         properties:
                           needs_restart: {type: boolean}
+                      - type: object
+                        properties:
+                          redirect_url: {type: string, description: Path to the new admin settings page. Sent when the path in the root URL changes.}
       description: The response indicates whether a restart is pending.
 
   /settings/smtp/test:
@@ -3696,6 +3699,9 @@ paths:
                       - type: object
                         properties:
                           needs_restart: {type: boolean}
+                      - type: object
+                        properties:
+                          redirect_url: {type: string, description: Path to the new admin settings page. Sent when the path in the root URL changes.}
 
   /admin/reload:
     post:
@@ -3704,7 +3710,18 @@ paths:
       summary: Restart the application.
       responses:
         "200":
-          $ref: "#/components/responses/Success"
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    oneOf:
+                      - {type: boolean}
+                      - type: object
+                        properties:
+                          redirect_url: {type: string, description: Path to the new admin settings page. Sent when the path in the root URL changes.}
 
   /logs:
     get:
@@ -4874,6 +4891,7 @@ components:
       type: object
       properties:
         root_url: {type: string}
+        root_path: {type: string, description: Path prefix without a trailing slash. Empty for root installations.}
         from_email: {type: string}
         from_emails: {type: array, items: {type: string}}
         public_subscription:

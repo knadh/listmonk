@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
-import { resetDB, getMail, confirm } from '../helpers.js';
+import { expect, test } from '@playwright/test';
+import { confirm, resetDB } from '../helpers.js';
 
 const SETTINGS = '/admin/settings';
 const smtpServers = (page) => page.locator('.mail-servers details');
@@ -33,6 +33,53 @@ test.describe('Settings', () => {
   // Reset before creating the page/context so it uses the refreshed login.
   test.beforeEach(async ({ browser }) => { await resetDB(browser); });
   test.beforeEach(async ({ page }) => { await page.goto(SETTINGS); });
+
+  test('cancelling an installation path change leaves settings unsaved', async ({ page }) => {
+    const original = (await settings(page))['app.root_url'];
+    const input = page.locator('[name="app.root_url"]');
+    await input.fill(new URL('/apps/news/', page.url()).href);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    expect((await settings(page))['app.root_url']).toBe(original);
+  });
+
+  test('moves the admin to a nested path and scopes login and logout to it', async ({ page }) => {
+    const origin = new URL(page.url()).origin;
+    const root = '/apps/news';
+    async function move(path, destination = SETTINGS) {
+      await page.locator('[name="app.root_url"]').fill(origin + path + '/');
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(page.getByRole('dialog')).toContainText(`changing the installation path to ${path || '/'}.`);
+      await confirm(page);
+      await page.waitForURL((url) => url.pathname === path + destination);
+    }
+
+    await move(root, '/admin/login');
+    await expect(page.locator('input[name=next]').first()).toHaveValue(root + SETTINGS);
+    expect((await page.request.get('/health')).status()).toBe(404);
+    expect((await page.request.get(root + '/health')).status()).toBe(200);
+    expect((await page.request.get(root + '/api/settings')).status()).toBe(403);
+
+    // Login returns to the original page with its query.
+    const lists = root + '/admin/lists?status=archived&tag=a%20b';
+    await page.goto(lists);
+    await page.getByLabel('Username').fill('admin');
+    await page.getByLabel('Password').fill('listmonk');
+    await page.getByRole('button', { name: 'Login' }).click();
+    await expect(page).toHaveURL(origin + lists);
+    expect((await page.request.get(root + '/api/settings')).status()).toBe(200);
+
+    // Both sessions are live. Logging out under the nested path must not
+    // fall back to the original session cookie that the browser sends for /.
+    await page.goto(root + SETTINGS);
+    await move('');
+    await move(root);
+    expect((await page.request.post(root + '/api/logout')).status()).toBe(200);
+    expect((await page.request.get(root + '/api/settings')).status()).toBe(403);
+    await page.goto(root + SETTINGS);
+    await expect(page).toHaveURL(/\/apps\/news\/admin\/login\?/);
+  });
 
   test('keeps password login enabled when older clients omit the setting', async ({ page }) => {
     const data = await settings(page);

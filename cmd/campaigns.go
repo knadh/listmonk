@@ -130,7 +130,7 @@ func (a *App) ViewCampaign(c *echo.Context) error {
 
 	switch c.Param("tab") {
 	case "content", "attribs", "archive":
-		return c.Redirect(http.StatusFound, fmt.Sprintf("%s/campaigns/%d#tab=%s", uriAdmin, id, c.Param("tab")))
+		return c.Redirect(http.StatusFound, fmt.Sprintf("%s/campaigns/%d#tab=%s", a.urlCfg.URI(uriAdmin), id, c.Param("tab")))
 	}
 
 	// Check if the user has access to the campaign.

@@ -12,7 +12,6 @@ import (
 	"runtime"
 	"slices"
 	"strings"
-	"syscall"
 	"time"
 	"unicode/utf8"
 
@@ -483,12 +482,7 @@ func (a *App) handleSettingsRestart(c *echo.Context) error {
 	}
 
 	// No running campaigns. Reload the app.
-	go func() {
-		<-time.After(time.Millisecond * 500)
-		a.chReload <- syscall.SIGHUP
-	}()
-
-	return c.JSON(http.StatusOK, okResp{true})
+	return a.restart(c)
 }
 
 // logsView is the admin page view for the log viewer.

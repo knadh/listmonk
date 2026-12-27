@@ -26,13 +26,13 @@
 
 	<link href="{{ URI "/admin/static/oat.min.css" }}?v={{ .AssetVersion }}" rel="stylesheet" type="text/css" />
 	<link href="{{ URI "/admin/static/style.css" }}?v={{ .AssetVersion }}" rel="stylesheet" type="text/css" />
-	<link href="/public/custom.css?v={{ .CustomAssetVersion }}" rel="stylesheet" type="text/css">
-	<script src="/public/custom.js?v={{ .CustomAssetVersion }}" async defer></script>
+	<link href="{{ URI "/public/custom.css" }}?v={{ .CustomAssetVersion }}" rel="stylesheet" type="text/css">
+	<script src="{{ URI "/public/custom.js" }}?v={{ .CustomAssetVersion }}" async defer></script>
 
 	{{ if ne .FaviconURL "" }}
 		<link rel="icon" href="{{ .FaviconURL }}" type="image/x-icon" />
 	{{ else }}
-		<link rel="icon" href="/public/static/favicon.png?v={{ .AssetVersion }}" type="image/png" />
+		<link rel="icon" href="{{ URI "/public/static/favicon.png" }}?v={{ .AssetVersion }}" type="image/png" />
 	{{ end }}
 </head>
 <body class="admin-public">
@@ -43,7 +43,7 @@
 				{{ if ne .LogoURL "" }}
 					<img src="{{ .LogoURL }}" alt="{{ .Data.Title }}" />
 				{{ else }}
-					<img src="/public/static/logo.svg?v={{ .AssetVersion }}" alt="{{ .Data.Title }}" />
+					<img src="{{ URI "/public/static/logo.svg" }}?v={{ .AssetVersion }}" alt="{{ .Data.Title }}" />
 				{{ end }}
 				</a>
 			</div>

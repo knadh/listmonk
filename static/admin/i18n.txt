@@ -90,6 +90,7 @@ globals.terms.confirmed
 globals.terms.unconfirmed
 globals.terms.settings
 settings.confirmRestart
+settings.general.rootPathChangeConfirm
 settings.security.disablePasswordLoginConfirm
 settings.smtp.testEnterEmail
 

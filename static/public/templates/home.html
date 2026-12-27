@@ -2,7 +2,7 @@
 {{ template "header" .}}
 
 <section class="center">
-	<a href="admin" class="button">{{ L.T "globals.buttons.login" }}</a>
+	<a href="{{ URI "/admin" }}" class="button">{{ L.T "globals.buttons.login" }}</a>
 
 	<div class="home-options">
 		{{ if .EnablePublicSubPage }}

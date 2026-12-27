@@ -41,6 +41,23 @@ See [system templates](@/docs/templating.md#system-templates).
 
 ---
 
+## Hosting under a subpath
+Set **Settings → General → Root URL** to the full public URL, for example `https://example.com/apps/listmonk`. After restart, sign in at `/apps/listmonk/admin`. The API is at `/apps/listmonk/api` and the public health check is at `/apps/listmonk/health`.
+
+Configure the reverse proxy **before** changing the root URL. It must forward the full request path, including `/apps/listmonk`. For example, an nginx location inside an existing server block can use `proxy_pass` without a trailing slash to preserve the path.
+
+```nginx
+location /apps/listmonk/ {
+    proxy_pass http://127.0.0.1:9000;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+listmonk returns 404 for requests outside the configured path. Include the prefix on all routes below, including static files and uploads. Update integrations and OIDC callbacks when moving an existing instance. To keep links in previously sent emails working, forward the old public routes to the new ones, preserving the query string.
+
+Use `{{ URI "/admin" }}` in custom web templates to generate a path under the configured root.
+
 ## HTTP routes
 
 When configuring auth proxies and web application firewalls, use this table.
