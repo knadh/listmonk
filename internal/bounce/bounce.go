@@ -3,6 +3,7 @@ package bounce
 import (
 	"errors"
 	"log"
+	"sync"
 	"time"
 
 	"github.com/jmoiron/sqlx"
@@ -64,6 +65,10 @@ type Manager struct {
 	queries      *Queries
 	opt          Opt
 	log          *log.Logger
+
+	// Bounces are recorded one at a time, as recording counts a subscriber's
+	// existing bounces to decide on the action to take.
+	mu sync.Mutex
 }
 
 // Queries contains the queries.
@@ -125,7 +130,7 @@ func New(opt Opt, q *Queries, lo *log.Logger) (*Manager, error) {
 	return m, nil
 }
 
-// Run is a blocking function that listens for bounce events from webhooks and or mailboxes
+// Run is a blocking function that listens for bounce events from mailboxes
 // and executes them on the DB.
 func (m *Manager) Run() {
 	if m.opt.MailboxEnabled {
@@ -133,13 +138,8 @@ func (m *Manager) Run() {
 	}
 
 	for b := range m.queue {
-		if b.CreatedAt.IsZero() {
-			b.CreatedAt = time.Now()
-		}
-
-		if err := m.opt.RecordBounceCB(b); err != nil {
-			continue
-		}
+		// Errors are logged by the callback.
+		_ = m.Record(b)
 	}
 }
 
@@ -156,7 +156,14 @@ func (m *Manager) runMailboxScanner() {
 }
 
 // Record records a new bounce event given the subscriber's email or UUID.
+// It returns only after the bounce is saved, or with the error if it couldn't be.
 func (m *Manager) Record(b models.Bounce) error {
-	m.queue <- b
-	return nil
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if b.CreatedAt.IsZero() {
+		b.CreatedAt = time.Now()
+	}
+
+	return m.opt.RecordBounceCB(b)
 }

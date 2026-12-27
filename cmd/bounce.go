@@ -384,11 +384,17 @@ func (a *App) BounceWebhook(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("bounces.unknownService"))
 	}
 
-	// Insert bounces into the DB.
+	// Insert bounces into the DB. If any of them couldn't be saved, respond with an error
+	// so that the sender knows to retry.
+	failed := false
 	for _, b := range bounces {
 		if err := a.bounce.Record(b); err != nil {
 			a.log.Printf("error recording bounce: %v", err)
+			failed = true
 		}
+	}
+	if failed {
+		return echo.NewHTTPError(http.StatusInternalServerError, a.i18n.T("globals.messages.internalError"))
 	}
 
 	return c.JSON(http.StatusOK, okResp{true})
