@@ -1,7 +1,10 @@
 :root {
   --border: light-dark(#e5e7eb, #2d3139);
   --muted: light-dark(#f4f4f5, #1d1f25);
+  --nav-height: 3.75rem;
 }
+
+html { scroll-padding-top: calc(var(--nav-height) + var(--space-6)); }
 
 h1, h2, h3, h4, h5 {
   color: light-dark(#09090b, #f7f8f8);
@@ -74,9 +77,24 @@ hr {
   }
 }
 
-[data-sidebar-layout] { --sidebar-width: 18rem; }
+[data-sidebar-layout] {
+  --sidebar-width: 18rem;
+  height: auto;
+  min-height: 100dvh;
 
-main { scroll-padding-top: var(--space-6); }
+  > main { overflow: visible; }
+
+  > nav[data-topnav] {
+    position: sticky;
+    height: var(--nav-height);
+  }
+
+  > aside[data-sidebar] {
+    position: sticky;
+    top: var(--nav-height);
+    height: calc(100dvh - var(--nav-height));
+  }
+}
 
 main .container {
   --container-max: 80rem;
@@ -95,6 +113,7 @@ article {
   > h5 { font-size: var(--text-6); margin-block-start: var(--space-6); }
   > h1 + h2 { margin-block-start: var(--space-6); }
   td:first-child > code { white-space: nowrap; }
+  th, td { padding: var(--space-2) var(--space-4); }
   td { vertical-align: top; }
   .hosting td { vertical-align: middle; }
 }
@@ -102,16 +121,17 @@ article {
 .table {
   min-width: 0;
   border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
 
   thead { background: var(--muted); }
 }
 
 .toc {
   position: sticky;
-  top: 0;
+  top: calc(var(--nav-height) + var(--space-8));
   align-self: start;
   width: 14rem;
-  max-height: calc(100dvh - 8rem);
+  max-height: calc(100dvh - var(--nav-height) - var(--space-16));
   overflow: auto;
   overflow-wrap: anywhere;
   font-size: var(--text-7);
