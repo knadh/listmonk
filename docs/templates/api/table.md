@@ -4,7 +4,7 @@
     {% set model = part["$ref"] | split(pat="/") | last %}
     {% set part = api.components.schemas[model] %}
   {% endif %}
-  {% for name, prop in part.properties %}
+  {% for name, prop in part.properties | default(value={}) %}
     {% set_global fields = [...fields, {
       "name": name, "schema": prop, "description": prop.description,
       "required": name in requiredFields or name in (part.required | default(value=[])),

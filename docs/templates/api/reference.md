@@ -6,6 +6,7 @@
   {% for method, op in methods %}
     {% if tag in (op.tags | default(value=[])) %}
       {% set url = base ~ path %}
+      {% if op.servers %}{% set url = path %}{% endif %}
       {% set anchor = method ~ "-" ~ (url | replace(from="/", to="") | replace(from="{", to="") | replace(from="}", to="")) %}
       {% set_global endpoints = [...endpoints, {
         "method": method | upper, "url": url, "path": path, "anchor": anchor, "op": op

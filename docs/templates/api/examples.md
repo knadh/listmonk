@@ -1,4 +1,4 @@
-{% set result = op.responses["200"] %}
+{% set result = op.responses["202"] | default(value=op.responses["200"]) %}
 {% if result["$ref"] %}
   {% set key = result["$ref"] | split(pat="/") | last %}
   {% set result = api.components.responses[key] %}
@@ -28,7 +28,8 @@
 {% endif %}
 {% endfor %}
 {% else %}
-{% set url = server ~ e.path %}
+{% set endpoint = op.servers | default(value=api.servers) | first %}
+{% set url = endpoint.url ~ e.path %}
 {% for p in op.parameters | default(value=[]) %}
   {% if p.in == "path" %}
     {% set_global url = url | replace(from="{" ~ p.name ~ "}", to=p.example ~ "") %}

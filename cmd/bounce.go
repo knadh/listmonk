@@ -384,14 +384,15 @@ func (a *App) BounceWebhook(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("bounces.unknownService"))
 	}
 
-	// Insert bounces into the DB.
-	for _, b := range bounces {
-		if err := a.bounce.Record(b); err != nil {
-			a.log.Printf("error recording bounce: %v", err)
-		}
+	if len(bounces) == 0 {
+		return c.JSON(http.StatusOK, okResp{true})
 	}
 
-	return c.JSON(http.StatusOK, okResp{true})
+	if err := a.bounce.Enqueue(bounces); err != nil {
+		return echo.NewHTTPError(http.StatusServiceUnavailable, err.Error())
+	}
+
+	return c.JSON(http.StatusAccepted, okResp{true})
 }
 
 func (a *App) validateBounceFields(b models.Bounce) (models.Bounce, error) {

@@ -81,7 +81,7 @@ func NewPOP(opt Opt, lo *log.Logger) *POP {
 // Scan scans the mailbox and pushes the downloaded messages into the given channel.
 // The scanned messages are deleted from the server. A positive limit caps the
 // number of messages scanned.
-func (p *POP) Scan(limit int, ch chan models.Bounce) error {
+func (p *POP) Scan(limit int, ch chan []models.Bounce) error {
 	c, err := p.client.NewConn()
 	if err != nil {
 		return err
@@ -124,9 +124,12 @@ func (p *POP) Scan(limit int, ch chan models.Bounce) error {
 			p.lo.Printf("error parsing bounce message %d: %v", id, err)
 			continue
 		}
-		for _, bounce := range bounces {
-			bounce.Source = p.opt.Host
-			ch <- bounce
+		for i := range bounces {
+			bounces[i].Source = p.opt.Host
+		}
+
+		if len(bounces) > 0 {
+			ch <- bounces
 		}
 	}
 

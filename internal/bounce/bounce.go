@@ -14,7 +14,7 @@ import (
 // Mailbox represents a POP/IMAP mailbox client that can scan messages and pass
 // them to a given channel.
 type Mailbox interface {
-	Scan(limit int, ch chan models.Bounce) error
+	Scan(limit int, ch chan []models.Bounce) error
 }
 
 // Opt represents bounce processing options.
@@ -53,7 +53,7 @@ type Opt struct {
 
 // Manager handles e-mail bounces.
 type Manager struct {
-	queue        chan models.Bounce
+	queue        chan []models.Bounce
 	mailbox      Mailbox
 	SES          *webhooks.SES
 	Azure        *webhooks.Azure
@@ -77,7 +77,7 @@ func New(opt Opt, q *Queries, lo *log.Logger) (*Manager, error) {
 	m := &Manager{
 		opt:     opt,
 		queries: q,
-		queue:   make(chan models.Bounce, 1000),
+		queue:   make(chan []models.Bounce, 1000),
 		log:     lo,
 	}
 
@@ -125,21 +125,29 @@ func New(opt Opt, q *Queries, lo *log.Logger) (*Manager, error) {
 	return m, nil
 }
 
-// Run is a blocking function that listens for bounce events from webhooks and or mailboxes
-// and executes them on the DB.
+// Run writes queued webhook and mailbox bounces into DB.
 func (m *Manager) Run() {
 	if m.opt.MailboxEnabled {
 		go m.runMailboxScanner()
 	}
 
-	for b := range m.queue {
-		if b.CreatedAt.IsZero() {
-			b.CreatedAt = time.Now()
+	for batch := range m.queue {
+		for _, b := range batch {
+			if b.CreatedAt.IsZero() {
+				b.CreatedAt = time.Now()
+			}
+			_ = m.opt.RecordBounceCB(b)
 		}
+	}
+}
 
-		if err := m.opt.RecordBounceCB(b); err != nil {
-			continue
-		}
+// Enqueue enqueus a list of bounces which are written to the DB async.
+func (m *Manager) Enqueue(bounces []models.Bounce) error {
+	select {
+	case m.queue <- bounces:
+		return nil
+	default:
+		return errors.New("bounce queue full")
 	}
 }
 
@@ -153,10 +161,4 @@ func (m *Manager) runMailboxScanner() {
 
 		time.Sleep(m.opt.Mailbox.ScanInterval)
 	}
-}
-
-// Record records a new bounce event given the subscriber's email or UUID.
-func (m *Manager) Record(b models.Bounce) error {
-	m.queue <- b
-	return nil
 }

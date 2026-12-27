@@ -3361,6 +3361,108 @@ paths:
         "200":
           $ref: "#/components/responses/Success"
 
+  /webhooks/bounce:
+    post:
+      tags: [Bounces]
+      operationId: postBounce
+      servers: [{url: "http://localhost:9000"}]
+      summary: Queue a bounce or complaint.
+      description: >-
+        Requires `webhooks:post_bounce`. Identify the subscriber by email or UUID.
+        A `202` response confirms that listmonk queued the event in memory. If the database
+        write fails, listmonk logs the error and does not retry. On `503`, retry later.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              anyOf:
+                - required: [email]
+                - required: [subscriber_uuid]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: Subscriber email address.
+                  x-required: Unless `subscriber_uuid` is set
+                subscriber_uuid:
+                  type: string
+                  format: uuid
+                  description: Subscriber UUID.
+                  x-required: Unless `email` is set
+                type: {type: string, enum: [soft, hard, complaint], description: Bounce type.}
+                source: {type: string, description: Name of the reporting service.}
+                campaign_uuid: {type: string, format: uuid, description: Campaign UUID.}
+                meta: {type: object, description: Additional event details.}
+                created_at: {type: string, format: date-time, description: Time of the bounce.}
+            example: {email: john@example.com, type: complaint, source: api}
+      responses:
+        "202":
+          $ref: "#/components/responses/BounceAccepted"
+        "400":
+          description: Invalid JSON, subscriber identifier or bounce type.
+        "403":
+          description: Missing or invalid credentials or insufficient permissions.
+        "404":
+          description: Bounce webhooks are disabled.
+        "413":
+          description: The request body exceeds 1 MiB.
+        "503":
+          $ref: "#/components/responses/BounceUnavailable"
+
+  /webhooks/service/{service}:
+    post:
+      tags: [Bounces]
+      operationId: postServiceBounce
+      servers: [{url: "http://localhost:9000"}]
+      security: []
+      summary: Receive a provider notification.
+      description: >-
+        Use the [provider's payload and authentication settings](/docs/bounces/#external-webhooks).
+        Listmonk returns `202` when it queues the entire batch in memory, before writing to the database.
+        It returns `200` for subscription confirmations and ignored events. On `503`, retry the entire batch later.
+      parameters:
+        - in: path
+          name: service
+          required: true
+          description: Configured provider.
+          schema: {type: string, enum: [ses, azure, sendgrid, postmark, forwardemail, lettermint]}
+          example: postmark
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                - type: array
+                  items: {type: object}
+            example: {RecordType: SpamComplaint, Type: SpamComplaint, Email: john@example.com}
+      x-codeSamples:
+        - lang: Shell
+          label: Postmark
+          source: |-
+            curl -u 'postmark_user:password' 'http://localhost:9000/webhooks/service/postmark' \
+                -H 'Content-Type: application/json' \
+                --data '{"RecordType":"SpamComplaint","Type":"SpamComplaint","Email":"john@example.com"}'
+      responses:
+        "200":
+          description: Subscription confirmed or no bounce events to queue.
+        "202":
+          $ref: "#/components/responses/BounceAccepted"
+        "400":
+          description: Unknown or disabled provider, invalid notification or invalid signature.
+        "401":
+          description: Invalid Postmark credentials.
+        "404":
+          description: Bounce webhooks are disabled.
+        "413":
+          description: The request body exceeds 1 MiB.
+        "503":
+          $ref: "#/components/responses/BounceUnavailable"
+
   /health:
     get:
       tags: [Miscellaneous]
@@ -5324,6 +5426,26 @@ components:
         lists: {type: array, items: {$ref: "#/components/schemas/ListPermission"}}
       required: [name]
   responses:
+
+    BounceAccepted:
+      description: Queued for asynchronous processing. Database persistence is not guaranteed.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: {type: boolean}
+          example: {data: true}
+
+    BounceUnavailable:
+      description: Bounce processing is disabled or the queue is full. No events were queued.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: {type: string}
+          example: {message: bounce queue full}
 
     Success:
       description: Success

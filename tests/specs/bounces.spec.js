@@ -11,7 +11,7 @@ function bounceRow(page, email) {
 // Register a bounce for an email via the webhook endpoint.
 async function postBounce(page, type, email) {
   const res = await page.request.post('/webhooks/bounce', { data: { source: 'api', type, email } });
-  expect(res.ok()).toBeTruthy();
+  expect(res.status()).toBe(202);
 }
 
 async function subStatus(page, id) {
