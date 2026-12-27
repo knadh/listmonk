@@ -196,6 +196,8 @@
 <tr><td><span class="badge outline">GET</span></td><td><a href="https://listmonk.app/docs/apis/bounces/#get-apibouncesbounce_id">/api/bounces/{bounce_id}</a></td><td>Retrieve a specific bounce record.</td></tr>
 <tr><td><span class="badge outline">DELETE</span></td><td><a href="https://listmonk.app/docs/apis/bounces/#delete-apibouncesbounce_id">/api/bounces/{bounce_id}</a></td><td>Delete specific bounce record.</td></tr>
 <tr><td><span class="badge outline">PUT</span></td><td><a href="https://listmonk.app/docs/apis/bounces/#put-apibouncesblocklist">/api/bounces/blocklist</a></td><td>Blocklist bounced subscribers.</td></tr>
+<tr><td><span class="badge outline">POST</span></td><td><a href="https://listmonk.app/docs/apis/bounces/#post-webhooksbounce">/webhooks/bounce</a></td><td>Queue a bounce or complaint.</td></tr>
+<tr><td><span class="badge outline">POST</span></td><td><a href="https://listmonk.app/docs/apis/bounces/#post-webhooksserviceservice">/webhooks/service/{service}</a></td><td>Receive a provider notification.</td></tr>
 </tbody></table></div>
 <hr />
 <h2 id="get-apibounces"><a class="unstyled" href="#get-apibounces">GET /api/bounces</a></h2>
@@ -335,6 +337,44 @@
 <pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>{</span></span>
 <span class="giallo-l"><span style="color: #79B8FF;">  &quot;data&quot;</span><span>:</span><span style="color: #79B8FF;"> true</span></span>
 <span class="giallo-l"><span>}</span></span></code></pre>
+<hr />
+<h2 id="post-webhooksbounce"><a class="unstyled" href="#post-webhooksbounce">POST /webhooks/bounce</a></h2>
+<p>Requires <code>webhooks:post_bounce</code>. Identify the subscriber by email or UUID. A <code>202</code> response confirms that listmonk queued the event in memory. If the database write fails, listmonk logs the error and does not retry. On <code>503</code>, retry later.</p>
+<h3 id="parameters-5"><a class="unstyled" href="#parameters-5">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>email</code></td><td>string</td><td>Unless <code>subscriber_uuid</code> is set</td><td>Subscriber email address.</td></tr>
+<tr><td><code>subscriber_uuid</code></td><td>string</td><td>Unless <code>email</code> is set</td><td>Subscriber UUID.</td></tr>
+<tr><td><code>type</code></td><td>string</td><td>Yes</td><td>Bounce type. Options: <code>soft</code>, <code>hard</code>, <code>complaint</code>.</td></tr>
+<tr><td><code>source</code></td><td>string</td><td>No</td><td>Name of the reporting service.</td></tr>
+<tr><td><code>campaign_uuid</code></td><td>string</td><td>No</td><td>Campaign UUID.</td></tr>
+<tr><td><code>meta</code></td><td>JSON</td><td>No</td><td>Additional event details.</td></tr>
+<tr><td><code>created_at</code></td><td>string</td><td>No</td><td>Time of the bounce.</td></tr>
+</tbody></table></div>
+<h3 id="example-request-4"><a class="unstyled" href="#example-request-4">Example request</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;api_user:token&#39; &#39;http://localhost:9000/webhooks/bounce&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    -H</span><span style="color: #9ECBFF;"> &#39;Content-Type: application/json&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    --data</span><span style="color: #9ECBFF;"> &#39;{</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">      &quot;email&quot;: &quot;john@example.com&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">      &quot;type&quot;: &quot;complaint&quot;,</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">      &quot;source&quot;: &quot;api&quot;</span></span>
+<span class="giallo-l"><span style="color: #9ECBFF;">    }&#39;</span></span></code></pre><h3 id="example-response-5"><a class="unstyled" href="#example-response-5">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">  &quot;data&quot;</span><span>:</span><span style="color: #79B8FF;"> true</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<hr />
+<h2 id="post-webhooksserviceservice"><a class="unstyled" href="#post-webhooksserviceservice">POST /webhooks/service/{service}</a></h2>
+<p>Use the <a href="/docs/bounces/#external-webhooks">provider's payload and authentication settings</a>. Listmonk returns <code>202</code> when it queues the entire batch in memory, before writing to the database. It returns <code>200</code> for subscription confirmations and ignored events. On <code>503</code>, retry the entire batch later.</p>
+<h3 id="parameters-6"><a class="unstyled" href="#parameters-6">Parameters</a></h3>
+<div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>service</code></td><td>string</td><td>Yes</td><td>Configured provider. Options: <code>ses</code>, <code>azure</code>, <code>sendgrid</code>, <code>postmark</code>, <code>forwardemail</code>, <code>lettermint</code>.</td></tr>
+</tbody></table></div>
+<h3 id="example-request-postmark"><a class="unstyled" href="#example-request-postmark">Example request (Postmark)</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #B392F0;">curl</span><span style="color: #79B8FF;"> -u</span><span style="color: #9ECBFF;"> &#39;postmark_user:password&#39; &#39;http://localhost:9000/webhooks/service/postmark&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    -H</span><span style="color: #9ECBFF;"> &#39;Content-Type: application/json&#39;</span><span style="color: #79B8FF;"> \</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">    --data</span><span style="color: #9ECBFF;"> &#39;{&quot;RecordType&quot;:&quot;SpamComplaint&quot;,&quot;Type&quot;:&quot;SpamComplaint&quot;,&quot;Email&quot;:&quot;john@example.com&quot;}&#39;</span></span></code></pre><h3 id="example-response-6"><a class="unstyled" href="#example-response-6">Example response</a></h3>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="json"><span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: #79B8FF;">  &quot;data&quot;</span><span>:</span><span style="color: #79B8FF;"> true</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
       <hr>
       <nav class="hstack justify-between" aria-label="Adjacent pages">
         
@@ -362,6 +402,12 @@
       
       
       <a class="unstyled" href="#put-apibouncesblocklist">PUT <wbr>/api<wbr>/bounces<wbr>/blocklist</a>
+      
+      
+      <a class="unstyled" href="#post-webhooksbounce">POST <wbr>/webhooks<wbr>/bounce</a>
+      
+      
+      <a class="unstyled" href="#post-webhooksserviceservice">POST <wbr>/webhooks<wbr>/service<wbr>/{service}</a>
       
       
     </nav>
