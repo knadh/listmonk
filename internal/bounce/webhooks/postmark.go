@@ -66,21 +66,18 @@ func (p *Postmark) ProcessBounce(b []byte, c *echo.Context) ([]models.Bounce, er
 		return nil, nil
 	}
 
-	supportedBounceType := true
 	typ := models.BounceTypeHard
 	switch n.Type {
 	case "HardBounce", "BadEmailAddress", "ManuallyDeactivated":
 		typ = models.BounceTypeHard
-	case "SoftBounce", "Transient", "DnsError", "SpamNotification", "VirusNotification", "DMARCPolicy":
+	case "SoftBounce", "Transient", "DnsError", "SpamNotification", "VirusNotification", "DMARCPolicy", "Blocked":
 		typ = models.BounceTypeSoft
 	case "SpamComplaint":
 		typ = models.BounceTypeComplaint
 	default:
-		supportedBounceType = false
-	}
-
-	if !supportedBounceType {
-		return nil, fmt.Errorf("unsupported bounce type: %v", n.Type)
+		// Postmark does not retry 400 responses; ignore bounce types listmonk
+		// does not act on (e.g. AutoResponder, AddressChange, Unknown).
+		return nil, nil
 	}
 
 	// Look for the campaign ID in headers.
