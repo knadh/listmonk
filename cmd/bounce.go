@@ -290,7 +290,9 @@ func (a *App) BounceWebhook(c *echo.Context) error {
 				a.log.Printf("error processing SES notification: %v", err)
 				return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("globals.messages.invalidData"))
 			}
-			bounces = append(bounces, b)
+
+			// Record synchronously so SNS can retry failed writes.
+			return a.bounce.Record(b)
 
 		default:
 			return echo.NewHTTPError(http.StatusBadRequest, a.i18n.T("globals.messages.invalidData"))

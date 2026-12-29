@@ -133,12 +133,18 @@ func (m *Manager) Run() {
 
 	for batch := range m.queue {
 		for _, b := range batch {
-			if b.CreatedAt.IsZero() {
-				b.CreatedAt = time.Now()
-			}
-			_ = m.opt.RecordBounceCB(b)
+			_ = m.Record(b)
 		}
 	}
+}
+
+// Record writes a bounce synchronously to the DB.
+func (m *Manager) Record(b models.Bounce) error {
+	if b.CreatedAt.IsZero() {
+		b.CreatedAt = time.Now()
+	}
+
+	return m.opt.RecordBounceCB(b)
 }
 
 // Enqueue enqueus a list of bounces which are written to the DB async.
