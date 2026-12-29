@@ -170,8 +170,10 @@ func V7_0_0(db *sqlx.DB, fs stuffbin.FileSystem, ko *koanf.Koanf, lo *log.Logger
 		return err
 	}
 
-	// List analytics.
+	// List pagination and analytics.
 	if _, err := db.Exec(`
+CREATE INDEX IF NOT EXISTS idx_sub_lists_list_sub ON subscriber_lists(list_id, subscriber_id);
+DROP INDEX IF EXISTS idx_sub_lists_list_id;
 CREATE INDEX IF NOT EXISTS idx_sub_lists_created_at ON subscriber_lists(created_at);
 CREATE INDEX IF NOT EXISTS idx_sub_lists_unsubscribed_updated_at ON subscriber_lists(updated_at) WHERE status = 'unsubscribed';
 

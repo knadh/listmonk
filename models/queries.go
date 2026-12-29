@@ -36,6 +36,11 @@ type Queries struct {
 
 	// Non-prepared arbitrary subscriber queries.
 	QuerySubscribers                       string     `query:"query-subscribers"`
+	QuerySubscribersIDs                    string     `query:"query-subscribers-ids"`
+	QuerySubscribersListIDs                string     `query:"query-subscribers-list-ids"`
+	QuerySubscribersMembershipIDs          string     `query:"query-subscribers-membership-ids"`
+	QuerySubscribersMembershipFilter       string     `query:"query-subscribers-membership-filter"`
+	QuerySubscribersCustomIDs              string     `query:"query-subscribers-custom-ids"`
 	QuerySubscribersCount                  string     `query:"query-subscribers-count"`
 	QuerySubscribersCountAll               *sqlx.Stmt `query:"query-subscribers-count-all"`
 	QuerySubscribersForExport              string     `query:"query-subscribers-for-export"`

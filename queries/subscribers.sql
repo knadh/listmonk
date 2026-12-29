@@ -289,12 +289,54 @@ DELETE FROM subscriber_lists
 
 -- name: query-subscribers
 -- raw: true
--- Unprepared statement for issuring arbitrary WHERE conditions for
--- searching subscribers. While the results are sliced using offset+limit,
--- there's a COUNT() OVER() that still returns the total result count
--- for pagination in the frontend, albeit being a field that'll repeat
--- with every resultant row.
-SELECT DISTINCT subscribers.* FROM subscribers
+-- Page through IDs before fetching full rows. Repeat the ordering after the join.
+SELECT subscribers.* FROM subscribers
+    JOIN (%s ORDER BY %s OFFSET $%d LIMIT NULLIF($%d, 0)) AS page USING (id)
+    ORDER BY %s;
+
+-- name: query-subscribers-count
+-- raw: true
+SELECT COUNT(*) FROM (%s) AS matched;
+
+-- name: query-subscribers-ids
+-- raw: true
+SELECT id FROM subscribers
+    WHERE ($1 = '' OR name ~* ('***=' || $1) OR email ~* ('***=' || $1))
+    AND ($2 = '' OR status = $2::subscriber_status)
+
+-- name: query-subscribers-membership-filter
+-- raw: true
+-- Append only when needed. An OR around EXISTS prevents a semi-join.
+AND EXISTS (
+    SELECT 1 FROM subscriber_lists
+    WHERE subscriber_id = subscribers.id
+    -- Equality lets Postgres scan (list_id, subscriber_id) in subscriber order.
+    AND CASE CARDINALITY($3::INT[])
+        WHEN 0 THEN TRUE
+        WHEN 1 THEN list_id = $3[1]
+        ELSE list_id = ANY($3)
+    END
+    AND ($4 = '' OR status = $4::subscription_status)
+)
+
+-- name: query-subscribers-list-ids
+-- raw: true
+-- A single list has at most one row per subscriber.
+SELECT subscriber_id AS id FROM subscriber_lists
+    WHERE list_id = $1 AND ($2 = '' OR status = $2::subscription_status)
+
+-- name: query-subscribers-membership-ids
+-- raw: true
+-- A subscriber can match multiple lists or have the same status on several lists.
+SELECT subscriber_id AS id FROM subscriber_lists
+    WHERE (CARDINALITY($1::INT[]) = 0 OR list_id = ANY($1))
+    AND ($2 = '' OR status = $2::subscription_status)
+    GROUP BY subscriber_id
+
+-- name: query-subscribers-custom-ids
+-- raw: true
+-- Advanced expressions can reference the joined subscriber_lists row.
+SELECT subscribers.id FROM subscribers
     LEFT JOIN subscriber_lists
     ON (
         -- Optional list filtering.
@@ -309,25 +351,7 @@ SELECT DISTINCT subscribers.* FROM subscribers
         ELSE TRUE END)
     AND ($4 = '' OR subscribers.status = $4::subscriber_status)
     AND (%query%)
-    ORDER BY %order% OFFSET $5 LIMIT (CASE WHEN $6 < 1 THEN NULL ELSE $6 END);
-
--- name: query-subscribers-count
--- Replica of query-subscribers for obtaining the results count.
-SELECT COUNT(DISTINCT subscribers.id) AS total FROM subscribers
-    LEFT JOIN subscriber_lists
-    ON (
-        -- Optional list filtering.
-        (CARDINALITY($1::INT[]) > 0 OR $2 != '')
-        AND subscriber_lists.subscriber_id = subscribers.id
-        AND ($2 = '' OR subscriber_lists.status = $2::subscription_status)
-    )
-    WHERE (CARDINALITY($1) = 0 OR subscriber_lists.list_id = ANY($1::INT[]))
-    AND ($2 = '' OR subscriber_lists.subscriber_id IS NOT NULL)
-    AND (CASE WHEN $3 != '' THEN
-        name ~* ('***=' || $3) OR email ~* ('***=' || $3)
-        ELSE TRUE END)
-    AND ($4 = '' OR subscribers.status = $4::subscriber_status)
-    AND (%query%);
+    GROUP BY subscribers.id
 
 -- name: query-subscribers-count-all
 -- Cached query for getting the "all" subscriber count without arbitrary conditions.

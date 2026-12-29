@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"slices"
 	"strings"
@@ -17,6 +18,7 @@ import (
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v5"
 	"github.com/lib/pq"
+	"github.com/lib/pq/pqerror"
 )
 
 const (
@@ -112,65 +114,105 @@ func (c *Core) GetSubscribersByEmail(emails []string) (models.Subscribers, error
 	return out, nil
 }
 
-// QuerySubscribers queries and returns paginated subscrribers based on the given params including the total count.
+// QuerySubscribers returns a page of subscribers and the total number of matches.
 func (c *Core) QuerySubscribers(searchStr, queryExp string, listIDs []int, subStatus, subscriberStatus string, order, orderBy string, offset, limit int) (models.Subscribers, int, error) {
-	// Sort params.
-	if !strSliceContains(orderBy, subQuerySortFields) {
-		orderBy = "subscribers.id"
-	}
 	if order != models.OrderAsc && order != models.OrderDesc {
 		order = models.OrderDesc
 	}
+	byID := !strSliceContains(orderBy, subQuerySortFields)
+	sort := "id " + order
+	if !byID {
+		sort = "subscribers." + orderBy + " " + order + ", " + sort
+	}
 
-	// Required for pq.Array()
 	if listIDs == nil {
 		listIDs = []int{}
 	}
+	queryExp, subStatus = models.ApplyOrphanFilter(queryExp, subStatus)
 
-	// There's an arbitrary query condition.
-	cond := "TRUE"
-	if queryExp != "" {
-		cond = queryExp
+	plain := queryExp == "" && searchStr == "" && subscriberStatus == ""
+	singleList := len(listIDs) == 1 && listIDs[0] > 0
+	filterMembership := len(listIDs) > 0 || subStatus != ""
+
+	ids := c.q.QuerySubscribersIDs
+	args := []any{searchStr, subscriberStatus}
+	switch {
+	case queryExp != "":
+		ids = strings.ReplaceAll(c.q.QuerySubscribersCustomIDs, "%query%", queryExp)
+		args = []any{pq.Array(listIDs), subStatus, searchStr, subscriberStatus}
+		if err := validateQueryTables(context.Background(), c.db, ids, allowedSubQueryTables, args...); err != nil {
+			c.log.Printf("error validating query tables: %v", err)
+			return nil, 0, echo.NewHTTPError(http.StatusBadRequest,
+				c.i18n.Ts("subscribers.errorPreparingQuery", "error", err.Error()))
+		}
+	case plain && singleList && byID:
+		ids = c.q.QuerySubscribersListIDs
+		args = []any{listIDs[0], subStatus}
+	case plain && filterMembership && byID:
+		ids = c.q.QuerySubscribersMembershipIDs
+		args = []any{pq.Array(listIDs), subStatus}
+	case filterMembership:
+		ids += " " + c.q.QuerySubscribersMembershipFilter
+		args = append(args, pq.Array(listIDs), subStatus)
 	}
 
-	// Handle the special "none" subscription status for orphan subscribers.
-	cond, subStatus = models.ApplyOrphanFilter(cond, subStatus)
-
-	// stmt is the raw SQL query.
-	stmt := strings.ReplaceAll(c.q.QuerySubscribers, "%query%", cond)
-	stmt = strings.ReplaceAll(stmt, "%order%", orderBy+" "+order)
-
-	// Validate the tables used in the query.
-	if err := validateQueryTables(context.Background(), c.db, stmt, allowedSubQueryTables, pq.Array(listIDs), subStatus, searchStr, subscriberStatus, offset, limit); err != nil {
-		c.log.Printf("error validating query tables: %v", err)
-		return nil, 0, echo.NewHTTPError(http.StatusBadRequest,
-			c.i18n.Ts("subscribers.errorPreparingQuery", "error", err.Error()))
-	}
-
-	// Create a readonly transaction that just does COUNT() to obtain the count of results
-	// and to ensure that the arbitrary query is indeed readonly.
-	total, err := c.getSubscriberCount(searchStr, cond, subStatus, subscriberStatus, listIDs)
-	if err != nil {
-		c.log.Printf("error getting subscriber count: %v", err)
-		return nil, 0, err
-	}
-
-	// No results.
-	if total == 0 {
-		return models.Subscribers{}, 0, nil
-	}
-
-	tx, err := c.db.BeginTxx(context.Background(), &sql.TxOptions{ReadOnly: true})
+	// The page, live total and list memberships must describe the same snapshot.
+	tx, err := c.db.BeginTxx(context.Background(), &sql.TxOptions{ReadOnly: true, Isolation: sql.LevelRepeatableRead})
 	if err != nil {
 		c.log.Printf("error preparing subscriber query: %v", err)
 		return nil, 0, echo.NewHTTPError(http.StatusBadRequest, c.i18n.Ts("subscribers.errorPreparingQuery", "error", pqErrMsg(err)))
 	}
 	defer tx.Rollback()
 
+	// Only global and single-list totals are cached. Lists can overlap.
+	useCache := c.consts.CacheSlowQueries && plain && (singleList || !filterMembership)
+	var total int
+	count := func() error {
+		return tx.Get(&total, fmt.Sprintf(c.q.QuerySubscribersCount, ids), args...)
+	}
+	if !useCache {
+		if err := count(); err != nil {
+			return nil, 0, c.subscriberQueryError(err)
+		}
+		if total == 0 {
+			return models.Subscribers{}, 0, nil
+		}
+		// For selective searches, LIMIT can favor scanning the entire ID index
+		// over the trigram indexes. The snapshot guarantees these matches fit.
+		if searchStr != "" && queryExp == "" && total <= limit && limit <= math.MaxInt32 {
+			limit = 0
+		}
+	}
+
+	stmt := fmt.Sprintf(c.q.QuerySubscribers, ids, sort, len(args)+1, len(args)+2, sort)
 	var out models.Subscribers
-	if err := tx.Select(&out, stmt, pq.Array(listIDs), subStatus, searchStr, subscriberStatus, offset, limit); err != nil {
-		return nil, 0, echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorFetching", "name", "{globals.terms.subscribers}", "error", pqErrMsg(err)))
+	if err := tx.Select(&out, stmt, append(args, offset, max(limit, 0))...); err != nil {
+		return nil, 0, c.subscriberQueryError(err)
+	}
+
+	if useCache {
+		switch {
+		case offset > 0 && len(out) == 0:
+			err = count()
+		case limit <= 0 || len(out) < limit:
+			// A short page gives the exact total.
+			total = offset + len(out)
+		default:
+			err = tx.Stmtx(c.q.QuerySubscribersCountAll).Get(&total, pq.Array(listIDs), subStatus)
+			// A stale count at or below the page boundary can hide the next page.
+			if err == nil && total <= offset+len(out) {
+				err = count()
+			}
+		}
+		if err != nil {
+			return nil, 0, c.subscriberQueryError(err)
+		}
+		if total == 0 {
+			return models.Subscribers{}, 0, nil
+		}
+	}
+	if len(out) == 0 {
+		return out, total, nil
 	}
 
 	// Lazy load lists for each subscriber.
@@ -181,6 +223,16 @@ func (c *Core) QuerySubscribers(searchStr, queryExp string, listIDs []int, subSt
 	}
 
 	return out, total, nil
+}
+
+func (c *Core) subscriberQueryError(err error) error {
+	// Ordinary queries skip EXPLAIN, so invalid parameters now surface at execution.
+	if e, ok := err.(*pq.Error); ok && e.Code.Class() == pqerror.ClassDataException {
+		return echo.NewHTTPError(http.StatusBadRequest, c.i18n.Ts("subscribers.errorPreparingQuery", "error", pqErrMsg(err)))
+	}
+	c.log.Printf("error querying subscribers: %v", err)
+	return echo.NewHTTPError(http.StatusInternalServerError,
+		c.i18n.Ts("globals.messages.errorFetching", "name", "{globals.terms.subscribers}", "error", pqErrMsg(err)))
 }
 
 // GetSubscriberLists returns a subscriber's lists based on the given conditions.
@@ -619,41 +671,6 @@ func (c *Core) DeleteBlocklistedSubscribers() (int, error) {
 
 	n, _ := res.RowsAffected()
 	return int(n), nil
-}
-
-func (c *Core) getSubscriberCount(searchStr, queryExp, subStatus, subscriberStatus string, listIDs []int) (int, error) {
-	// If there's no condition, it's a "get all" call which can probably be optionally pulled from cache.
-	// The cached stats don't track the subscriber status, so skip the cache when there's a query filter.
-	if queryExp == "" && subscriberStatus == "" {
-		_ = c.refreshCache(matListSubStats, false)
-
-		total := 0
-		if err := c.q.QuerySubscribersCountAll.Get(&total, pq.Array(listIDs), subStatus); err != nil {
-			return 0, echo.NewHTTPError(http.StatusInternalServerError,
-				c.i18n.Ts("globals.messages.errorFetching", "name", "{globals.terms.subscribers}", "error", pqErrMsg(err)))
-		}
-
-		return total, nil
-	}
-
-	// Create a readonly transaction that just does COUNT() to obtain the count of results
-	// and to ensure that the arbitrary query is indeed readonly.
-	stmt := strings.ReplaceAll(c.q.QuerySubscribersCount, "%query%", queryExp)
-	tx, err := c.db.BeginTxx(context.Background(), &sql.TxOptions{ReadOnly: true})
-	if err != nil {
-		c.log.Printf("error preparing subscriber query: %v", err)
-		return 0, echo.NewHTTPError(http.StatusBadRequest, c.i18n.Ts("subscribers.errorPreparingQuery", "error", pqErrMsg(err)))
-	}
-	defer tx.Rollback()
-
-	// Execute the readonly query and get the count of results.
-	total := 0
-	if err := tx.Get(&total, stmt, pq.Array(listIDs), subStatus, searchStr, subscriberStatus); err != nil {
-		return 0, echo.NewHTTPError(http.StatusInternalServerError,
-			c.i18n.Ts("globals.messages.errorFetching", "name", "{globals.terms.subscribers}", "error", pqErrMsg(err)))
-	}
-
-	return total, nil
 }
 
 // validateQueryTables checks if the query accesses only allowed tables.

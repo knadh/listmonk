@@ -81,10 +81,11 @@ var (
 type subscribersView struct {
 	adminView
 
-	Subscribers []models.Subscriber
-	Page        models.PageProps
-	AllLists    []models.List
-	CurrentList *models.List
+	Subscribers      []models.Subscriber
+	Page             models.PageProps
+	AllLists         []models.List
+	CurrentList      *models.List
+	CacheSlowQueries bool
 }
 
 // subscriberView is the admin page view for a single subscriber.
@@ -152,11 +153,12 @@ func (a *App) ViewSubscribers(c *echo.Context) error {
 	}
 
 	data := subscribersView{
-		adminView:   newAdminView(c, a.i18n.T("globals.terms.subscribers"), "", "subscribers.all"),
-		Subscribers: subs,
-		Page:        props,
-		AllLists:    allLists,
-		CurrentList: curList,
+		adminView:        newAdminView(c, a.i18n.T("globals.terms.subscribers"), "", "subscribers.all"),
+		Subscribers:      subs,
+		Page:             props,
+		AllLists:         allLists,
+		CurrentList:      curList,
+		CacheSlowQueries: ko.Bool("app.cache_slow_queries"),
 	}
 
 	return renderPaginated(c, "admin-subscribers", data, data.Page, len(subs))

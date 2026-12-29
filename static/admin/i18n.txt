@@ -79,8 +79,10 @@ globals.buttons.subscribe
 public.subName
 globals.fields.email
 subscribers.confirmDelete
+subscribers.confirmDeleteAll
 subscribers.confirmExport
 subscribers.confirmBlocklist
+subscribers.confirmBlocklistAll
 subscribers.subscribersDeleted
 subscribers.listChangeApplied
 subscribers.sentOptinConfirm

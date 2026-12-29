@@ -10,6 +10,7 @@
 <script>
 	window._lists = {{ ToJSON $d.AllLists }};
 	window._filters = {
+		cacheSlowQueries: {{ $d.CacheSlowQueries }},
 		listIDs: {{ if $d.CurrentList }}[{{ $d.CurrentList.ID }}]{{ else }}{{ ToJSON (index $d.Page.QueryParams "list_id") }}{{ end }},
 		search: {{ ToJSON $d.Page.Search }},
 		query: {{ ToJSON $d.Page.Query }},
@@ -63,6 +64,10 @@
 		</div>
 	</header>
 
+	{{- if $d.CacheSlowQueries }}
+		<p class="text-small text-light">{{ .L.T "globals.messages.slowQueriesCached" }}</p>
+	{{- end }}
+
 	<div class="card page-content has-table">
 		<div class="table-wrapper" x-data="table({ query: {{ ToJSON $d.Page.Query }}, filters: {{ ToJSON $d.Page.QueryParams }}, total: {{ $d.Page.Total }} })" :aria-busy="isLoading('subscribers')" @change="onChange($event)">
 			<template x-if="numSelected > 0">
@@ -81,7 +86,7 @@
 							<button type="button" role="menuitem" class="ghost" data-testid="btn-manage-lists" @click.prevent="onOpenManageLists(allSelected, selected)">{{ Icon "list" }} {{ .L.T "subscribers.manageLists" }}</button>
 							<button type="button" role="menuitem" class="ghost" data-testid="btn-manage-blocklist" @click.prevent="onBlocklistSelected(allSelected, selected, total)">{{ Icon "user-x" }} {{ .L.T "globals.terms.blocklist" }}</button>
 							<hr />
-							<button type="button" role="menuitem" class="ghost" data-variant="danger" data-testid="btn-delete-subscribers" :disabled="isLoading('subscribers')" @click.prevent="onDeleteSelected(allSelected, selected, total)">{{ Icon "trash-2" }} {{ .L.T "globals.buttons.delete" }} <span x-text="numSelected"></span></button>
+							<button type="button" role="menuitem" class="ghost" data-variant="danger" data-testid="btn-delete-subscribers" :disabled="isLoading('subscribers')" @click.prevent="onDeleteSelected(allSelected, selected, total)">{{ Icon "trash-2" }} {{ .L.T "globals.buttons.delete" }} <span x-text="allSelected && subscriberFilters.cacheSlowQueries ? '' : numSelected"></span></button>
 						{{- end }}
 					</menu>
 				</ot-dropdown>

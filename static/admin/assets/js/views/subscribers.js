@@ -211,7 +211,9 @@ function component(sub = null) {
 
     async onDeleteSelected(allSelected, selected, total) {
       const num = allSelected ? total : selected.length;
-      if (!(await u.confirm(i18n.tc('subscribers.confirmDelete', num)))) {
+      const cached = allSelected && filters.cacheSlowQueries;
+      const message = cached ? i18n.t('subscribers.confirmDeleteAll') : i18n.tc('subscribers.confirmDelete', num);
+      if (!(await u.confirm(message))) {
         return;
       }
 
@@ -223,12 +225,14 @@ function component(sub = null) {
         await api('subscribers', '/subscribers/query/delete', 'POST', this._queryBody());
       }
 
-      u.reload({ message: i18n.tc('subscribers.subscribersDeleted', num) });
+      u.reload({ message: cached ? i18n.t('globals.messages.done') : i18n.tc('subscribers.subscribersDeleted', num) });
     },
 
     async onBlocklistSelected(allSelected, selected, total) {
       const num = allSelected ? total : selected.length;
-      if (!(await u.confirm(i18n.tc('subscribers.confirmBlocklist', num)))) {
+      const message = allSelected && filters.cacheSlowQueries
+        ? i18n.t('subscribers.confirmBlocklistAll') : i18n.tc('subscribers.confirmBlocklist', num);
+      if (!(await u.confirm(message))) {
         return;
       }
 
