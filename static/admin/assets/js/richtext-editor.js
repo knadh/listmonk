@@ -51,6 +51,7 @@ class RichtextEditor extends HTMLElement {
   #clearFind = null;
   #refreshFind = null;
   #mediaUpload = null;
+  #imgKeydown = null;
 
   connectedCallback() {
     if (Object.hasOwn(this, 'value')) {
@@ -138,6 +139,10 @@ class RichtextEditor extends HTMLElement {
   disconnectedCallback() {
     this.#mediaUpload?.abort();
     this.#clearFind?.();
+    if (this.#imgKeydown) {
+      document.removeEventListener('keydown', this.#imgKeydown, true);
+      this.#imgKeydown = null;
+    }
     this.#resizeObs?.disconnect();
     this.#resizeObs = null;
     this.editor?.destroy();
@@ -282,6 +287,14 @@ class RichtextEditor extends HTMLElement {
     ed[dir + (inList ? 'ListLevel' : 'QuoteLevel')]();
   }
 
+  // Currently selected image, including Squire's resize-overlay selection.
+  #selectedImage() {
+    const img = this.editor?._imageResizer?._currentImage
+      || (document.activeElement?.matches?.('img') ? document.activeElement : null)
+      || closestInSelection(this.editor, this.content, 'img');
+    return img && this.content.contains(img) ? img : null;
+  }
+
   // Active-state.
   #updateState() {
     const ed = this.editor;
@@ -297,10 +310,13 @@ class RichtextEditor extends HTMLElement {
     this.#toolbar.querySelector('[popovertarget="rte-backcolor"]')?.classList.toggle('is-active', !!font.backgroundColor);
 
     // Link / image.
+    const img = this.#selectedImage();
+    const imgLink = img?.closest('a[href]');
     this.#toolbar.querySelector('[data-cmd="link"]')
-      ?.classList.toggle('is-active', !!closestInSelection(ed, this.content, 'a[href]'));
+      ?.classList.toggle('is-active', !!(closestInSelection(ed, this.content, 'a[href]')
+        || (imgLink && this.content.contains(imgLink))));
     this.#toolbar.querySelector('[data-cmd="image"]')
-      ?.classList.toggle('is-active', !!closestInSelection(ed, this.content, 'img'));
+      ?.classList.toggle('is-active', !!img);
 
     // Alignment.
     const align = this.getAlign();
@@ -394,13 +410,20 @@ class RichtextEditor extends HTMLElement {
     const d = this.#dialog('link');
     const f = d.querySelector('form');
     const sel = ed.getSelectedText();
-    const a = closestInSelection(ed, this.content, 'a');
+    const img = this.#selectedImage();
+    const imgLink = img?.closest('a');
+    const a = closestInSelection(ed, this.content, 'a')
+      || (imgLink && this.content.contains(imgLink) ? imgLink : null);
 
     // Pre-fill value from an existing link under the cursor?
     const href = a?.getAttribute('href') ?? '';
     const tracked = href.endsWith(TRACK_SUFFIX);
     f.url.value = tracked ? href.slice(0, -TRACK_SUFFIX.length) : href;
     f.text.value = a ? a.textContent : sel;
+    const textField = f.text.closest('[data-field]');
+    if (textField) {
+      textField.hidden = !!img && !a?.textContent.trim();
+    }
     f.title.value = a?.getAttribute('title') ?? '';
     f.track.checked = a ? tracked : localStorage.getItem(TRACK_KEY) === 'true';
 
@@ -424,11 +447,14 @@ class RichtextEditor extends HTMLElement {
         attrs.title = f.title.value.trim();
       }
 
+      if (ed._imageResizer?._currentImage) {
+        this.content.click();
+      }
       ed.focus();
       const label = f.text.value.trim();
-      if (a) {
+      if (a || img) {
         const range = document.createRange();
-        range.selectNode(a);
+        range.selectNode(a || img);
         ed.setSelection(range);
         ed.makeLink(url, attrs);
       } else if (label && !sel) {
@@ -444,7 +470,15 @@ class RichtextEditor extends HTMLElement {
     };
 
     d.querySelector('[data-rte-act="unlink"]').onclick = () => {
+      if (ed._imageResizer?._currentImage) {
+        this.content.click();
+      }
       ed.focus();
+      if (a) {
+        const range = document.createRange();
+        range.selectNode(a);
+        ed.setSelection(range);
+      }
       ed.removeLink();
       d.close();
     };
@@ -993,6 +1027,17 @@ class RichtextEditor extends HTMLElement {
     };
 
     Object.entries(keys).forEach(([key, fn]) => this.editor.setKeyHandler(key, fn));
+
+    // When Squire selects an image it blurs the editor, focuses the <img>, and
+    // captures document keydown events, so handle Ctrl/Cmd+K in capture phase.
+    this.#imgKeydown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && this.editor?._imageResizer?._currentImage) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.#openLink();
+      }
+    };
+    document.addEventListener('keydown', this.#imgKeydown, true);
   }
 
   // Delegate splitting to Squire, then keep a trailing line break visible.
