@@ -103,12 +103,18 @@ function listenErrorEvents() {
 
   // Extract the message out of `file.go:123: message` log lines.
   const reMatchLog = /(.+?)\.go:\d+:(.+?)$/im;
-  const src = new EventSource(`${urls.api}/events?type=error`, { withCredentials: true });
-
+  const maxEvents = 50;
+  let src;
   let numEv = 0;
-  src.onmessage = (e) => {
+
+  function connect() {
+    src = new EventSource(`${urls.api}/events?type=error`, { withCredentials: true });
+    src.onmessage = onMessage;
+  }
+
+  function onMessage(e) {
     // Cap the number of toasts to not flood the UI on a burst of errors.
-    if (numEv >= 50) {
+    if (numEv >= maxEvents) {
       src.close();
       return;
     }
@@ -127,7 +133,17 @@ function listenErrorEvents() {
 
     const msg = reMatchLog.exec(d.message.trim());
     u.toast(msg ? msg[2].trim() : d.message, 'error');
-  };
+  }
+
+  connect();
+
+  // Pages in the back/forward cache can hold HTTP/1.1 connections open.
+  window.addEventListener('pagehide', () => src.close());
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && numEv < maxEvents) {
+      connect();
+    }
+  });
 }
 
 // Return the global Alpine store.
