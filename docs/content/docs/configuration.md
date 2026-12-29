@@ -56,7 +56,7 @@ location /apps/listmonk/ {
 
 listmonk returns 404 for requests outside the configured path. Include the prefix on all routes below, including static files and uploads. Update integrations and OIDC callbacks when moving an existing instance. To keep links in previously sent emails working, forward the old public routes to the new ones, preserving the query string.
 
-Use `{{ URI "/admin" }}` in custom web templates to generate a path under the configured root.
+Use `{% raw %}{{ URI "/admin" }}{% endraw %}` in custom web templates to generate a path under the configured root.
 
 ## HTTP routes
 
