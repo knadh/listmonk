@@ -3421,8 +3421,8 @@ paths:
       summary: Receive a provider notification.
       description: >-
         Use the [provider's payload and authentication settings](/docs/bounces/#external-webhooks).
-        Listmonk returns `202` when it queues the entire batch in memory, before writing to the database.
-        It returns `200` for subscription confirmations and ignored events. On `503`, retry the entire batch later.
+        Listmonk processes SES notifications synchronously and queues other providers' events in memory.
+        On `503`, retry the entire batch later.
       parameters:
         - in: path
           name: service
@@ -3449,7 +3449,7 @@ paths:
                 --data '{"RecordType":"SpamComplaint","Type":"SpamComplaint","Email":"john@example.com"}'
       responses:
         "200":
-          description: Subscription confirmed or no bounce events to queue.
+          description: SES notification processed, subscription confirmed or event ignored.
         "202":
           $ref: "#/components/responses/BounceAccepted"
         "400":
@@ -3460,6 +3460,8 @@ paths:
           description: Bounce webhooks are disabled.
         "413":
           description: The request body exceeds 1 MiB.
+        "500":
+          description: Failed to save the SES notification.
         "503":
           $ref: "#/components/responses/BounceUnavailable"
 
@@ -3643,6 +3645,9 @@ paths:
                       - type: object
                         properties:
                           needs_restart: {type: boolean}
+                      - type: object
+                        properties:
+                          redirect_url: {type: string, description: Path to the new admin settings page. Sent when the path in the root URL changes.}
       description: The response indicates whether a restart is pending.
 
   /settings/smtp/test:
@@ -3696,6 +3701,9 @@ paths:
                       - type: object
                         properties:
                           needs_restart: {type: boolean}
+                      - type: object
+                        properties:
+                          redirect_url: {type: string, description: Path to the new admin settings page. Sent when the path in the root URL changes.}
 
   /admin/reload:
     post:
@@ -3704,7 +3712,18 @@ paths:
       summary: Restart the application.
       responses:
         "200":
-          $ref: "#/components/responses/Success"
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    oneOf:
+                      - {type: boolean}
+                      - type: object
+                        properties:
+                          redirect_url: {type: string, description: Path to the new admin settings page. Sent when the path in the root URL changes.}
 
   /logs:
     get:
@@ -4874,6 +4893,7 @@ components:
       type: object
       properties:
         root_url: {type: string}
+        root_path: {type: string, description: Path prefix without a trailing slash. Empty for root installations.}
         from_email: {type: string}
         from_emails: {type: array, items: {type: string}}
         public_subscription:

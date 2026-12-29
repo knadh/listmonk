@@ -363,7 +363,7 @@
 <span class="giallo-l"><span>}</span></span></code></pre>
 <hr />
 <h2 id="post-webhooksserviceservice"><a class="unstyled" href="#post-webhooksserviceservice">POST /webhooks/service/{service}</a></h2>
-<p>Use the <a href="/docs/bounces/#external-webhooks">provider's payload and authentication settings</a>. Listmonk returns <code>202</code> when it queues the entire batch in memory, before writing to the database. It returns <code>200</code> for subscription confirmations and ignored events. On <code>503</code>, retry the entire batch later.</p>
+<p>Use the <a href="/docs/bounces/#external-webhooks">provider's payload and authentication settings</a>. Listmonk processes SES notifications synchronously and queues other providers' events in memory. On <code>503</code>, retry the entire batch later.</p>
 <h3 id="parameters-6"><a class="unstyled" href="#parameters-6">Parameters</a></h3>
 <div class="table mb-6"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>service</code></td><td>string</td><td>Yes</td><td>Configured provider. Options: <code>ses</code>, <code>azure</code>, <code>sendgrid</code>, <code>postmark</code>, <code>forwardemail</code>, <code>lettermint</code>.</td></tr>

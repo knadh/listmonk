@@ -212,6 +212,16 @@
 <h2 id="customizing-system-templates"><a class="unstyled" href="#customizing-system-templates">Customizing system templates</a></h2>
 <p>See <a href="https://listmonk.app/docs/templating/#system-templates">system templates</a>.</p>
 <hr />
+<h2 id="hosting-under-a-subpath"><a class="unstyled" href="#hosting-under-a-subpath">Hosting under a subpath</a></h2>
+<p>Set <strong>Settings → General → Root URL</strong> to the full public URL, for example <code>https://example.com/apps/listmonk</code>. After restart, sign in at <code>/apps/listmonk/admin</code>. The API is at <code>/apps/listmonk/api</code> and the public health check is at <code>/apps/listmonk/health</code>.</p>
+<p>Configure the reverse proxy <strong>before</strong> changing the root URL. It must forward the full request path, including <code>/apps/listmonk</code>. For example, an nginx location inside an existing server block can use <code>proxy_pass</code> without a trailing slash to preserve the path.</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="nginx"><span class="giallo-l"><span style="color: #F97583;">location</span><span style="color: #B392F0;"> /apps/listmonk/ </span><span>{</span></span>
+<span class="giallo-l"><span style="color: #F97583;">    proxy_pass</span><span> http://127.0.0.1:9000;</span></span>
+<span class="giallo-l"><span style="color: #F97583;">    proxy_set_header</span><span> Host $http_host;</span></span>
+<span class="giallo-l"><span style="color: #F97583;">    proxy_set_header</span><span> X-Forwarded-Proto $scheme;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>listmonk returns 404 for requests outside the configured path. Include the prefix on all routes below, including static files and uploads. Update integrations and OIDC callbacks when moving an existing instance. To keep links in previously sent emails working, forward the old public routes to the new ones, preserving the query string.</p>
+<p>Use <code>{{ URI "/admin" }}</code> in custom web templates to generate a path under the configured root.</p>
 <h2 id="http-routes"><a class="unstyled" href="#http-routes">HTTP routes</a></h2>
 <p>When configuring auth proxies and web application firewalls, use this table.</p>
 <h3 id="private-admin-endpoints"><a class="unstyled" href="#private-admin-endpoints">Private admin endpoints</a></h3>
@@ -316,6 +326,11 @@
       
       
       <a class="unstyled" href="#customizing-system-templates">Customizing system templates</a>
+      
+        
+      
+      
+      <a class="unstyled" href="#hosting-under-a-subpath">Hosting under a subpath</a>
       
         
       
