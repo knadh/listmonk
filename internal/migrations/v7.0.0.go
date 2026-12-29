@@ -211,5 +211,17 @@ CREATE UNIQUE INDEX IF NOT EXISTS mat_list_charts_idx ON mat_list_charts (list_i
 		return err
 	}
 
+	// trigram indexes for subscriber search.
+	for _, q := range []string{
+		`CREATE EXTENSION IF NOT EXISTS pg_trgm`,
+		`CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_subs_email_trgm ON subscribers USING GIN (email gin_trgm_ops)`,
+		`CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_subs_name_trgm ON subscribers USING GIN (name gin_trgm_ops)`,
+	} {
+		if _, err := db.Exec(q); err != nil {
+			lo.Printf("warning: skipping pg_trgm subscriber indexes: %v", err)
+			break
+		}
+	}
+
 	return nil
 }

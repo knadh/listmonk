@@ -33,6 +33,13 @@ DROP INDEX IF EXISTS idx_subs_status; CREATE INDEX idx_subs_status ON subscriber
 DROP INDEX IF EXISTS idx_subs_id_status; CREATE INDEX idx_subs_id_status ON subscribers(id, status);
 DROP INDEX IF EXISTS idx_subs_created_at; CREATE INDEX idx_subs_created_at ON subscribers(created_at);
 DROP INDEX IF EXISTS idx_subs_updated_at; CREATE INDEX idx_subs_updated_at ON subscribers(updated_at);
+DO $$ BEGIN
+    CREATE EXTENSION IF NOT EXISTS pg_trgm;
+    CREATE INDEX IF NOT EXISTS idx_subs_email_trgm ON subscribers USING GIN (email gin_trgm_ops);
+    CREATE INDEX IF NOT EXISTS idx_subs_name_trgm ON subscribers USING GIN (name gin_trgm_ops);
+EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'Skipping pg_trgm subscriber indexes: %', SQLERRM;
+END $$;
 
 -- lists
 DROP TABLE IF EXISTS lists CASCADE;
