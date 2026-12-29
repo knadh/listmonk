@@ -1,16 +1,25 @@
 // <richtext-editor> is a WebComponent wrapping Squire (squire-rte).
-import Squire from 'squire-rte';
+import Squire from 'squire-rte/dist/squire-raw.mjs';
 import DOMPurify from 'dompurify';
 import { beautifyHTML } from './content.js';
 import { setupTable } from './richtext/table.js';
 import { urls } from './config.js';
-import { toast } from './utils.js';
+import { getPref, setPref, toast } from './utils.js';
 import {
-  i18n, t, closestInSelection, PALETTE, EMOJIS, CHARS,
+  i18n, t, closestInSelection, styleValue, PALETTE, EMOJIS, CHARS,
 } from './richtext/data.js';
 
 const TRACK_SUFFIX = '@TrackLink';
 const TRACK_KEY = 'trackLink';
+const COLORS_KEY = 'richtextColors';
+
+// Squire's resizer captures keydown on document while the image has focus.
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k' && e.target.matches?.('richtext-editor [data-rte-content] img')) {
+    e.preventDefault();
+    e.target.closest('richtext-editor').querySelector('[data-cmd="link"]').click();
+  }
+}, true);
 
 // Oat's document-level tooltips move title attributes to data-tooltip and
 // insert tooltip markup. Keep them out of authored content, including when
@@ -35,6 +44,14 @@ const TOGGLES = {
   ul: ['UL', 'makeUnorderedList', 'removeList'],
   ol: ['OL', 'makeOrderedList', 'removeList'],
 };
+
+// Split a link's href into its URL and tracking flag, and join them back.
+const parseLink = (a) => {
+  const href = a?.getAttribute('href') ?? '';
+  const tracked = href.endsWith(TRACK_SUFFIX);
+  return { url: tracked ? href.slice(0, -TRACK_SUFFIX.length) : href, tracked };
+};
+const linkHref = (url, track) => (track && /^https?:\/\//i.test(url) ? url + TRACK_SUFFIX : url);
 
 const sanitizeToDOMFragment = (html) => {
   return DOMPurify.sanitize(html || '', { RETURN_DOM_FRAGMENT: true });
@@ -85,18 +102,23 @@ class RichtextEditor extends HTMLElement {
       setupTable(this);
       this.content.addEventListener('click', (e) => {
         const el = e.target.closest('img, a[href]');
-        if (!el || !this.content.contains(el) || e.detail !== (el.matches('img') ? 2 : 3)) {
+        const image = el?.matches('img');
+        if (!el || !this.content.contains(el) || (!image && e.detail !== 3)) {
           return;
         }
 
+        // Remember the image before Squire moves focus to its resize handles.
+        const range = document.createRange();
+        range.selectNode(el);
+        this.editor.setSelection(range);
+        if (image && e.detail !== 2) {
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         // Deselect Squire's image resizer before the dialog opens.
         this.content.click();
-        const range = document.createRange();
-        range.selectNode(el);
-        this.editor.setSelection(range);
-        this.#run(el.matches('img') ? 'image' : 'link');
+        this.#run(image ? 'image' : 'link');
       });
 
       // Squire's getHTML() temporarily detaches its handles. Serialize after
@@ -209,6 +231,7 @@ class RichtextEditor extends HTMLElement {
       switch (cmd) {
         case 'undo': ed.undo(); break;
         case 'redo': ed.redo(); break;
+        case 'font': ed.setFontFace(value); break;
         case 'fontsize': ed.setFontSize(value); break;
         case 'forecolor': ed.setTextColor(value || ''); break;
         case 'backcolor': ed.setHighlightColor(value || ''); break;
@@ -395,11 +418,11 @@ class RichtextEditor extends HTMLElement {
     const f = d.querySelector('form');
     const sel = ed.getSelectedText();
     const a = closestInSelection(ed, this.content, 'a');
+    f.text.closest('[data-field]').hidden = !ed.getSelection().collapsed && !sel && !!closestInSelection(ed, this.content, 'img');
 
     // Pre-fill value from an existing link under the cursor?
-    const href = a?.getAttribute('href') ?? '';
-    const tracked = href.endsWith(TRACK_SUFFIX);
-    f.url.value = tracked ? href.slice(0, -TRACK_SUFFIX.length) : href;
+    const { url: href, tracked } = parseLink(a);
+    f.url.value = href;
     f.text.value = a ? a.textContent : sel;
     f.title.value = a?.getAttribute('title') ?? '';
     f.track.checked = a ? tracked : localStorage.getItem(TRACK_KEY) === 'true';
@@ -415,9 +438,7 @@ class RichtextEditor extends HTMLElement {
       }
 
       localStorage.setItem(TRACK_KEY, f.track.checked);
-      if (f.track.checked && /^https?:\/\//i.test(url)) {
-        url += TRACK_SUFFIX;
-      }
+      url = linkHref(url, f.track.checked);
 
       const attrs = {};
       if (f.title.value.trim()) {
@@ -582,12 +603,18 @@ class RichtextEditor extends HTMLElement {
     const ed = this.editor;
     const d = this.#dialog('image');
     const f = d.querySelector('form');
-    const img = closestInSelection(ed, this.content, 'img');
+    let img = closestInSelection(ed, this.content, 'img');
+    const { url: href, tracked } = parseLink(img?.closest('a[href]'));
+    const width = String(img?.width || '');
+    const height = String(img?.height || '');
 
     f.src.value = img?.getAttribute('src') ?? '';
     f.alt.value = img?.getAttribute('alt') ?? '';
-    f.width.value = img ? Math.round(img.getBoundingClientRect().width) || '' : '';
-    f.height.value = img ? Math.round(img.getBoundingClientRect().height) || '' : '';
+    f.url.value = href;
+    f.border.value = img?.style.border ?? '';
+    f.margin.value = img?.style.margin ?? '';
+    f.width.value = width;
+    f.height.value = height;
     f.float.value = (img && ['img-float-left', 'img-float-right'].find((c) => img.classList.contains(c))) || '';
     f.embed.checked = img?.hasAttribute('data-embed') ?? false;
 
@@ -673,39 +700,54 @@ class RichtextEditor extends HTMLElement {
         d.close();
         return;
       }
-      const attrs = Object.fromEntries([
-        ['alt', f.alt.value.trim()],
-        ['width', f.width.value.trim()],
-        ['height', f.height.value.trim()],
-        ['class', f.float.value],
-        ['data-embed', f.embed.checked ? 'true' : ''],
-      ].filter(([, v]) => v));
-
       ed.focus();
+      ed.saveUndoState();
       if (img) {
-        // Update the existing image in place.
-        ed.saveUndoState();
         img.setAttribute('src', src);
-        for (const k of ['alt', 'width', 'height', 'data-embed']) {
-          if (attrs[k]) {
-            img.setAttribute(k, attrs[k]);
-          } else {
-            img.removeAttribute(k);
-          }
-        }
+      } else {
+        img = ed.insertImage(src);
+      }
+
+      const attrs = { alt: f.alt.value.trim(), 'data-embed': f.embed.checked ? 'true' : '' };
+      // Keep responsive dimensions intact when editing other properties.
+      if (f.width.value !== width || f.height.value !== height) {
+        attrs.width = f.width.value;
+        attrs.height = f.height.value;
         img.style.removeProperty('width');
         img.style.removeProperty('height');
-
-        // Only replace the float classes managed by this dialog.
-        img.classList.remove('img-float-left', 'img-float-right');
-        if (f.float.value) {
-          img.classList.add(f.float.value);
-        }
-
-        this.sync();
-      } else {
-        ed.insertImage(src, attrs);
       }
+      for (const [name, value] of Object.entries(attrs)) {
+        if (value) {
+          img.setAttribute(name, value);
+        } else {
+          img.removeAttribute(name);
+        }
+      }
+
+      // Only replace the float classes managed by this dialog.
+      img.classList.remove('img-float-left', 'img-float-right');
+      if (f.float.value) {
+        img.classList.add(f.float.value);
+      }
+      for (const prop of ['border', 'margin']) {
+        if (f[prop].value !== img.style[prop]) {
+          img.style[prop] = styleValue(f[prop]);
+        }
+      }
+
+      const url = f.url.value.trim();
+      const link = img.closest('a');
+      if (url && DOMPurify.isValidAttribute('a', 'href', url)) {
+        const a = link || document.createElement('a');
+        a.setAttribute('href', linkHref(url, tracked));
+        if (!link) {
+          img.replaceWith(a);
+          a.append(img);
+        }
+      } else if (!url && (href || tracked)) {
+        link.replaceWith(...link.childNodes);
+      }
+      this.sync();
       d.close();
     };
     d.showModal();
@@ -870,25 +912,8 @@ class RichtextEditor extends HTMLElement {
     });
   }
 
-  // Colour / emoji / char grids.
+  // Emoji / char grids.
   #fillGrids() {
-    // Colour swatch palettes.
-    for (const menu of this.querySelectorAll('[data-rte-palette]')) {
-      for (const c of [...PALETTE, '']) {
-        const b = Object.assign(document.createElement('button'), {
-          type: 'button',
-          className: c ? 'rte-swatch' : 'rte-swatch rte-swatch-none',
-          title: c || t('globals.terms.none'),
-          textContent: c ? '' : '×',
-        });
-
-        Object.assign(b.dataset, { cmd: menu.dataset.rtePalette, value: c });
-        b.style.background = c;
-        menu.append(b);
-      }
-    }
-
-    // Special character and emoji grids.
     for (const [holder, glyphs] of [['[data-rte-charmap]', CHARS], ['[data-rte-emoji]', EMOJIS]]) {
       const grid = this.querySelector(holder);
       for (const ch of glyphs) {
@@ -908,9 +933,16 @@ class RichtextEditor extends HTMLElement {
 
   // Manual hex entry + native colour picker in the colour popovers.
   #setupColorInputs() {
-    const norm = (v) => {
-      const s = v.trim().replace(/^#?/, '');
-      return /^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(s) ? `#${s}` : null;
+    const swatch = (cmd, color) => {
+      const b = Object.assign(document.createElement('button'), {
+        type: 'button',
+        className: color ? 'rte-swatch' : 'rte-swatch rte-swatch-none',
+        title: color || t('globals.terms.none'),
+        textContent: color ? '' : '×',
+      });
+      Object.assign(b.dataset, { cmd, value: color });
+      b.style.backgroundColor = color;
+      return b;
     };
 
     // Convert rgb to hex.
@@ -924,6 +956,9 @@ class RichtextEditor extends HTMLElement {
 
     for (const row of this.querySelectorAll('[data-rte-colorinput]')) {
       const cmd = row.dataset.rteColorinput;
+      const [palette, recent] = row.parentElement.querySelectorAll('.rte-swatches');
+      const colors = () => getPref(COLORS_KEY) || [];
+      palette.replaceChildren(...[...PALETTE, ''].map((c) => swatch(cmd, c)));
       const picker = row.querySelector('input[name="picker"]');
       const hex = row.querySelector('input[name="hex"]');
 
@@ -932,6 +967,7 @@ class RichtextEditor extends HTMLElement {
         if (e.newState !== 'open') {
           return;
         }
+        recent.replaceChildren(...colors().map((c) => swatch(cmd, c)));
         const font = this.editor.getFontInfo();
         const cur = toHex(cmd === 'forecolor' ? font.color : font.backgroundColor);
         hex.value = cur ?? '';
@@ -945,15 +981,15 @@ class RichtextEditor extends HTMLElement {
 
       // Hex to picker (preview).
       hex.addEventListener('input', () => {
-        const c = norm(hex.value);
-        if (c) {
-          picker.value = c;
+        const c = hex.value.trim().replace(/^#/, '');
+        if (/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)) {
+          picker.value = `#${c.length === 3 ? c.replace(/./g, '$&$&') : c}`;
         }
       });
 
       const apply = () => {
-        const c = norm(hex.value) ?? picker.value;
-        this.#run(cmd, c);
+        setPref(COLORS_KEY, [...new Set([picker.value, ...colors()])].slice(0, 10));
+        this.#run(cmd, picker.value);
       };
 
       row.querySelector('[data-rte-act="applycolor"]').addEventListener('click', apply);

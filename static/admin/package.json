@@ -26,5 +26,8 @@
     "chart.js": "^4.4.1",
     "dompurify": "^3.5.1",
     "squire-rte": "2.4.8"
+  },
+  "patchedDependencies": {
+    "squire-rte@2.4.8": "patches/squire-rte@2.4.8.patch"
   }
 }

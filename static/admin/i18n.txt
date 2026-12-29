@@ -54,6 +54,9 @@ editor.rowDelete
 editor.colLeft
 editor.colRight
 editor.colDelete
+editor.mergeRight
+editor.splitCell
+editor.tableProperties
 editor.tableDelete
 
 editor.contentType.richtext

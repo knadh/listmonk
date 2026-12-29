@@ -12,7 +12,7 @@
 			<button type="button" class="ghost" data-cmd="redo" title="{{ $L.T "globals.buttons.redo" }}" aria-label="{{ $L.T "globals.buttons.redo" }}">{{ Icon "rotate-cw" $f }}</button>
 		</div>
 
-		{{- /* Block format + font size */}}
+		{{- /* Block format + font */}}
 		<div class="rte-group">
 			<ot-dropdown class="rte-blockformat">
 				<button type="button" class="ghost rte-select" popovertarget="rte-blockformat" title="{{ $L.T "editor.blockFormat" }}"><span data-rte-blocklabel>{{ $L.T "editor.paragraph" }}</span> {{ Icon "chevron-down" $f }}</button>
@@ -29,6 +29,15 @@
 				</menu>
 			</ot-dropdown>
 
+			<ot-dropdown>
+				<button type="button" class="ghost rte-select" popovertarget="rte-font" title="{{ $L.T "editor.fontFamily" }}">{{ $L.T "editor.fontFamily" }} {{ Icon "chevron-down" $f }}</button>
+				<menu popover id="rte-font" class="rte-menu">
+					<button type="button" role="menuitem" class="ghost" data-cmd="font" data-value="">{{ $L.T "globals.terms.default" }}</button>
+					{{- range $font := list "Arial, Helvetica" "Courier New, Courier, monospace" "Georgia, Times, serif" "Tahoma, Verdana" "Times New Roman, Times, serif" "Trebuchet MS, Helvetica" "Verdana, Geneva" }}
+					<button type="button" role="menuitem" class="ghost" data-cmd="font" data-value="{{ $font }}" style="font-family: {{ $font }}">{{ first (splitList "," $font) }}</button>
+					{{- end }}
+				</menu>
+			</ot-dropdown>
 			<ot-dropdown>
 				<button type="button" class="ghost rte-select" popovertarget="rte-fontsize" title="{{ $L.T "editor.fontSize" }}">{{ Icon "type" $f }} {{ Icon "chevron-down" $f }}</button>
 				<menu popover id="rte-fontsize" class="rte-menu">
@@ -55,7 +64,8 @@
 			<ot-dropdown>
 				<button type="button" class="ghost" popovertarget="rte-forecolor" title="{{ $L.T "editor.textColor" }}" aria-label="{{ $L.T "editor.textColor" }}">{{ Icon "text-color" $f }}</button>
 				<menu popover id="rte-forecolor" class="rte-colors">
-					<div class="rte-swatches" data-rte-palette="forecolor"></div>
+					<div class="rte-swatches"></div>
+					<div class="rte-swatches"></div>
 					<fieldset class="group rte-color-custom" data-rte-colorinput="forecolor">
 						<input type="color" name="picker" value="#000000" title="{{ $L.T "editor.textColor" }}" aria-label="{{ $L.T "editor.textColor" }}" />
 						<input type="text" name="hex" size="8" placeholder="#000000" spellcheck="false" autocapitalize="off" autocomplete="off" />
@@ -66,7 +76,8 @@
 			<ot-dropdown>
 				<button type="button" class="ghost" popovertarget="rte-backcolor" title="{{ $L.T "editor.highlightColor" }}" aria-label="{{ $L.T "editor.highlightColor" }}">{{ Icon "highlight" $f }}</button>
 				<menu popover id="rte-backcolor" class="rte-colors">
-					<div class="rte-swatches" data-rte-palette="backcolor"></div>
+					<div class="rte-swatches"></div>
+					<div class="rte-swatches"></div>
 					<fieldset class="group rte-color-custom" data-rte-colorinput="backcolor">
 						<input type="color" name="picker" value="#ffff00" title="{{ $L.T "editor.highlightColor" }}" aria-label="{{ $L.T "editor.highlightColor" }}" />
 						<input type="text" name="hex" size="8" placeholder="#ffff00" spellcheck="false" autocapitalize="off" autocomplete="off" />
@@ -204,6 +215,7 @@
 					</div>
 				</div>
 				<div data-field><label>{{ $L.T "editor.altText" }}</label><input type="text" name="alt" /></div>
+				<div data-field><label>{{ $L.T "globals.terms.link" }}</label><input type="text" name="url" placeholder="https://" /></div>
 				<div class="hstack gap-2">
 					<div class="rte-img-dims">
 						<div data-field><label>{{ $L.T "globals.fields.width" }}</label><input type="number" name="width" min="1" step="1" inputmode="numeric" /></div>
@@ -219,11 +231,54 @@
 						</select>
 					</div>
 				</div>
+				<div class="rte-fields mt-4">
+					<label>{{ $L.T "editor.border" }}<input name="border" placeholder="1px solid #ccc" /></label>
+					<label>{{ $L.T "editor.margin" }}<input name="margin" placeholder="8px 12px" /></label>
+				</div>
 				<label data-field><input type="checkbox" name="embed" /> {{ $L.T "editor.embed" }}</label>
 			</section>
 			<footer class="dialog-foot align-right">
 				<button type="button" class="outline" data-rte-act="cancel">{{ $L.T "globals.buttons.close" }}</button>
 				<button type="button" data-variant="primary" data-rte-act="submit">{{ $L.T "globals.buttons.insert" }}</button>
+			</footer>
+		</form>
+	</dialog>
+
+	{{- /* Table properties */}}
+	<dialog class="rte-dialog" data-rte-dialog="table">
+		<form method="dialog" class="dialog-card">
+			<header class="dialog-head"><h4 class="dialog-title">{{ $L.T "editor.tableProperties" }}</h4></header>
+			<section class="dialog-body">
+				{{- range $scope := list "table" "row" "cell" }}
+				<details name="rte-properties" data-scope="{{ $scope }}" {{ if eq $scope "table" }}open{{ end }}>
+					<summary>{{ if eq $scope "table" }}{{ $L.T "globals.terms.table" }}{{ else }}{{ $L.T (printf "editor.%s" $scope) }}{{ end }}</summary>
+					<div class="rte-fields">
+						{{- if eq $scope "row" }}
+						<label><input type="checkbox" name="header" /> {{ $L.T "editor.headerRow" }}</label>
+						{{- else }}
+						<label>{{ $L.T "globals.fields.width" }}<input name="width" placeholder="100%" /></label>
+						{{- end }}
+						<label>{{ $L.T "editor.alignment" }}
+							<select name="textAlign">
+								<option value="">{{ $L.T "globals.terms.default" }}</option>
+								<option value="left">{{ $L.T "editor.alignLeft" }}</option>
+								<option value="center">{{ $L.T "editor.alignCenter" }}</option>
+								<option value="right">{{ $L.T "editor.alignRight" }}</option>
+							</select>
+						</label>
+						<label>{{ $L.T "editor.border" }}<input name="border" placeholder="1px solid #ccc" /></label>
+						<label>{{ $L.T "editor.background" }}<input name="backgroundColor" placeholder="#ffffff" /></label>
+						<label>{{ $L.T "editor.padding" }}<input name="padding" placeholder="8px" /></label>
+						{{- if eq $scope "table" }}
+						<label>{{ $L.T "editor.cellSpacing" }}<input name="borderSpacing" placeholder="0" /></label>
+						{{- end }}
+					</div>
+				</details>
+				{{- end }}
+			</section>
+			<footer class="dialog-foot align-right">
+				<button type="button" class="outline" data-rte-act="cancel">{{ $L.T "globals.buttons.close" }}</button>
+				<button type="submit" data-variant="primary">{{ $L.T "globals.buttons.apply" }}</button>
 			</footer>
 		</form>
 	</dialog>

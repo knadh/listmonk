@@ -30,6 +30,15 @@ export function closestInSelection(ed, root, sel) {
   return inner && root.contains(inner) ? inner : null;
 }
 
+// Accept bare pixel values as well as CSS in the image and table dialogs.
+export function styleValue(field) {
+  const value = field.value.trim();
+  if (/^\d+$/.test(value)) {
+    return field.name === 'border' ? value + 'px solid' : value + 'px';
+  }
+  return value;
+}
+
 // Colour swatches for the fore/highlight colour pickers (applied inline for email).
 export const PALETTE = [
   '#BFEDD2', '#FBEEB8', '#F8CAC6', '#C2E0F4', '#2DC26B',

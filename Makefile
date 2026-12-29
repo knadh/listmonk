@@ -76,7 +76,7 @@ endif
 	$(GO_RUN) $(if $(DEV_CONFIG),--config="$(DEV_CONFIG)")
 
 # Install SSR admin frontend deps.
-$(FRONTEND_DEPS_STAMP): $(FRONTEND)/package.json $(FRONTEND)/bun.lock
+$(FRONTEND_DEPS_STAMP): $(FRONTEND)/package.json $(FRONTEND)/bun.lock $(wildcard $(FRONTEND)/patches/*.patch)
 	cd $(FRONTEND) && bun install --frozen-lockfile
 	touch $@
 

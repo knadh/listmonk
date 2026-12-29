@@ -721,6 +721,53 @@ for (const format of ['richtext', 'visual']) {
   }
 }
 
+test('richtext keeps pasted paragraphs in the current table cell', async ({ page }) => {
+  const c = await create(page, { content_type: 'richtext', body:
+    '<table><tbody><tr><td><p>Before</p><p>After</p></td><td>Other</td></tr></tbody></table>' });
+  await page.goto(`${CAMPAIGNS}/${c.id}#tab=content`);
+  await editorReady(page);
+  const body = page.locator('richtext-editor [contenteditable]');
+  const paragraphs = body.locator('td').first().locator('p');
+  for (const [type, value] of [['text/plain', 'One\nTwo'], ['text/html', '<p>One</p><p>Two</p>']]) {
+    await paragraphs.first().click();
+    await page.keyboard.press('End');
+    await body.evaluate((el, [type, value]) => {
+      const data = new DataTransfer();
+      data.setData(type, value);
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, [type, value]);
+    await expect(paragraphs).toHaveText(['BeforeOne', 'Two', 'After']);
+    await expect(body.locator('table')).toHaveCount(1);
+    await button(page, 'Undo').click();
+    await expect(paragraphs).toHaveText(['Before', 'After']);
+  }
+});
+
+test('richtext links the selected image and edits its link in place', async ({ page }) => {
+  const c = await create(page, { content_type: 'richtext', body:
+    '<p>Before<img src="/admin/static/favicon.png" width="32" height="32" alt="Logo">After</p>' });
+  await page.goto(`${CAMPAIGNS}/${c.id}#tab=content`);
+  await editorReady(page);
+  const body = page.locator('richtext-editor [contenteditable]');
+  const dialog = page.locator('richtext-editor dialog[open]');
+  const img = body.locator('img');
+  await img.click();
+  await button(page, 'Link').click();
+  await dialog.locator('[name="url"]').fill('https://example.org');
+  await button(dialog, 'Apply').click();
+  await expect(body.locator('a img')).toHaveCount(1);
+  await expect(body).toHaveText('BeforeAfter');
+  await img.dblclick();
+  await dialog.locator('[name="url"]').fill('https://example.org/new');
+  await button(dialog, 'Insert').click();
+  await img.click();
+  await page.keyboard.press('Control+k');
+  await expect(dialog.locator('[name="url"]')).toHaveValue('https://example.org/new');
+  await button(dialog, 'Remove link').click();
+  await expect(body.locator('a')).toHaveCount(0);
+  await expect(img).toHaveCount(1);
+});
+
 for (const tracked of [true, false]) {
   test(`richtext link tracking follows the URL (${tracked ? 'on' : 'off'}) and persists toggles`, async ({ page }) => {
     const url = 'https://example.com/docs?edition=42#intro';

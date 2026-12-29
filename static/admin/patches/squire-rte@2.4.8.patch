@@ -1,0 +1,46 @@
+diff --git a/dist/squire-raw.mjs b/dist/squire-raw.mjs
+index ab65524216131f54b6421706938516a79f38b9e4..8acc8c4191b164c318ac53bbb8846eec1dca82fd 100644
+--- a/dist/squire-raw.mjs
++++ b/dist/squire-raw.mjs
+@@ -1249,8 +1249,12 @@ var insertTreeFragmentIntoRange = (range, frag, root) => {
+   }
+   moveRangeBoundariesDownTree(range);
+   range.collapse(false);
+-  let stopPoint = getNearest(range.endContainer, root, "BLOCKQUOTE") || root;
+   let block = getStartBlockOfRange(range, root);
++  // Keep splits inside the current cell until fastmail/Squire#504 ships.
++  const cell = block?.closest("td,th");
++  let stopPoint = cell && root.contains(cell)
++    ? (block === cell || block.nodeName === "LI" ? cell : block.parentNode)
++    : getNearest(range.endContainer, root, "BLOCKQUOTE") || root;
+   let blockContentsAfterSplit = null;
+   const firstBlockInFrag = getNextBlock(frag, frag);
+   const replaceBlock = !firstInFragIsInline && !!block && isEmptyBlock(block);
+@@ -1283,7 +1287,14 @@ var insertTreeFragmentIntoRange = (range, frag, root) => {
+       }
+     }
+     mergeWithBlock(container, firstBlockInFrag, range, root);
+-    if (container === root) {
++    if (container === cell && frag.firstChild) {
++      // Bare text needs a block before inserting sibling paragraphs.
++      const wrapper = createElement("DIV");
++      wrapper.appendChild(empty(cell));
++      cell.appendChild(wrapper);
++      resetNodeCategoryCache();
++      range.setEndAfter(wrapper);
++    } else if (container === root) {
+       range.setEnd(root, getLength(root));
+     } else {
+       offset = Array.from(container.parentNode.childNodes).indexOf(
+@@ -1294,7 +1305,10 @@ var insertTreeFragmentIntoRange = (range, frag, root) => {
+     }
+   }
+   if (getLength(frag)) {
+-    if (replaceBlock && block) {
++    if (replaceBlock && block === cell) {
++      cell.replaceChildren();
++      range.setEnd(cell, 0);
++    } else if (replaceBlock && block) {
+       range.setEndBefore(block);
+       range.collapse(false);
+       detach(block);

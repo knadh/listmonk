@@ -37,14 +37,13 @@ richtext-editor {
 .rte-toolbar .rte-group > button,
 .rte-toolbar ot-dropdown > button {
     flex: none;
-    padding: 0.4rem;
+    padding: 0.4rem 0.3rem;
     line-height: 0;
 }
 
 .rte-toolbar button.rte-select {
     line-height: normal;
     gap: var(--space-1);
-    min-width: 6em;
     justify-content: space-between;
 }
 
@@ -178,6 +177,13 @@ richtext-editor {
     min-width: 0;
 }
 
+.rte-swatches + .rte-swatches {
+    grid-template-columns: repeat(10, 1fr);
+    &:empty {
+        display: none;
+    }
+}
+
 .rte-swatch {
     min-height: 24px;
     padding: 0;
@@ -257,6 +263,13 @@ richtext-editor {
 
 .rte-dialog [data-rte-code] .cm-scroller {
     overflow: auto;
+}
+
+.rte-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    align-items: center;
 }
 
 .rte-img-dims {
