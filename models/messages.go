@@ -30,8 +30,11 @@ type Message struct {
 // Attachment represents a file or blob attachment that can be
 // sent along with a message by a Messenger.
 type Attachment struct {
-	Name    string
-	Header  textproto.MIMEHeader
+	Name   string
+	Header textproto.MIMEHeader
+
+	// This content is shared across recipients and must not be mutated.
+	// In a campaign, it's the same attachment that goes to all subscribers as-is.
 	Content []byte
 
 	// IsInline marks the attachment as an inline (CID) part

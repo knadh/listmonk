@@ -37,6 +37,10 @@ const (
 	// commitBatchSize is the number of inserts to commit in a single SQL transaction.
 	commitBatchSize = 10000
 
+	// Limit how many parsed rows can accumulate while waiting for the DB.
+	subQueueSize = 256
+	maxLogBytes  = 1 << 20
+
 	// Max record size for one record (for memory safety).
 	maxRecordBytes = 100 * 1024
 
@@ -127,7 +131,26 @@ type Status struct {
 	Imported int    `json:"imported"`
 	Status   string `json:"status"`
 	UserID   int    `json:"-"`
-	logBuf   *bytes.Buffer
+	logBuf   *sessionLog
+}
+
+// sessionLog keeps log entries up to maxLogBytes.
+type sessionLog struct {
+	mu      sync.Mutex
+	buf     []byte
+	omitted int
+}
+
+func (l *sessionLog) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	if l.omitted > 0 || len(l.buf)+len(p) > maxLogBytes {
+		l.omitted++
+	} else {
+		l.buf = append(l.buf, p...)
+	}
+	return len(p), nil
 }
 
 // SubReq is a wrapper over the Subscriber model.
@@ -168,7 +191,7 @@ func New(opt Options, db *sql.DB, i *i18n.I18n) *Importer {
 		i18n:            i,
 		domainBlocklist: make(map[string]struct{}, len(opt.DomainBlocklist)),
 		domainAllowlist: make(map[string]struct{}, len(opt.DomainAllowlist)),
-		status:          Status{Status: StatusNone, logBuf: bytes.NewBuffer(nil)},
+		status:          Status{Status: StatusNone},
 		stop:            make(chan bool, 1),
 	}
 
@@ -213,12 +236,12 @@ func (im *Importer) NewSession(opt SessionOpt) (*Session, error) {
 	im.status = Status{Status: StatusImporting,
 		Name:   opt.Filename,
 		UserID: opt.UserID,
-		logBuf: bytes.NewBuffer(nil)}
+		logBuf: &sessionLog{}}
 
 	s := &Session{
 		im:       im,
 		log:      log.New(im.status.logBuf, "", log.Ldate|log.Ltime|log.Lmicroseconds|log.Lshortfile),
-		subQueue: make(chan SubReq, commitBatchSize),
+		subQueue: make(chan SubReq, subQueueSize),
 		opt:      opt,
 	}
 
@@ -256,7 +279,16 @@ func (im *Importer) GetLogs(userID int) []byte {
 		return []byte{}
 	}
 
-	return im.status.logBuf.Bytes()
+	l := im.status.logBuf
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	out := bytes.Clone(l.buf)
+	if l.omitted > 0 {
+		out = fmt.Appendf(out, "%d additional log entries omitted\n", l.omitted)
+	}
+
+	return out
 }
 
 // setStatus sets the Importer's status.
@@ -337,7 +369,7 @@ func (s *Session) Start() {
 		uu, err := uuid.NewV4()
 		if err != nil {
 			s.log.Printf("error generating UUID: %v", err)
-			tx.Rollback()
+			s.abortLoad()
 			break
 		}
 
@@ -348,7 +380,7 @@ func (s *Session) Start() {
 		}
 		if err != nil {
 			s.log.Printf("error executing insert: %v", err)
-			tx.Rollback()
+			s.abortLoad()
 			break
 		}
 
@@ -662,8 +694,14 @@ func (s *Session) LoadCSV(srcPath string, delim rune) error {
 			}
 		}
 
-		// Send the subscriber to the queue.
-		s.subQueue <- sub
+		// A full queue shouldn't block a stop request.
+		select {
+		case s.subQueue <- sub:
+		case <-s.im.stop:
+			failed = false
+			s.log.Println("stop request received")
+			return nil
+		}
 	}
 
 	failed = false
@@ -798,6 +836,17 @@ func (s *Session) mapCSVHeaders(csvHdrs []string, knownHdrs map[string]bool) map
 	}
 
 	return hdrKeys
+}
+
+// abortLoad stops the CSV reader on a write failure.
+func (s *Session) abortLoad() {
+	s.im.Stop(0)
+
+	//	Drain the queue so the reader can't stay blocked or consume the next session's stop request.
+	for range s.subQueue {
+	}
+
+	s.failed.Store(true)
 }
 
 // countLines counts the number of line breaks in a file. This does not

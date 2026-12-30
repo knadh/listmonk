@@ -148,14 +148,12 @@ func (e *Emailer) Push(m models.Message) error {
 	if m.Attachments != nil {
 		files = make([]smtppool.Attachment, 0, len(m.Attachments))
 		for _, f := range m.Attachments {
-			a := smtppool.Attachment{
+			files = append(files, smtppool.Attachment{
 				Filename:    f.Name,
 				Header:      f.Header,
-				Content:     make([]byte, len(f.Content)),
+				Content:     f.Content,
 				HTMLRelated: f.IsInline,
-			}
-			copy(a.Content, f.Content)
-			files = append(files, a)
+			})
 		}
 	}
 

@@ -213,7 +213,7 @@ func New(cfg Config, store Store, i *i18n.I18n, signer *urlsign.Signer, l *log.L
 		tpls:         make(map[int]*models.Template),
 		links:        make(map[string]string),
 		nextPipes:    make(chan *pipe, 1000),
-		campMsgQ:     make(chan CampaignMessage, cfg.Concurrency*cfg.MessageRate*2),
+		campMsgQ:     make(chan CampaignMessage, cfg.Concurrency*2),
 		msgQ:         make(chan models.Message, cfg.Concurrency*cfg.MessageRate*2),
 		slidingStart: time.Now(),
 	}

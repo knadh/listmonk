@@ -124,6 +124,22 @@ func TestImportSessionLifecycle(t *testing.T) {
 	}
 }
 
+func TestImportLogLimit(t *testing.T) {
+	im := New(Options{}, nil, nil)
+	s := importerSession(t, im, SessionOpt{Filename: "test.csv", UserID: 1})
+	first := im.GetLogs(1)
+	s.log.Print(strings.Repeat("x", maxLogBytes))
+	s.log.Print("another entry")
+	im.setStatus(StatusFinished)
+
+	if got := string(im.GetLogs(1)); got != string(first)+"2 additional log entries omitted\n" {
+		t.Fatalf("unexpected log after truncation (%d bytes)", len(got))
+	}
+	if len(im.GetLogs(2)) != 0 {
+		t.Fatal("log visible to a different user")
+	}
+}
+
 func TestImportValidateFields(t *testing.T) {
 	im := New(Options{}, nil, importerI18n(t))
 
@@ -735,6 +751,24 @@ func TestImportZIPTransactions(t *testing.T) {
 
 	f("CSV import", []string{"one.csv"}, false, 1)
 	f("corrupt", nil, true, 0)
+}
+
+func TestImportInsertFailure(t *testing.T) {
+	h := newImporterDB(t)
+	h.exec(t, "ALTER TABLE subscribers ADD CHECK (email != 'fail@example.com')")
+	im := New(h.opt, h.db, h.i)
+	s := importerSession(t, im, SessionOpt{Mode: ModeSubscribe, ListIDs: []int{1}, SubStatus: "confirmed"})
+	body := "email\n" + strings.Repeat("fail@example.com\n", cap(s.subQueue)+2)
+	path := importerFile(t, "input.csv", []byte(body))
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		s.LoadCSV(path, ',')
+	}()
+	s.Start()
+	importerWait(t, done)
+	importStats(t, im, StatusFailed, 0)
 }
 
 func TestImportStopAndRestart(t *testing.T) {
