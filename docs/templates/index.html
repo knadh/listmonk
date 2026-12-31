@@ -16,7 +16,7 @@
 <main id="main">
 <section class="hero container align-center">
   <img class="s4" src="static/images/s4.webp" alt="" aria-hidden="true" />
-  <a class="badge outline" href="{{ release.url | safe }}">
+  <a class="unstyled" href="{{ release.url | safe }}">
     <strong>{{ release.version }}</strong> released on {{ release.date | date(format="%d %b %Y") }}
   </a>
 
