@@ -21,6 +21,7 @@ import (
 	"maps"
 
 	"github.com/Masterminds/sprig/v3"
+	"github.com/knadh/listmonk/internal/fifo"
 	"github.com/knadh/listmonk/internal/i18n"
 	"github.com/knadh/listmonk/internal/notifs"
 	"github.com/knadh/listmonk/internal/urlsign"
@@ -46,6 +47,8 @@ const (
 	ContentTpl = "content"
 
 	dummyUUID = "00000000-0000-0000-0000-000000000000"
+
+	maxLinksCache = 4000
 )
 
 type i18nReader interface {
@@ -113,11 +116,8 @@ type Manager struct {
 	tpls    map[int]*models.Template
 	tplsMut sync.RWMutex
 
-	// Links generated using Track() are cached here so as to not query
-	// the database for the link UUID for every message sent. This has to
-	// be locked as it may be used externally when previewing campaigns.
-	links    map[string]string
-	linksMut sync.RWMutex
+	// URL to UUID mappings shared by sends and previews.
+	links *fifo.Cache[string, string]
 
 	nextPipes chan *pipe
 	campMsgQ  chan CampaignMessage
@@ -211,7 +211,7 @@ func New(cfg Config, store Store, i *i18n.I18n, signer *urlsign.Signer, l *log.L
 		messengers:   make(map[string]Messenger),
 		pipes:        make(map[int]*pipe),
 		tpls:         make(map[int]*models.Template),
-		links:        make(map[string]string),
+		links:        fifo.New[string, string](maxLinksCache),
 		nextPipes:    make(chan *pipe, 1000),
 		campMsgQ:     make(chan CampaignMessage, cfg.Concurrency*2),
 		msgQ:         make(chan models.Message, cfg.Concurrency*cfg.MessageRate*2),
@@ -668,12 +668,9 @@ func (m *Manager) trackLink(url, campUUID, subUUID string) string {
 
 	url = strings.ReplaceAll(url, "&amp;", "&")
 
-	m.linksMut.RLock()
-	if uu, ok := m.links[url]; ok {
-		m.linksMut.RUnlock()
+	if uu, ok := m.links.Get(url); ok {
 		return fmt.Sprintf(m.cfg.LinkTrackURL, uu, campUUID, subUUID)
 	}
-	m.linksMut.RUnlock()
 
 	// Register link.
 	uu, err := m.store.CreateLink(url)
@@ -684,10 +681,7 @@ func (m *Manager) trackLink(url, campUUID, subUUID string) string {
 		return url
 	}
 
-	m.linksMut.Lock()
-	m.links[url] = uu
-	m.linksMut.Unlock()
-
+	m.links.Set(url, uu)
 	return fmt.Sprintf(m.cfg.LinkTrackURL, uu, campUUID, subUUID)
 }
 

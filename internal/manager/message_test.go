@@ -15,6 +15,25 @@ import (
 	xhtml "golang.org/x/net/html"
 )
 
+type linkStore struct {
+	Store
+	calls int
+}
+
+func (s *linkStore) CreateLink(url string) (string, error) {
+	s.calls++
+	return "id-" + url, nil
+}
+
+func TestTrackLinkCache(t *testing.T) {
+	store := &linkStore{}
+	m := New(Config{LinkTrackURL: "/%s/%s/%s"}, store, nil, nil, nil)
+	m.trackLink("0", "campaign", "subscriber")
+	if got := m.trackLink("0", "preview", "other"); got != "/id-0/preview/other" || store.calls != 1 {
+		t.Fatalf("unexpected preview link %q after %d lookups", got, store.calls)
+	}
+}
+
 func TestSignedMessageLinks(t *testing.T) {
 	signer := urlsign.New([]byte(strings.Repeat("k", 32)), true, time.Hour, "")
 	m := New(Config{
