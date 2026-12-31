@@ -41,11 +41,16 @@ type serverConfig struct {
 }
 
 func (a *App) makeServerConfig() (serverConfig, error) {
+	if a.adminLangsErr != nil {
+		return serverConfig{}, fmt.Errorf("error loading language list: %w", a.adminLangsErr)
+	}
+
 	out := serverConfig{
 		RootURL:       a.urlCfg.RootURL,
 		RootPath:      a.urlCfg.RootPath,
 		FromEmail:     a.cfg.FromEmail,
 		FromEmails:    a.cfg.FromEmails,
+		Langs:         a.adminLangs,
 		Lang:          a.cfg.Lang,
 		Permissions:   a.cfg.PermissionsRaw,
 		HasLegacyUser: a.cfg.HasLegacyUser,
@@ -77,13 +82,6 @@ func (a *App) makeServerConfig() (serverConfig, error) {
 	}
 
 	out.MediaProvider = a.cfg.MediaUpload.Provider
-
-	// Language list.
-	langList, err := getI18nLangList(a.fs)
-	if err != nil {
-		return out, fmt.Errorf("error loading language list: %v", err)
-	}
-	out.Langs = langList
 
 	out.Messengers = make([]string, 0, len(a.messengers))
 	for _, m := range a.messengers {

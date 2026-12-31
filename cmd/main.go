@@ -63,8 +63,10 @@ type App struct {
 	// Used for throttling actions (eg: sending confirmation emails) to prevent abuse.
 	throttle *throttle.Throttle
 
-	// Precomputed raw JSON of i18n strings for HTML admin pages.
-	adminI18nJS json.RawMessage
+	// Precomputed language list and translations for admin pages.
+	adminLangs    []i18nLang
+	adminLangsErr error
+	adminI18nJS   json.RawMessage
 
 	// Channel for passing reload signals.
 	chReload chan os.Signal
@@ -320,7 +322,7 @@ func main() {
 		needsUserSetup: !hasUsers,
 	}
 
-	// i18n JSON string for admin HTML pages.
+	app.adminLangs, app.adminLangsErr = getI18nLangList(fs)
 	app.adminI18nJS = app.makeAdminJSI18n()
 
 	// Star the update checker.
