@@ -224,7 +224,12 @@ func (s *SES) verifyNotif(n sesNotif) error {
 		return err
 	}
 
-	return cert.CheckSignature(x509.SHA1WithRSA, s.buildSignature(n), sign)
+	algo := x509.SHA1WithRSA
+	if n.SignatureVersion == "2" {
+		algo = x509.SHA256WithRSA
+	}
+
+	return cert.CheckSignature(algo, s.buildSignature(n), sign)
 }
 
 // getCert takes the SNS certificate URL and fetches it and caches it for the first time,
