@@ -1,6 +1,6 @@
 module github.com/knadh/listmonk
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/Masterminds/sprig/v3 v3.3.0
