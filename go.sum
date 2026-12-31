@@ -88,8 +88,8 @@ github.com/knadh/paginator/v2 v2.0.3 h1:r3SXb48puySU34R5W8F5oh/0opawtoLlKnxWOK/R
 github.com/knadh/paginator/v2 v2.0.3/go.mod h1:Vw3XTxOpKQyYNiv+eKMtemEz6iHBBs4yWygPDpdOcBo=
 github.com/knadh/smtppool/v2 v2.3.3 h1:j4+fo5a68FPqA6t2snJb8F+GkefpVmYxn7iISBCnTpE=
 github.com/knadh/smtppool/v2 v2.3.3/go.mod h1:D7HcfSS8Xd3jpZ9LRwQ3aGdqp9FzFE66uW6w/BTpy4E=
-github.com/knadh/stuffbin v1.3.0 h1:HaVSuYV+KnrlCHl7DrLNyOCgpTU2K8x5Hb+J4Ck3gww=
-github.com/knadh/stuffbin v1.3.0/go.mod h1:yVCFaWaKPubSNibBsTAJ939q2ABHudJQxRWZWV5yh+4=
+github.com/knadh/stuffbin v1.4.0 h1:kmh0FBKN5uznxMgpGkyTXDvWVHCSmDvCj6szElYnK0Q=
+github.com/knadh/stuffbin v1.4.0/go.mod h1:timAwbtonYW1s0Wcggep33aOQnvBWgAhLD33oDICGtc=
 github.com/kr/pretty v0.3.1 h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=
 github.com/kr/pretty v0.3.1/go.mod h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk=
 github.com/kr/text v0.2.0 h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=
