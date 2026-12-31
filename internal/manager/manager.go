@@ -801,7 +801,7 @@ func (m *Manager) applyInlineImages(body string, cache map[string]string) (strin
 			return tag
 		}
 
-		cid, ok := cache[src]
+		cid, ok := cache[fname]
 		if !ok {
 			if a, c, err := m.store.GetInlineAttachmentByFilename(fname); err == nil {
 				atts = append(atts, a)
@@ -809,7 +809,7 @@ func (m *Manager) applyInlineImages(body string, cache map[string]string) (strin
 			} else {
 				m.log.Printf("inline image %q not embedded: %v", src, err)
 			}
-			cache[src] = cid
+			cache[fname] = cid
 		}
 		if cid == "" {
 			return tag

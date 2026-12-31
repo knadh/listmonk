@@ -223,3 +223,27 @@ func TestLegacyOptinScope(t *testing.T) {
 		}
 	}
 }
+
+type inlineStore struct{ Store }
+
+func (inlineStore) GetInlineAttachmentByFilename(name string) (models.Attachment, string, error) {
+	return models.Attachment{IsInline: true}, MakeContentID(name), nil
+}
+
+func TestInlineImageDedupe(t *testing.T) {
+	m := New(Config{}, inlineStore{}, nil, nil, nil)
+	f := func(src string, want int) {
+		t.Helper()
+		c := &models.Campaign{Body: `<img data-embed src="/uploads/a.png">`, TemplateBody: `<img data-embed src="` + src + `">`}
+		if err := m.LoadInlineImages(c); err != nil {
+			t.Fatal(err)
+		}
+		if got := len(c.Attachments); got != want {
+			t.Fatalf("%s: got %d attachments, want %d", src, got, want)
+		}
+	}
+
+	f("/uploads/a.png?v=2", 1)
+	f("https://example.com/uploads/a.png", 1)
+	f("/uploads/b.png", 2)
+}
