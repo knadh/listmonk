@@ -247,3 +247,29 @@ func TestInlineImageDedupe(t *testing.T) {
 	f("https://example.com/uploads/a.png", 1)
 	f("/uploads/b.png", 2)
 }
+
+func TestTrackLinkDisabledUnescapesAmpersand(t *testing.T) {
+	signer := urlsign.New(nil, false, 0, "")
+	m := New(Config{DisableTracking: true}, nil, nil, signer, nil)
+
+	c := &models.Campaign{
+		UUID:        "campaign",
+		ContentType: models.CampaignContentTypeHTML,
+		Body:        `<a href="https://example.com/?utm_source=newsletter&amp;utm_medium=email@TrackLink">Read</a>`,
+	}
+
+	if err := c.CompileTemplate(m.TemplateFuncs(c)); err != nil {
+		t.Fatal(err)
+	}
+
+	msg, err := m.NewCampaignMessage(c, models.Subscriber{UUID: "subscriber"}, time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := string(msg.Body())
+	want := `<a href="https://example.com/?utm_source=newsletter&amp;utm_medium=email">Read</a>`
+	if got != want {
+		t.Fatalf("unexpected rendered HTML body: got %q, want %q", got, want)
+	}
+}

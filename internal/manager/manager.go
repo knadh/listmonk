@@ -399,7 +399,7 @@ func (m *Manager) TemplateFuncs(c *models.Campaign, opts ...models.CampOpt) temp
 	f := template.FuncMap{
 		"TrackLink": func(url string, msg *CampaignMessage) string {
 			if m.cfg.DisableTracking {
-				return url
+				return m.trackLink(url, "", "")
 			}
 
 			subUUID := msg.Subscriber.UUID
@@ -662,11 +662,11 @@ func (m *Manager) nextCampaigns() ([]*models.Campaign, error) {
 // trackLink register a URL and return its UUID to be used in message templates
 // for tracking links.
 func (m *Manager) trackLink(url, campUUID, subUUID string) string {
+	url = strings.ReplaceAll(url, "&amp;", "&")
+
 	if m.cfg.DisableTracking {
 		return url
 	}
-
-	url = strings.ReplaceAll(url, "&amp;", "&")
 
 	if uu, ok := m.links.Get(url); ok {
 		return fmt.Sprintf(m.cfg.LinkTrackURL, uu, campUUID, subUUID)
